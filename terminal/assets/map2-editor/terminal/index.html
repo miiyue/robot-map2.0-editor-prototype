@@ -4456,14 +4456,17 @@
                 return;
             }
             if (event.data?.type === 'map2-editor-open-reachability') {
+                window.app?.suppressOnboardingGuide();
                 requestAnimationFrame(() => window.app?.showReachabilityPreview(false));
                 return;
             }
             if (event.data?.type === 'map2-editor-open-element-anomalies') {
+                window.app?.suppressOnboardingGuide();
                 requestAnimationFrame(() => window.app?.openElementAnomalies(false));
                 return;
             }
             if (event.data?.type === 'map2-editor-open-clean-area-exception') {
+                window.app?.suppressOnboardingGuide();
                 requestAnimationFrame(() => window.app?.showCleanAreaException(event.data.kind, false));
                 return;
             }
@@ -6738,9 +6741,16 @@
 
             maybeStartOnboardingGuide() {
                 if (document.documentElement.classList.contains('web-embed')) return;
+                if (this.state.onboardingGuideSuppressed) return;
                 let dismissed = false;
                 try { dismissed = localStorage.getItem('map2-terminal-onboarding-dismissed-v2') === '1'; } catch (error) {}
                 if (!dismissed) this.startOnboardingGuide(false);
+            }
+
+            suppressOnboardingGuide() {
+                this.state.onboardingGuideSuppressed = true;
+                this.state.onboardingGuideOpen = false;
+                document.getElementById('onboardingGuide')?.classList.remove('show');
             }
 
             startOnboardingGuide(force = false) {
