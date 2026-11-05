@@ -4449,10 +4449,7 @@
         }
         window.addEventListener('message', event => {
             if (event.data?.type === 'map2-editor-reset-view') {
-                window.app?.closeReachabilityPreview(false);
-                window.app?.closeCleanAreaException(false);
-                if (window.app) window.app.state.reachabilityStatus = 'normal';
-                requestAnimationFrame(() => window.app?.resetView());
+                requestAnimationFrame(() => window.app?.resetReviewState());
                 return;
             }
             if (event.data?.type === 'map2-editor-open-reachability') {
@@ -16003,6 +16000,28 @@
                 this.updateTransform();
             }
             resetView() {
+                this.showGlobalView();
+            }
+            resetReviewState() {
+                this.closeReachabilityPreview(false);
+                this.closeCleanAreaException(false);
+                this.state.reachabilityStatus = 'normal';
+                this.state.planCheckActive = false;
+                this.state.planCheckNeedsRerun = false;
+                this.state.planCheckResults = [];
+                this.state.planCheckSelectedId = null;
+                this.state.planCheckSelectedIssueId = null;
+                this.state.layerEditId = null;
+                this.state.selectedId = null;
+                this.state.elements = this.state.elements.filter(item =>
+                    !item.properties?.planCheckDemo && !item.properties?.cleanAreaExceptionDemo
+                );
+                document.querySelector('.anomaly-btn')?.classList.remove('active');
+                this.syncElementAnomalyCount();
+                this.render();
+                this.updateLayers();
+                this.updateGlobalModeTip();
+                this.hideTopToast();
                 this.showGlobalView();
             }
             doZoom(f) {
