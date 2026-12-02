@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>CR1.4.0 建图2.0 - 基本信息独立预览</title>
+  <style>
+    :root{--blue:#0879f9;--blue-weak:#e9f3ff;--text:#252b33;--muted:#687586;--line:#d8dfe8;--bg:#d9dee4;--green:#199a61}
+    *{box-sizing:border-box}body{margin:0;background:#eef1f5;color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+    button,input{font:inherit}.device{position:relative;width:min(1280px,100vw);height:min(800px,100vh);margin:auto;background:var(--bg);overflow:hidden}
+    .content{position:absolute;inset:0 0 94px;padding:22px 54px 24px;overflow:auto}.titlebar{position:relative;height:54px;display:flex;align-items:center;justify-content:center;margin-bottom:14px}.back{position:absolute;left:0;width:52px;height:52px;border:0;background:transparent;font-size:40px;color:#4f5c6d;cursor:pointer}.title{font-size:34px;font-weight:700}
+    .panel{max-width:1100px;margin:0 auto}.top-fields{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px}.field label,.section-head h2{display:block;margin:0 0 10px;color:#536174;font-size:20px;font-weight:650}.required{color:#ec3434;margin-right:5px}.input{width:100%;height:58px;padding:0 17px;border:2px solid var(--line);border-radius:11px;background:#fff;color:var(--text);font-size:22px;font-weight:600;outline:none}.input:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(8,121,249,.1)}.floor{position:relative}.floor .input{padding-right:52px}.unit{position:absolute;right:18px;top:40px;color:#596574;font-size:22px;font-weight:650}
+    .scene-section{margin-top:20px;padding:16px 18px 18px;border-radius:13px;background:#fff}.section-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:10px}.section-head h2{margin:0}.section-head p{margin:0;color:#687586;font-size:16px}.scenes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.scene{height:60px;padding:0 14px;border:2px solid var(--line);border-radius:11px;background:#f8fafc;color:#596574;display:flex;align-items:center;gap:11px;font-size:18px;font-weight:650;cursor:pointer}.scene:hover{border-color:#a8cfff}.scene.selected{border-color:var(--blue);background:var(--blue-weak);color:var(--blue);box-shadow:0 0 0 2px rgba(8,121,249,.08)}.scene-icon{width:34px;text-align:center;font-size:25px}.scene-check{margin-left:auto;color:transparent;font-size:19px}.scene.selected .scene-check{color:var(--blue)}
+    .match-link{height:34px;display:flex;align-items:center;justify-content:center;gap:10px;color:#6f7c8d;font-size:14px;font-weight:650}.match-link:before,.match-link:after{content:"";width:64px;height:1px;background:#d5e1ef}.match-arrow{color:var(--blue);font-size:19px;line-height:1}.model{padding:13px 16px;border:1px solid #c9def8;border-radius:12px;background:linear-gradient(90deg,#f2f8ff,#fafdff);display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:14px;align-items:center}.model-icon{width:48px;height:48px;border-radius:12px;background:#dcecff;color:var(--blue);display:grid;place-items:center;font-weight:800;font-size:21px}.model-kicker{color:#596574;font-size:15px}.model-name{margin-top:3px;font-size:21px;font-weight:700}.model-desc{margin-top:3px;color:#687586;font-size:16px;line-height:1.45}.learn{min-width:148px;height:44px;padding:0 16px;border:1px solid #bad6fa;border-radius:9px;background:#fff;color:var(--blue);font-size:17px;font-weight:650;cursor:pointer}.learn:hover{background:#edf6ff}
+    .footer{position:absolute;left:0;right:0;bottom:0;height:94px;background:#fff;border-top:1px solid #d0d4da;display:flex;justify-content:center;align-items:center;gap:20px}.footer button{width:210px;height:54px;border-radius:8px;font-size:22px;cursor:pointer}.secondary{background:#fff;border:1px solid var(--blue);color:var(--blue)}.primary{border:1px solid var(--blue);background:var(--blue);color:#fff}
+    .overlay{position:absolute;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:34px;background:rgba(24,31,41,.58)}.overlay.open{display:flex}.dialog{width:900px;max-height:700px;border-radius:16px;background:#fff;box-shadow:0 18px 60px rgba(18,27,39,.3);display:flex;flex-direction:column;overflow:hidden}.dialog-head{position:relative;padding:22px 64px 18px;text-align:center;border-bottom:1px solid #e2e7ed}.dialog-head h2{margin:0;font-size:27px}.close{position:absolute;right:18px;top:14px;width:44px;height:44px;border:0;background:transparent;color:#778292;font-size:30px;cursor:pointer}.dialog-body{padding:20px 28px;overflow:auto}.info-section+.info-section{margin-top:20px}.info-section h3{margin:0 0 8px;font-size:21px}.info-section>p{margin:0;color:#596574;font-size:17px;line-height:1.65}.model-table{width:100%;border-collapse:separate;border-spacing:0;border:1px solid #dde4ec;border-radius:11px;overflow:hidden;font-size:16px}.model-table th{padding:10px 14px;background:#f3f6f9;color:#596574;text-align:left;font-weight:650}.model-table td{padding:11px 14px;border-top:1px solid #e5eaf0;vertical-align:top;line-height:1.45}.model-table td:first-child{width:170px;font-weight:650}.model-table td:nth-child(2){width:180px;color:var(--blue);font-weight:650}.note{margin-top:10px!important;color:#7a8593!important;font-size:15px!important}.steps{margin:0;padding-left:21px;color:#596574;font-size:17px;line-height:1.75}.dialog-foot{height:76px;flex:0 0 auto;border-top:1px solid #e2e7ed;display:flex;align-items:center;justify-content:flex-end;padding:0 28px}.dialog-foot button{width:140px;height:46px;border:0;border-radius:8px;background:var(--blue);color:#fff;font-size:18px;font-weight:650;cursor:pointer}
+    @media(max-width:900px){.content{padding-left:24px;padding-right:24px}.scenes{grid-template-columns:repeat(2,1fr)}.model{grid-template-columns:48px 1fr}.learn{grid-column:1/-1;width:100%}.top-fields{grid-template-columns:1fr}.dialog{width:100%}}
+  </style>
+</head>
+<body>
+  <main class="device">
+    <section class="content">
+      <header class="titlebar"><button class="back" aria-label="返回">‹</button><div class="title">基本信息</div></header>
+      <div class="panel">
+        <div class="top-fields">
+          <div class="field"><label><span class="required">*</span>地图名称</label><input class="input" value="新建地图" maxlength="40"></div>
+          <div class="field floor"><label><span class="required">*</span>地图楼层</label><input class="input" value="1" maxlength="10"><span class="unit">F</span></div>
+        </div>
+        <section class="scene-section">
+          <div class="section-head"><h2><span class="required">*</span>场景</h2><p>选择场景后，系统将自动匹配场景模型</p></div>
+          <div class="scenes" role="radiogroup" aria-label="场景">
+            <button class="scene selected" data-scene="retail"><span class="scene-icon">🛒</span><span>商超-室内</span><span class="scene-check">✓</span></button>
+            <button class="scene" data-scene="garage"><span class="scene-icon">🅿</span><span>地库</span><span class="scene-check">✓</span></button>
+            <button class="scene" data-scene="outdoor"><span class="scene-icon">🌳</span><span>户外</span><span class="scene-check">✓</span></button>
+            <button class="scene" data-scene="hotel"><span class="scene-icon">🏨</span><span>酒店</span><span class="scene-check">✓</span></button>
+            <button class="scene" data-scene="transport"><span class="scene-icon">🚉</span><span>交通枢纽</span><span class="scene-check">✓</span></button>
+            <button class="scene" data-scene="industry"><span class="scene-icon">🏭</span><span>工业仓储</span><span class="scene-check">✓</span></button>
+            <button class="scene" data-scene="medical"><span class="scene-icon">⚕</span><span>医疗</span><span class="scene-check">✓</span></button>
+            <button class="scene" data-scene="other"><span class="scene-icon">•••</span><span>其他</span><span class="scene-check">✓</span></button>
+          </div>
+          <div class="match-link"><span class="match-arrow">↓</span><span>系统自动匹配</span></div>
+          <section class="model" aria-live="polite">
+            <div class="model-icon">AI</div>
+            <div>
+              <div class="model-kicker" data-model-source>“商超-室内”对应的场景模型</div>
+              <div class="model-name" data-model-name>室内商超模型</div>
+              <div class="model-desc" data-model-desc>针对商超环境优化，可提升对地灯、低矮底座、线缆和地毯等常见目标的识别效果</div>
+            </div>
+            <button class="learn" data-open-info>了解场景模型 ›</button>
+          </section>
+        </section>
+      </div>
+    </section>
+    <footer class="footer"><button class="secondary">取消</button><button class="primary">下一步</button></footer>
+
+    <div class="overlay" data-overlay>
+      <article class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+        <header class="dialog-head"><h2 id="dialog-title">了解场景模型</h2><button class="close" data-close aria-label="关闭">×</button></header>
+        <div class="dialog-body">
+          <section class="info-section"><h3>场景模型是什么</h3><p>场景模型是针对不同作业环境训练的识别模型。系统会根据所选场景自动匹配，以提升机器人对当前环境中常见地面、障碍物和污渍的识别效果。</p></section>
+          <section class="info-section"><h3>场景与默认模型</h3>
+            <table class="model-table"><thead><tr><th>场景</th><th>默认模型</th><th>识别特点</th></tr></thead><tbody>
+              <tr><td>商超-室内</td><td>室内商超模型</td><td>针对商超环境优化，可提升对地灯、低矮底座、线缆和地毯等常见目标的识别效果</td></tr>
+              <tr><td>地库</td><td>地库模型</td><td>针对地库环境优化，可提升对减速带、挡车器和充电线等常见目标的识别效果</td></tr>
+              <tr><td>户外、酒店、交通枢纽、工业仓储、医疗及其他</td><td>通用模型</td><td>识别常见障碍物和污渍</td></tr>
+            </tbody></table>
+            <p class="note">当前页面仅展示系统自动匹配的模型，建图前无需手动选择。</p>
+          </section>
+          <section class="info-section"><h3>如何更换场景模型</h3><ol class="steps"><li>完成建图后，在地图列表中打开对应地图的“更多”菜单。</li><li>进入“场景模型”，选择模型并保存。</li></ol><p class="note">手动更换后，场景模型将不再随场景自动调整；也可恢复为当前场景的默认模型。</p></section>
+        </div>
+        <footer class="dialog-foot"><button data-close>我知道了</button></footer>
+      </article>
+    </div>
+  </main>
+  <script>
+    const models={
+      retail:{name:'室内商超模型',desc:'针对商超环境优化，可提升对地灯、低矮底座、线缆和地毯等常见目标的识别效果'},
+      garage:{name:'地库模型',desc:'针对地库环境优化，可提升对减速带、挡车器和充电线等常见目标的识别效果'},
+      common:{name:'通用模型',desc:'适用于常见作业环境，可识别常见障碍物和污渍'}
+    };
+    const nameEl=document.querySelector('[data-model-name]'),descEl=document.querySelector('[data-model-desc]'),sourceEl=document.querySelector('[data-model-source]');
+    document.querySelectorAll('[data-scene]').forEach(button=>button.addEventListener('click',()=>{
+      document.querySelectorAll('[data-scene]').forEach(item=>item.classList.toggle('selected',item===button));
+      const model=models[button.dataset.scene]||models.common,sceneName=button.querySelector('span:nth-child(2)').textContent;nameEl.textContent=model.name;descEl.textContent=model.desc;sourceEl.textContent=`“${sceneName}”对应的场景模型`;
+    }));
+    const overlay=document.querySelector('[data-overlay]');
+    document.querySelector('[data-open-info]').addEventListener('click',()=>overlay.classList.add('open'));
+    document.querySelectorAll('[data-close]').forEach(button=>button.addEventListener('click',()=>overlay.classList.remove('open')));
+    overlay.addEventListener('click',event=>{if(event.target===overlay)overlay.classList.remove('open')});
+    document.addEventListener('keydown',event=>{if(event.key==='Escape')overlay.classList.remove('open')});
+  </script>
+</body>
+</html>

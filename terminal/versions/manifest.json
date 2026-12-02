@@ -1,0 +1,44 @@
+{
+  "functionalView": {
+    "entry": "../robot-ui-prototype.html",
+    "rule": "始终展示当前最新页面"
+  },
+  "versions": [
+    {
+      "version": "CR1.4.0",
+      "status": "designing",
+      "frozen": false,
+      "requirements": [
+        {
+          "id": "map2",
+          "name": "建图2.0",
+          "endpoints": {
+            "machine": "../robot-ui-prototype.html#/auto-mapping/map-list?view=requirement&requirement=map2"
+          }
+        }
+      ]
+    },
+    {
+      "version": "CR1.3.0",
+      "status": "frozen",
+      "frozen": true,
+      "requirements": [
+        {
+          "id": "auto-mapping",
+          "name": "自动建图",
+          "endpoints": {
+            "machine": "./cr1.3.0/index.html#/auto-mapping/map-list?view=requirement&requirement=auto-mapping",
+            "pudulink": "./cr1.3.0/index.html#/pudulink/find-robot?view=requirement&requirement=auto-mapping"
+          }
+        },
+        {
+          "id": "account-permissions",
+          "name": "用户权限点优化",
+          "endpoints": {
+            "machine": "./cr1.3.0/index.html#/machine/account-permissions?view=requirement&requirement=account-permissions"
+          }
+        }
+      ]
+    }
+  ]
+}

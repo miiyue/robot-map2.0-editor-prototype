@@ -443,6 +443,7 @@
   document.querySelector('[data-open-map-editor]').addEventListener('click',()=>{document.querySelector('.app').classList.add('map-mode');views.forEach(v=>v.classList.toggle('active',v.id==='map-editor'));});
   document.querySelector('[data-back-map]').addEventListener('click',()=>{document.querySelector('.app').classList.remove('map-mode');views.forEach(v=>v.classList.toggle('active',v.id==='map'));});
   const createView=document.querySelector('#map-create');
+  createView.querySelector('[data-step="4"] .map-create-desc').textContent='请将机器人推至以下任一目标附近，并确保定位码完整可见。机器人将自动识别并添加初始点。';
   const prototypeToast=document.querySelector('[data-prototype-toast]');
   let createStep=0, scanTimer,toastTimer;
   const hideToast=()=>{clearTimeout(toastTimer);prototypeToast.classList.remove('show','top');};
@@ -497,15 +498,30 @@
   const resetMap2EditorView=()=>map2Frame.contentWindow?.postMessage({type:'map2-editor-reset-view'},'*');
   const showMapElements=name=>{if(name)activeMapName=name;noiseEditor.classList.remove('active');mapElements.classList.remove('active');map2Editor.classList.add('active');syncMap2EditorName(activeMapName);requestAnimationFrame(resetMap2EditorView);setTimeout(resetMap2EditorView,80);setInteractionNote('map2-elements');};
   const openMap2ElementAnomalies=()=>map2Frame.contentWindow?.postMessage({type:'map2-editor-open-element-anomalies'},'*');
+  const map2SceneSwitchPreviews={
+    'map2-scene-switch-confirmation':'leave-parking',
+    'map2-scene-switch-to-parking':'enter-parking'
+  };
+  const openMap2SceneSwitchConfirmation=()=>{
+    const direction=map2SceneSwitchPreviews[sceneFromHash()];
+    if(direction)map2Frame.contentWindow?.postMessage({type:'map2-editor-open-scene-switch-confirmation',direction},'*');
+  };
   const openMap2ReachabilityPreview=()=>map2Frame.contentWindow?.postMessage({type:'map2-editor-open-reachability'},'*');
   const openMap2CleanAreaException=kind=>map2Frame.contentWindow?.postMessage({type:'map2-editor-open-clean-area-exception',kind},'*');
-  map2Frame.addEventListener('load',()=>{syncMap2EditorName(activeMapName);resetMap2EditorView();if(location.hash.includes('/map2-element-anomalies'))setTimeout(openMap2ElementAnomalies,40);else if(location.hash.includes('/map2-reachability-preview'))setTimeout(openMap2ReachabilityPreview,40);else if(location.hash.includes('/map2-clean-area-planning-warning'))setTimeout(()=>openMap2CleanAreaException('planning'),40);else if(location.hash.includes('/map2-clean-area-path-failed'))setTimeout(()=>openMap2CleanAreaException('path-failed'),40);});
+  const openMap2CarpetEmpty=()=>{
+    if(sceneFromHash()!=='map2-carpet-empty')return;
+    map2Frame.contentWindow?.postMessage({type:'map2-editor-open-carpet-empty'},'*');
+  };
+  const openMap2MapSwitchBindingFailure=()=>map2Frame.contentWindow?.postMessage({type:'map2-editor-open-map-switch-binding-failure'},'*');
+  const openMap2DeviceSetupException=kind=>map2Frame.contentWindow?.postMessage({type:'map2-editor-open-device-setup-exception',kind},'*');
+  map2Frame.addEventListener('load',()=>{syncMap2EditorName(activeMapName);resetMap2EditorView();if(location.hash.includes('/map2-carpet-empty'))setTimeout(openMap2CarpetEmpty,40);else if(location.hash.includes('/map2-element-anomalies'))setTimeout(openMap2ElementAnomalies,40);else if(location.hash.includes('/map2-reachability-preview'))setTimeout(openMap2ReachabilityPreview,40);else if(location.hash.includes('/map2-clean-area-too-small'))setTimeout(()=>openMap2CleanAreaException('too-small'),40);else if(location.hash.includes('/map2-clean-area-planning-warning'))setTimeout(()=>openMap2CleanAreaException('planning'),40);else if(location.hash.includes('/map2-clean-area-overlap'))setTimeout(()=>openMap2CleanAreaException('overlap'),40);else if(location.hash.includes('/map2-clean-area-path-failed'))setTimeout(()=>openMap2CleanAreaException('path-failed'),40);else if(location.hash.includes('/map2-map-switch-binding-failed'))setTimeout(openMap2MapSwitchBindingFailure,40);else if(location.hash.includes('/map2-workstation-search-empty'))setTimeout(()=>openMap2DeviceSetupException('search-empty'),40);else if(location.hash.includes('/map2-workstation-connect-failed'))setTimeout(()=>openMap2DeviceSetupException('connect-failed'),40);else if(location.hash.includes('/map2-workstation-recognize-outside-map'))setTimeout(()=>openMap2DeviceSetupException('recognize-outside-map'),40);else if(location.hash.includes('/map2-workstation-recognize-mismatch'))setTimeout(()=>openMap2DeviceSetupException('recognize-mismatch'),40);});
+  map2Frame.addEventListener('load',()=>setTimeout(openMap2SceneSwitchConfirmation,100));
   window.addEventListener('message',event=>{
     if(event.source!==map2Editor.querySelector('iframe').contentWindow)return;
     if(event.data?.type==='map2-editor-save-success'){
       history.replaceState(null,'',`#/auto-mapping/map2-save-success${reviewRouteQuery()}`);map2Editor.classList.remove('active');document.querySelector('#map-editor').classList.add('active');showToast('地图保存成功','top');setInteractionNote('map2-save-success');return;
     }
-    if(event.data?.type==='map2-editor-scene'&&['map2-elements','map2-element-anomalies','map2-reachability-preview','map2-clean-area-planning-warning','map2-clean-area-path-failed'].includes(event.data.scene)){
+    if(event.data?.type==='map2-editor-scene'&&['map2-elements','map2-element-anomalies','map2-reachability-preview','map2-clean-area-too-small','map2-clean-area-planning-warning','map2-clean-area-overlap','map2-clean-area-path-failed','map2-map-switch-binding-failed','map2-workstation-search-empty','map2-workstation-connect-failed','map2-workstation-recognize-outside-map','map2-workstation-recognize-mismatch'].includes(event.data.scene)){
       const scene=event.data.scene;history.replaceState(null,'',`#/auto-mapping/${scene}${reviewRouteQuery()}`);setInteractionNote(scene);return;
     }
     if(event.data?.type!=='map2-editor-back')return;
@@ -533,7 +549,7 @@
   updateManualMapZoom();
   syncManualViewToggle();
   document.querySelector('.manual-tools-title').textContent='标注地图信息';
-  document.querySelector('.manual-point-label').textContent='添加点位';
+  document.querySelector('.manual-point-label').textContent='标注点位';
   const addedPanel=document.querySelector('[data-added-panel]'),addedList=document.querySelector('[data-added-list]'),elementEditor=document.querySelector('[data-element-editor]'),elementName=document.querySelector('[data-element-name]');addedPanel.querySelector('.manual-added-head span').textContent='已添加';
   let pointSource='robot',pointType='点位',pointCount=0,mapPointPending=false,mapPointPosition=null,moveElementId=null,editingElementId=null,dragElementId=null,dragElementChanged=false,selectionMode=false,pendingDeleteId=null,manualElementId=0,manualElements=[],manualHistory=[[]],manualHistoryIndex=0;
   const manualTouchPoints=new Map();let manualPinchDistance=0,manualPinchStartZoom=1,manualSuppressClickUntil=0,manualPanPointerId=null,manualPanStartX=0,manualPanStartY=0,manualPanOriginX=0,manualPanOriginY=0,manualPanMoved=false;
@@ -630,6 +646,7 @@
   renameInput.insertAdjacentHTML('beforebegin','<div class="rename-field"><span>地图名称</span></div>');
   renameInput.insertAdjacentHTML('afterend','<label class="rename-field"><span>楼层</span><input data-rename-floor-input maxlength="10" value="1F" aria-label="楼层"></label>');
   const renameOverlay=document.querySelector('[data-rename-overlay]'),renameFloorInput=document.querySelector('[data-rename-floor-input]'),completeMapName=document.querySelector('[data-complete-map-name]'),completeFloor=document.querySelector('[data-complete-floor]');
+  completeMapName.textContent='自动建图_20261119 18:00';
   const renameNameField=renameInput.previousElementSibling,renameFloorField=renameFloorInput.closest('.rename-field');
   renameDialog.insertBefore(renameFloorField,renameNameField);
   document.querySelector('[data-open-rename]').addEventListener('click',()=>{renameInput.value=completeMapName.textContent;renameFloorInput.value=completeFloor.textContent;renameOverlay.classList.add('open');renameFloorInput.focus();renameFloorInput.select();});
@@ -702,7 +719,7 @@
     'map2-elements':[
       ['1️⃣ 界面分工说明','<span class="interaction-note-layout"><span class="interaction-note-layout-row"><b>中央（视图区）</b><span>元素绘制画布</span></span><span class="interaction-note-layout-row"><b>左侧（内容区）</b><span>地图元素列表</span></span><span class="interaction-note-layout-row"><b>顶部（引导区）</b><span>动态操作提示</span></span><span class="interaction-note-layout-row"><b>底部（操作区）</b><span>绘制工具栏</span></span><span class="interaction-note-layout-row"><b>右侧（管理区）</b><span>地图图层管理、面板管理（元素面板、已创建面板）、地图视角管理、保存</span></span></span>'],
       ['2️⃣ 操作流程','<span class="interaction-operation-flows"><span class="interaction-operation-flow"><b class="interaction-operation-title">新建元素</b><span class="interaction-note-path new"><span class="interaction-note-path-step"><b>左侧</b><span>选择元素</span></span><i class="interaction-note-path-arrow">→</i><span class="interaction-note-path-step"><b>底部</b><span>选择方式</span></span><i class="interaction-note-path-arrow">→</i><span class="interaction-note-path-step"><b>地图</b><span>绘制或放置</span></span><i class="interaction-note-path-arrow">→</i><span class="interaction-note-path-step">✓ 确认</span><i class="interaction-note-path-arrow">→</i><span class="interaction-note-path-step"><b>弹窗</b><span>配置属性</span></span></span></span><span class="interaction-operation-flow"><b class="interaction-operation-title">编辑元素</b><span class="interaction-note-path"><span class="interaction-note-path-step">点击地图或<br>已创建列表</span><i class="interaction-note-path-arrow">→</i><span class="interaction-note-path-step">调整几何<br>或属性</span><i class="interaction-note-path-arrow">→</i><span class="interaction-note-path-step">✓ 确认</span></span></span></span>'],
-      ['3️⃣ 底部工具栏说明','<span class="interaction-tool-groups"><span class="interaction-tool-group"><b class="interaction-tool-group-title">编辑模式</b><span class="interaction-tool-items"><span class="interaction-tool-item"><svg viewBox="0 0 24 24"><path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"/><path d="M9 17l1-4 7.5-7.5 3 3L13 16l-4 1Z"/></svg>编辑</span><span class="interaction-tool-item"><img src="assets/map2-editor/terminal/assets/icons/gesture-pan.svg?v=20261027-1" alt="">抓手模式</span></span></span><span class="interaction-tool-group"><b class="interaction-tool-group-title">绘制工具</b><span class="interaction-tool-items"><span class="interaction-tool-item"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 5 5-7 7H6l-1-1Z"/><path d="M10 20h9"/></svg>橡皮擦</span><span class="interaction-tool-item"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/></svg>矩形</span><span class="interaction-tool-item"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>圆形</span><span class="interaction-tool-item"><svg viewBox="0 0 24 24"><path d="M4 20L20 4"/></svg>线段</span><span class="interaction-tool-item"><img src="assets/map2-editor/terminal/assets/icons/pen-tool.svg?v=20261027-3" alt="">钢笔</span><span class="interaction-tool-item"><img src="assets/map2-editor/terminal/assets/icons/teaching-push.svg?v=20261027-2" alt="">手动推行</span><span class="interaction-tool-item"><svg viewBox="0 0 24 24"><path d="M12 21s6-4.5 6-11a6 6 0 1 0-12 0c0 6.5 6 11 6 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>机器人位置加点位</span><span class="interaction-tool-item"><svg viewBox="0 0 24 24"><path d="M8 4h8l-1.5 5 3 3H6.5l3-3L8 4Z"/><path d="M12 12v8"/></svg>地图位置加点位</span><span class="interaction-tool-item"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 7v10M7 12h10"/></svg>添加设备</span><span class="interaction-tool-item"><span class="tool-mark">Auto</span>自动生成</span><span class="interaction-tool-item"><span class="tool-ai-mark"><svg viewBox="0 0 12 12"><path d="M6 0.8 7.4 4.6 11.2 6 7.4 7.4 6 11.2 4.6 7.4 0.8 6 4.6 4.6Z"/></svg><strong>AI</strong></span>AI生成</span></span></span><span class="interaction-tool-group"><b class="interaction-tool-group-title">全局操作</b><span class="interaction-tool-items"><span class="interaction-tool-item"><svg viewBox="0 0 24 24"><path d="M3 7v6h6M3 13c0-5 4-9 9-9s9 4 9 9-4 9-9 9"/></svg>后退</span><span class="interaction-tool-item"><svg viewBox="0 0 24 24"><path d="M21 7v6h-6M21 13c0-5-4-9-9-9s-9 4-9 9 4 9 9 9"/></svg>前进</span><span class="interaction-tool-item"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>复制</span><span class="interaction-tool-item danger"><svg viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4h8v2"/></svg>删除</span></span></span></span>'],
+      ['3️⃣ 底部工具栏说明','<span class="interaction-tool-groups"><span class="interaction-tool-group"><b class="interaction-tool-group-title">编辑模式</b><span class="interaction-tool-items"><span class="interaction-tool-item"><svg viewBox="0 0 24 24"><path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"/><path d="M9 17l1-4 7.5-7.5 3 3L13 16l-4 1Z"/></svg>编辑</span><span class="interaction-tool-item"><img src="assets/map2-editor/terminal/assets/icons/gesture-pan.svg?v=20261027-1" alt="">抓手模式</span></span></span><span class="interaction-tool-group"><b class="interaction-tool-group-title">绘制工具</b><span class="interaction-tool-items"><span class="interaction-tool-item"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 5 5-7 7H6l-1-1Z"/><path d="M10 20h9"/></svg>橡皮擦</span><span class="interaction-tool-item"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/></svg>矩形</span><span class="interaction-tool-item"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>圆形</span><span class="interaction-tool-item"><svg viewBox="0 0 24 24"><path d="M4 20L20 4"/></svg>线段</span><span class="interaction-tool-item"><img src="assets/map2-editor/terminal/assets/icons/pen-tool.svg?v=20261027-3" alt="">钢笔</span><span class="interaction-tool-item"><img src="assets/map2-editor/terminal/assets/icons/teaching-push.svg?v=20261027-2" alt="">手动推行</span><span class="interaction-tool-item"><svg viewBox="0 0 24 24"><path d="M12 21s6-4.5 6-11a6 6 0 1 0-12 0c0 6.5 6 11 6 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>机器人位置加点位</span><span class="interaction-tool-item"><svg viewBox="0 0 24 24"><path d="M8 4h8l-1.5 5 3 3H6.5l3-3L8 4Z"/><path d="M12 12v8"/></svg>地图位置加点位</span><span class="interaction-tool-item"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 7v10M7 12h10"/></svg>添加设备</span><span class="interaction-tool-item"><span class="tool-mark">Auto</span>自动生成</span><span class="interaction-tool-item"><span class="tool-ai-mark"><svg viewBox="0 0 12 12"><path d="M6 0.8 7.4 4.6 11.2 6 7.4 7.4 6 11.2 4.6 7.4 0.8 6 4.6 4.6Z"/></svg><strong>AI</strong></span>AI生成</span></span></span><span class="interaction-tool-group"><b class="interaction-tool-group-title">全局操作</b><span class="interaction-tool-items"><span class="interaction-tool-item"><svg viewBox="0 0 24 24"><path d="M3 7v6h6M3 13c0-5 4-9 9-9s9 4 9 9-4 9-9 9"/></svg>后退</span><span class="interaction-tool-item"><svg viewBox="0 0 24 24"><path d="M21 7v6h-6M21 13c0-5-4-9-9-9s-9 4-9 9 4 9 9 9"/></svg>前进</span><span class="interaction-tool-item"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M12 3v5m0-5-2 2m2-2 2 2M12 21v-5m0 5-2-2m2 2 2-2M3 12h5m-5 0 2-2m-2 2 2 2M21 12h-5m5 0-2-2m2 2-2 2"/></svg>上下左右微调</span><span class="interaction-tool-item"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>复制</span><span class="interaction-tool-item danger"><svg viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4h8v2"/></svg>删除</span></span></span></span>'],
       ['4️⃣ 右侧管理入口','<span class="interaction-management-list"><span class="interaction-management-item"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span class="interaction-management-copy"><b>图层显示</b><small>控制网格、轨迹、障碍物、标注点位及增强地图信息图层</small></span></span><span class="interaction-management-item"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg><span class="interaction-management-copy"><b>元素面板</b><small>显示或隐藏左侧地图元素列表</small></span></span><span class="interaction-management-item"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg><span class="interaction-management-copy"><b>已创建面板</b><small>显示或隐藏已创建列表；支持搜索、定位、显隐和再次编辑</small></span></span></span>'],
       ['5️⃣ 视图与保存','<span class="interaction-view-block"><span class="interaction-view-actions"><span class="interaction-view-action"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span>旋转地图</span></span><span class="interaction-view-action"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg><span>切换视角</span></span><span class="interaction-view-action"><svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8"/></svg><span>保存</span></span></span><span class="interaction-view-rules"><span class="interaction-view-rule"><b>手势</b><span>双指缩放地图、单指移动拖拽地图</span></span><span class="interaction-view-rule"><b>保存</b><span>必选与配置校验 → 元素异常检验 → 跌落风险区检验 → 区域可达性 → 保存</span></span></span></span>']
     ],
@@ -714,6 +731,16 @@
       ['触发条件','地图可达性检测正常，或用户在异常预览中选择“忽略并保存”。'],
       ['操作结果','显示“地图保存成功”提示，并返回地图列表页。']
     ],
+    'map2-scene-switch-confirmation':[
+      ['触发条件','修改地图场景后点击「保存」。如果切换会暂停或恢复已有元素，或需要创建新的必选元素，弹出二次确认。'],
+      ['弹窗说明','按本次影响分段展示。本例从「室内停车场」切换到「酒店」，停车场将隐藏并暂停使用，切回原场景后可恢复。'],
+      ['操作结果','「取消」关闭确认弹窗并保留本次填写内容。点击红色「切换」按钮后，保存新场景并应用对应的元素处理规则。']
+    ],
+    'map2-scene-switch-to-parking':[
+      ['触发条件','从「酒店」等其他场景切换到「室内停车场」并点击「保存」，且当前没有可恢复的停车场元素。'],
+      ['弹窗说明','提示切换后需创建必选元素「停车场」。'],
+      ['操作结果','「取消」关闭确认弹窗并保留本次填写内容。点击红色「切换」按钮后，保存新场景，地图编辑界面显示停车场创建入口。']
+    ],
     'map2-reachability-preview':[
       ['页面说明','地图保存检测到不可达区域时，从底部展开“区域不可达”整页抽屉，展示地图主图、一级元素图例及区域可达性标注。检测正常时直接保存，不打开本页。'],
       ['操作结果','「继续编辑」：关闭抽屉并返回地图元素编辑。<br>「忽略并保存」：忽略可达性提示并保存地图。']
@@ -722,9 +749,25 @@
       ['触发条件','清洁区域内部障碍物过多，或非清洁区域占比过大，无法正常生成覆盖路径。'],
       ['操作结果','「重新绘制」：关闭提示并返回清洁区域编辑。<br>「忽略」：忽略本次提示并保留当前清洁区域。']
     ],
+    'map2-clean-area-too-small':[
+      ['触发条件','绘制或调整后的清洁区域小于可保存面积。'],
+      ['操作结果','顶部常驻提示“清洁区域过小，无法保存”，并阻止确认和保存；扩大区域后自动恢复。']
+    ],
+    'map2-clean-area-overlap':[
+      ['触发条件','清洁区域与不允许重叠的地图元素发生重叠。'],
+      ['操作结果','「返回调整」：返回清洁区域编辑并调整范围。<br>「忽略并保存」：忽略本次重叠提示并继续保存。']
+    ],
+    'map2-carpet-empty':[
+      ['触发条件','AI 识别完成，未识别到地毯区。'],
+      ['操作结果','面板显示「未识别到地毯区，可手动绘制。」底部工具栏默认选中矩形，开始框选时切回「已创建」。']
+    ],
     'map2-clean-area-path-failed':[
       ['触发条件','确认清洁区域后，覆盖路径生成失败。'],
       ['操作结果','「确定」：关闭提示并返回地图元素编辑，可调整清洁区域后重试。']
+    ],
+    'map2-map-switch-binding-failed':[
+      ['触发条件','创建多地图切换点并绑定其他地图的切换点时，未满足绑定条件。'],
+      ['操作结果','「确定」：关闭提示并返回地图编辑页，当前切换点保持选中且未保存，可再次点击“✓”重新绑定。']
     ],
     'advanced-settings':[],
     'account-permissions':[
@@ -801,8 +844,18 @@
       {group:'地图保存',scene:'save-failed',label:'保存失败',requirement:'auto-mapping'},{group:'地图保存',scene:'save-abandon',label:'放弃保存二次确认',requirement:'auto-mapping'},
       {group:'地图编辑',scene:'map2-element-anomalies',label:'元素异常',requirement:'map2'},
       {group:'地图编辑',scene:'map2-reachability-preview',label:'部分区域不可达',requirement:'map2'},
-      {group:'清洁区域',scene:'map2-clean-area-planning-warning',label:'规划条件异常',requirement:'map2'},
-      {group:'清洁区域',scene:'map2-clean-area-path-failed',label:'覆盖路径生成失败',requirement:'map2'}
+      {group:'地图编辑',scene:'map2-scene-switch-confirmation',label:'切出室内停车场',requirement:'map2'},
+      {group:'地图编辑',scene:'map2-scene-switch-to-parking',label:'切入室内停车场',requirement:'map2'},
+      {group:'清洁区域',scene:'map2-clean-area-too-small',label:'区域过小',requirement:'map2'},
+      {group:'清洁区域',scene:'map2-clean-area-planning-warning',label:'区域过大/障碍物过多',requirement:'map2'},
+      {group:'禁区',scene:'map2-clean-area-overlap',label:'元素重叠',requirement:'map2'},
+      {group:'清洁区域',scene:'map2-clean-area-path-failed',label:'覆盖路径生成失败',requirement:'map2'},
+      {group:'多地图切换点',scene:'map2-map-switch-binding-failed',label:'绑定失败',requirement:'map2'}
+      ,{group:'工作站',scene:'map2-workstation-search-empty',label:'未搜索到蓝牙设备',requirement:'map2'}
+      ,{group:'工作站',scene:'map2-workstation-connect-failed',label:'蓝牙连接失败',requirement:'map2'}
+      ,{group:'工作站',scene:'map2-workstation-recognize-outside-map',label:'识别失败—设备不在地图内',requirement:'map2'}
+      ,{group:'工作站',scene:'map2-workstation-recognize-mismatch',label:'识别失败—设备不匹配',requirement:'map2'}
+      ,{group:'地毯区',scene:'map2-carpet-empty',label:'未识别到地毯区',requirement:'map2'}
     ]
   };
   const itemMatchesRequirement=item=>Array.isArray(item.requirement)?item.requirement.includes(reviewRequirementKey()):item.requirement===reviewRequirementKey();
@@ -963,8 +1016,17 @@
     else if(scene==='map2-save-success'){document.querySelector('#map-editor').classList.add('active');showToast('地图保存成功','top');}
     else if(scene==='map2-element-anomalies'){showMapElements();requestAnimationFrame(openMap2ElementAnomalies);setTimeout(openMap2ElementAnomalies,100);}
     else if(scene==='map2-reachability-preview'){showMapElements();requestAnimationFrame(openMap2ReachabilityPreview);setTimeout(openMap2ReachabilityPreview,100);}
+    else if(Object.hasOwn(map2SceneSwitchPreviews,scene)){showMapElements();setTimeout(openMap2SceneSwitchConfirmation,100);setInteractionNote(scene);}
+    else if(scene==='map2-clean-area-too-small'){showMapElements();requestAnimationFrame(()=>openMap2CleanAreaException('too-small'));setTimeout(()=>openMap2CleanAreaException('too-small'),100);}
     else if(scene==='map2-clean-area-planning-warning'){showMapElements();requestAnimationFrame(()=>openMap2CleanAreaException('planning'));setTimeout(()=>openMap2CleanAreaException('planning'),100);}
+    else if(scene==='map2-clean-area-overlap'){showMapElements();requestAnimationFrame(()=>openMap2CleanAreaException('overlap'));setTimeout(()=>openMap2CleanAreaException('overlap'),100);}
     else if(scene==='map2-clean-area-path-failed'){showMapElements();requestAnimationFrame(()=>openMap2CleanAreaException('path-failed'));setTimeout(()=>openMap2CleanAreaException('path-failed'),100);}
+    else if(scene==='map2-carpet-empty'){showMapElements();setTimeout(openMap2CarpetEmpty,100);}
+    else if(scene==='map2-map-switch-binding-failed'){showMapElements();requestAnimationFrame(openMap2MapSwitchBindingFailure);setTimeout(openMap2MapSwitchBindingFailure,100);}
+    else if(scene==='map2-workstation-search-empty'){showMapElements();requestAnimationFrame(()=>openMap2DeviceSetupException('search-empty'));setTimeout(()=>openMap2DeviceSetupException('search-empty'),100);}
+    else if(scene==='map2-workstation-connect-failed'){showMapElements();requestAnimationFrame(()=>openMap2DeviceSetupException('connect-failed'));setTimeout(()=>openMap2DeviceSetupException('connect-failed'),100);}
+    else if(scene==='map2-workstation-recognize-outside-map'){showMapElements();requestAnimationFrame(()=>openMap2DeviceSetupException('recognize-outside-map'));setTimeout(()=>openMap2DeviceSetupException('recognize-outside-map'),100);}
+    else if(scene==='map2-workstation-recognize-mismatch'){showMapElements();requestAnimationFrame(()=>openMap2DeviceSetupException('recognize-mismatch'));setTimeout(()=>openMap2DeviceSetupException('recognize-mismatch'),100);}
     else if(['elements','noise-tip','noise-editor'].includes(scene)){showMapElements();scene='map2-elements';}
     else{openCreate();showCreateStep(1);}
     setInteractionNote(scene);
@@ -1033,7 +1095,7 @@
   const puduSceneFromHash=()=>location.hash.match(/^#\/pudulink\/([^?]+)/)?.[1];
   document.querySelectorAll('.library-layout a[data-scene]').forEach(link=>{const scene=link.dataset.scene;link.href=`#/${scene==='map-settings'?'machine':'auto-mapping'}/${scene}?view=function`;});
   document.querySelector('[data-open-map2]').addEventListener('click',event=>{event.preventDefault();const target='#/auto-mapping/map-list?view=requirement&requirement=map2';if(location.hash===target)openPrototypeScene('map-list');else location.hash=target;});
-  document.querySelectorAll('[data-version-snapshot="cr1.3.0"]').forEach(link=>{if(link.getAttribute('href')?.includes('#/pudulink/find-robot')&&!link.getAttribute('href').includes('requirement='))link.setAttribute('href',link.getAttribute('href')+'?view=requirement&requirement=auto-mapping');});
+  document.querySelectorAll('[data-version-snapshot="cr1.3.0"]').forEach(link=>{let href=link.getAttribute('href')||'';href=href.replace('v=20261104-zh','v=20261105-routing');if(href.includes('#/pudulink/find-robot')&&!href.includes('requirement='))href+='?view=requirement&requirement=auto-mapping';link.setAttribute('href',href);});
   document.querySelectorAll('[data-scene]').forEach(link=>link.addEventListener('click',event=>{const scene=link.dataset.scene;if(link.tagName!=='A'){event.preventDefault();location.hash=`#/auto-mapping/${scene}`;}else if(sceneFromHash()===scene){event.preventDefault();openPrototypeScene(scene);}}));
   document.querySelectorAll('.library-primary[data-pudu-scene]').forEach(link=>link.textContent='从头体验');
   document.querySelectorAll('[data-open-pudu]').forEach(target=>target.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();const scene=target.dataset.openPudu;if(puduSceneFromHash()===scene)openPuduScene(scene);else location.hash=`#/pudulink/${scene}`;}));
@@ -1143,6 +1205,14 @@
       }
     }));
   });
+  const map2ExceptionScenes=new Set(['map2-carpet-empty','map2-element-anomalies','map2-reachability-preview','map2-clean-area-too-small','map2-clean-area-planning-warning','map2-clean-area-overlap','map2-clean-area-path-failed','map2-map-switch-binding-failed','map2-workstation-search-empty','map2-workstation-connect-failed','map2-workstation-recognize-outside-map','map2-workstation-recognize-mismatch']);
+  Object.keys(map2SceneSwitchPreviews).forEach(scene=>map2ExceptionScenes.add(scene));
+  const navigationEntry=performance.getEntriesByType?.('navigation')?.[0];
+  const pageReloaded=navigationEntry?.type==='reload'||performance.navigation?.type===1;
+  if(pageReloaded&&map2ExceptionScenes.has(sceneFromHash())){
+    const query=location.hash.includes('?')?'?'+location.hash.split('?')[1]:'?view=requirement&requirement=map2';
+    history.replaceState(null,'',`#/auto-mapping/map2-elements${query}`);
+  }
   const initialScene=sceneFromHash(),initialPuduScene=puduSceneFromHash();if(initialScene)openPrototypeScene(initialScene);else if(initialPuduScene)openPuduScene(initialPuduScene);else openLibraryHash();
 </script>
 </body>
