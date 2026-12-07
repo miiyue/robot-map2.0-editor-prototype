@@ -7,20 +7,104 @@
     :root{--blue:#3478f6;--blue-bg:#eef5ff;--green:#28b66f;--green-bg:#effbf4;--text:#20242d;--sub:#778195;--line:#e7ebf1;--page:#f5f7fb;--danger:#f25f5c}
     *{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif;color:var(--text);background:var(--page);font-size:14px}button,input,select{font:inherit}button{cursor:pointer}.app{height:100vh;min-width:980px;overflow:hidden}.topbar{height:58px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 22px;justify-content:space-between}.brand{font-size:23px;font-weight:800;color:#2170e8;display:flex;align-items:center;gap:8px}.brand-mark{width:25px;height:25px;background:linear-gradient(135deg,#135de0,#35a9ff);clip-path:polygon(0 0,42% 14%,42% 86%,0 100%,0 0,58% 14%,100% 0,100% 100%,58% 86%)}.window-actions{display:flex;align-items:center;gap:16px;color:#606a78}.layout{height:calc(100vh - 58px);display:grid;grid-template-columns:190px 1fr}.sidebar{background:#fff;border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column}.side-item{border:0;background:transparent;border-radius:8px;padding:12px 15px;color:#596579;text-align:left;display:flex;gap:11px;align-items:center}.side-item.active{color:var(--blue);background:#edf4ff}.side-foot{margin-top:auto;color:#8b95a5;padding:12px}.version{font-size:12px;line-height:1.6}.content{overflow:auto;padding:22px 24px}.card{background:#fff;border:1px solid #edf0f4;border-radius:10px;padding:20px;box-shadow:0 1px 2px rgba(28,39,56,.02)}.section-title{font-size:17px;font-weight:700;margin:0 0 18px}.add-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.add-card{height:86px;border:1px dashed;border-radius:8px;display:flex;align-items:center;padding:0 30px;gap:18px;text-align:left}.add-card.blue{background:#f2f7ff;border-color:#5fa0ff}.add-card.green{background:#f1fbf5;border-color:#69cd95}.add-icon{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font-size:27px;background:#fff;box-shadow:0 4px 12px rgba(45,94,160,.1)}.add-card b{display:block;margin-bottom:5px}.muted{color:#9aa3b1;font-size:13px}.list-card{margin-top:16px}.filters{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}.seg{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}.seg button{border:0;background:#fff;padding:9px 13px;color:#657084}.seg button.active{background:#f0f5ff;color:var(--blue)}.field{height:38px;border:1px solid #dfe5ec;border-radius:7px;background:#fff;padding:0 12px;min-width:170px;color:#596579}.btn{height:38px;border-radius:7px;border:1px solid #dfe5ec;background:#fff;padding:0 15px;color:#596579}.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}.btn.danger{color:#e64d4d;border-color:#f2b8b8}.btn:disabled{opacity:.45;cursor:not-allowed}.spacer{flex:1}.table{width:100%;border-collapse:collapse}.table th{background:#fafbfd;color:#4e5969;font-weight:600;text-align:left;padding:13px 12px;border-bottom:1px solid var(--line);white-space:nowrap}.table td{padding:15px 12px;border-bottom:1px solid #eef1f5;color:#596579}.link{color:#2675e8;background:none;border:0;padding:0 5px}.status{padding:4px 8px;border-radius:5px;font-size:12px;background:#edf9f2;color:#34a36a}.status.gray{background:#f1f3f6;color:#7b8492}.crumb{height:44px;display:flex;align-items:center;color:#7d8795;gap:8px}.robot{display:flex;align-items:center;gap:10px}.robot-avatar{width:38px;height:38px;border-radius:7px;background:linear-gradient(145deg,#eef2f6,#c8d1dc);display:grid;place-items:center;font-size:20px}.empty{height:280px;display:grid;place-items:center;color:#b0b7c3}.map-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}.map-card{border:1px solid #e3e8ef;border-radius:8px;padding:10px;position:relative;background:#fff}.map-card.selected{border:2px solid #2d91ed;padding:9px}.map-thumb{height:120px;border-radius:6px;background:#71767e;position:relative;overflow:hidden}.map-thumb:before,.map-thumb:after{content:"";position:absolute;background:#f1f2f3;opacity:.9}.map-thumb:before{width:70%;height:12px;left:15%;top:48%;transform:rotate(-9deg);box-shadow:18px -25px 0 -3px #f1f2f3,-15px 28px 0 -4px #f1f2f3}.map-thumb:after{width:14px;height:80%;left:48%;top:10%;transform:rotate(12deg)}.check{position:absolute;right:8px;top:8px;width:20px;height:20px;border:1px solid #d5dce5;border-radius:4px;background:#fff}.selected .check{background:var(--blue);border-color:var(--blue)}.selected .check:after{content:"✓";color:#fff;position:absolute;left:4px;top:-1px}.map-name{padding-top:9px;color:#566171;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.upload-zone{height:260px;border:1px dashed #90b8ef;border-radius:10px;background:#f7faff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#657084}.upload-icon{font-size:42px;color:var(--blue)}.upload-file{margin-top:16px;padding:14px;border:1px solid var(--line);border-radius:8px;display:flex;align-items:center;gap:12px}.toast{position:fixed;top:74px;left:50%;transform:translateX(-50%);background:#273142;color:#fff;padding:10px 16px;border-radius:7px;box-shadow:0 8px 24px rgba(0,0,0,.16);opacity:0;pointer-events:none;transition:.2s;z-index:30}.toast.show{opacity:1}.error-box{padding:10px 12px;border-radius:7px;background:#fff1f0;color:#d84a47;margin:12px 0}.login{height:100vh;background:#fff;display:grid;grid-template-columns:42% 58%}.login-visual{background:linear-gradient(180deg,#c9dcfb,#edf4ff);position:relative;overflow:hidden}.login-visual:before{content:"";position:absolute;width:520px;height:520px;border:1px solid rgba(58,113,188,.28);border-radius:50%;left:-150px;top:150px}.robots{position:absolute;left:12%;right:10%;bottom:16%;display:flex;align-items:flex-end;justify-content:space-around}.bot{width:55px;height:100px;border-radius:24px 24px 12px 12px;background:linear-gradient(#1b2738,#56657a);box-shadow:0 8px 16px rgba(30,50,80,.2)}.bot:nth-child(2){height:160px;width:70px}.bot:nth-child(3){height:125px}.login-main{position:relative;display:grid;place-items:center}.login-main .brand{position:absolute;left:28px;top:20px}.login-card{width:390px;border:1px solid #dfe4eb;padding:34px;border-radius:4px;background:#fff}.login-card h1{text-align:center;font-size:22px;margin:0 0 7px}.login-card h2{text-align:center;font-size:18px;margin:0 0 28px}.login-field{height:44px;width:100%;border:1px solid #dfe4eb;margin-bottom:14px;padding:0 13px}.policy{font-size:12px;color:#7a8494;margin:3px 0 22px}.login-btn{width:100%;height:44px}.verify-picture{height:180px;border-radius:4px;margin:12px 0;background:linear-gradient(160deg,#193a7a,#4c94d8 50%,#091b44);position:relative;color:#ffed82;font-size:30px;letter-spacing:20px;display:grid;place-items:center}.page{display:none}.page.active{display:block}.editor-page{height:100vh;background:#eef2f6;display:none;grid-template-rows:58px 1fr}.editor-page.active{display:grid}.editor-toolbar{background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 20px;gap:12px}.editor-body{display:grid;grid-template-columns:190px 1fr}.element-menu{background:#fff;border-right:1px solid var(--line);padding:16px 12px;overflow:auto}.element-title{font-weight:700;color:#7f8997;margin:8px}.element{padding:9px;border-radius:7px;color:#667085}.canvas{position:relative;background-color:#edf2f5;background-image:linear-gradient(#dce4ea 1px,transparent 1px),linear-gradient(90deg,#dce4ea 1px,transparent 1px);background-size:40px 40px;overflow:hidden}.map-line{position:absolute;left:17%;top:28%;width:68%;height:44%;border:2px solid #73a8d6;clip-path:polygon(0 30%,15% 18%,32% 25%,48% 5%,70% 20%,100% 0,91% 58%,70% 45%,52% 86%,35% 61%,10% 100%)}.placeholder-note{position:absolute;left:50%;top:18px;transform:translateX(-50%);background:#273142;color:#fff;padding:10px 18px;border-radius:8px}.login-error .error-box{display:block}
     .page.login.active{display:grid}
-    .editor-page{grid-template-rows:54px 46px 1fr}
+    .app:has(.editor-page.active){min-width:0}
+    .prototype-nav-link{color:#2868bf;font-size:13px;text-decoration:none;white-space:nowrap}
+    .prototype-nav-link:hover{text-decoration:underline}
+    .editor-page{grid-template-rows:44px 40px minmax(0,1fr)}
     .editor-appbar,.editor-commandbar{background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 20px}
-    .editor-appbar{gap:18px}.editor-commandbar{gap:12px}
+    .editor-map-properties{display:grid;place-items:center;flex:none;width:22px;height:24px;padding:0;border:0;border-radius:4px;background:transparent;color:#596579}
+    .editor-map-properties:hover{background:#dde9fa;color:#2168df}
+    .editor-map-properties svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .editor-appbar{gap:14px}.editor-commandbar{gap:10px}
+    .editor-appbar .brand{font-size:20px}.editor-appbar .brand-mark{width:21px;height:21px}
     .editor-tabs{align-self:stretch;display:flex;align-items:flex-end;gap:4px;min-width:0;flex:1}
-    .map-tab{height:38px;max-width:250px;border:1px solid #e1e7ef;border-bottom:0;border-radius:7px 7px 0 0;background:#f7f9fc;color:#5d697a;padding:0 12px;display:flex;align-items:center;gap:10px;white-space:nowrap}
+    .map-tab{height:32px;max-width:250px;border:1px solid #e1e7ef;border-bottom:0;border-radius:7px 7px 0 0;background:#f7f9fc;color:#5d697a;padding:0 12px;display:flex;align-items:center;gap:10px;white-space:nowrap}
     .map-tab.active{background:#eef5ff;color:#2675e8}.map-tab-name{overflow:hidden;text-overflow:ellipsis}.tab-close{border:0;background:transparent;color:#8b95a5;padding:0;font-size:16px}
     .new-tab{width:30px;height:30px;border:0;background:transparent;color:#7a8595;font-size:20px;margin-bottom:4px}
     .editor-global-actions{display:flex;align-items:center;gap:8px;color:#5e6877}.language-switch{border:0;background:transparent;color:#4f5968;padding:8px 10px}
     .window-control{width:34px;height:34px;border:0;background:transparent;color:#465160;font-size:17px;border-radius:5px}.window-control:hover{background:#f1f3f6}.window-control.close:hover{background:#f45b5b;color:#fff}
-    .editor-back{border:0;background:transparent;color:#4f5968;font-size:22px;padding:4px 8px}.save-time{color:#9aa3b1;margin-left:auto}.editor-commandbar .btn{height:34px}
+    .editor-back{border:0;background:transparent;color:#4f5968;font-size:22px;padding:4px 8px}.save-time{color:#536579;margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}.editor-commandbar .btn{height:34px}
     .editor-body{position:relative;display:block;min-height:0;overflow:hidden}
     .editor-body>.element-menu,.editor-body>.canvas{display:none}
     .integrated-map-editor{position:absolute;inset:0;overflow:hidden;background:#eef2f5}
     .integrated-map-editor iframe{position:absolute;left:0;top:-64px;width:100%;height:calc(100% + 64px);border:0;background:#eef2f5}
+    .session-expired-dialog{width:min(520px,calc(100% - 32px));padding:28px;border:0;border-radius:12px;background:#fff;color:var(--text);box-shadow:0 12px 40px #20242d30}
+    .session-expired-dialog::backdrop{background:#20242d66}
+    .session-expired-title{display:flex;align-items:center;gap:16px;margin:0 0 8px;font-size:20px;line-height:1.4}
+    .session-expired-message{margin:0 0 0 44px;font-size:16px;line-height:1.5}
+    .session-expired-icon{display:grid;place-items:center;flex:0 0 28px;height:28px;border-radius:50%;background:#f5a100;color:#fff;font-size:16px;font-weight:400}
+    .session-expired-actions{display:flex;justify-content:flex-end;margin-top:28px}
+    .push-dialog{width:min(820px,calc(100% - 32px));height:700px;max-height:calc(100dvh - 32px);padding:0;border:1px solid var(--line);border-radius:12px;color:var(--text);box-shadow:0 12px 40px #20242d30;overflow:hidden}
+    .push-dialog::backdrop{background:#20242d66}
+    .push-dialog:is(.push-result-success,.push-result-single-failure){width:min(520px,calc(100% - 32px));height:fit-content}
+    :is(.push-result-success,.push-result-single-failure) #pushForm{height:auto;max-height:calc(100dvh - 34px)}
+    .push-dialog [hidden]{display:none!important}
+    #pushForm{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100%}
+    .push-header,.push-footer{display:flex;align-items:center;gap:10px;padding:14px 20px;background:#fff}
+    .push-header{justify-content:space-between;border-bottom:1px solid var(--line)}
+    .push-header h2{margin:0;font-size:17px}
+    .push-header-labels{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;min-width:0}
+    .push-result-count{font-size:13px;color:#596579}
+    .push-header .push-close{display:grid;place-items:center;color:#465160}
+    .push-header .push-close svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+    .push-footer{justify-content:flex-end;border-top:1px solid var(--line)}
+    .push-footer-count{margin-right:auto;color:#596579}
+    .push-footer .btn.push-cancel-active{background:#d93636;border-color:#d93636;color:#fff}
+    .push-footer .btn.push-cancel-active:hover{background:#bf2929;border-color:#bf2929}
+    .push-body{display:grid;align-content:start;gap:15px;padding:18px 20px;overflow:auto}
+    .push-body p{margin:0}
+    .push-label{display:block;margin-bottom:6px;color:#596579}
+    .push-methods{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+    .push-methods button{flex:1;padding:8px;border:0;background:white;color:#596579}
+    .push-methods button[aria-pressed=true]{background:var(--blue-bg);color:#2168df;font-weight:600}
+    .push-input{width:100%;border:1px solid #dfe5ec;border-radius:7px;padding:9px 11px;font:inherit;color:inherit}
+    textarea.push-input{resize:vertical;min-height:78px}
+    .push-picker{display:grid;grid-template-columns:minmax(160px,1fr) minmax(0,3fr);gap:16px}
+    .push-picker[hidden]{display:none}
+    .push-picker-main{min-width:0}
+    .push-store-options{display:grid;max-height:min(310px,42vh);overflow:auto;border:1px solid var(--line);border-radius:7px}
+    .push-store-option{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px;border:0;background:#fff;text-align:left;color:var(--text)}
+    .push-store-option+.push-store-option{border-top:1px solid var(--line)}
+    .push-store-option:hover,.push-store-option[aria-pressed=true]{background:var(--blue-bg);color:#2168df}
+    .push-store-option[aria-pressed=true]{font-weight:600}
+    .push-store-count{flex:none;font-size:12px}
+    .push-device-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:0 12px;color:#596579;font-size:13px}
+    .push-select-all{display:flex;align-items:center;gap:10px;cursor:pointer}
+    .push-select-all:has(:disabled){cursor:default;color:var(--sub)}
+    .push-device-list{max-height:min(310px,42vh);overflow:auto;border:1px solid var(--line);border-radius:7px;margin-top:8px}
+    .push-device-list:empty{display:none}
+    .push-device{display:grid;grid-template-columns:16px 42px minmax(0,1fr) minmax(152px,32%);gap:10px;align-items:center;padding:9px 12px;cursor:pointer}
+    .push-device+.push-device{border-top:1px solid var(--line)}
+    .push-device:hover,.push-device:has(input:checked){background:var(--blue-bg)}
+    .push-device input,.push-select-all input{width:16px;height:16px;margin:0;accent-color:var(--blue)}
+    .push-device-image{width:42px;height:42px;object-fit:contain;border-radius:7px;background:#f2f5f9}
+    .push-device-model,.push-device-id{display:block;font-weight:600;overflow-wrap:anywhere}
+    .push-device-meta{display:block;margin-top:3px;font-size:12px;color:#596579;overflow-wrap:anywhere}
+    .push-empty{padding:16px 0;color:#596579}
+    @media(max-width:720px){.push-picker{grid-template-columns:1fr}.push-store-options{display:flex}.push-store-option{flex:0 0 auto}.push-store-option+.push-store-option{border-top:0;border-left:1px solid var(--line)}}
+    @media(max-width:540px){.push-device{grid-template-columns:16px 42px minmax(0,1fr)}.push-device-identifiers{grid-column:3}}
+    .push-error{color:#bf3434}
+    .push-progress-heading{margin:0;font-size:18px}
+    .push-map-caption{font-size:13px;color:#596579}
+    .push-progress-list{display:grid;row-gap:6px;margin:0;padding:0;list-style:none}
+    .push-progress-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,auto);align-items:center;gap:12px;padding:10px 12px;border-radius:7px;background:#f4f7fb}
+    .push-progress-row[data-status="success"] .push-row-status{color:#137a4b}
+    .push-progress-row[data-status="failed"] .push-row-status{color:#bf3434}
+    .push-progress-row .push-row-retry{display:inline-grid;place-items:center;width:30px;height:30px;margin-left:6px;padding:0;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--blue);font-size:19px;line-height:1;vertical-align:middle}
+    .push-progress-row .push-row-retry:hover{background:var(--blue-bg)}
+    .push-row-status{text-align:right}
+    .push-compact-result{justify-items:center;text-align:center;align-content:start;gap:10px;padding:24px}
+    .push-success-icon,.push-failure-icon{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;color:#fff;font-size:28px}
+    .push-success-icon{background:#20a568}
+    .push-failure-icon{background:#d93636}
+    .push-failure-icon svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+    .push-success-icon.multiple{width:68px;height:68px;background:#d7fae6;color:#169c4b;font-size:34px;font-weight:700}
+    .push-compact-result:has(.push-success-icon.multiple) .push-progress-heading{font-size:22px}
+    .push-compatibility{display:flex;align-items:flex-start;gap:8px;width:100%;box-sizing:border-box;padding:9px 11px;border:1px solid #f4d36d;border-radius:8px;background:#fffae8;text-align:left;line-height:1.5}
+    .push-compatibility-icon{flex:none;display:grid;place-items:end center;width:16px;height:16px;margin-top:2px;clip-path:polygon(50% 0,100% 100%,0 100%);background:#ffc400;color:#573400;font-size:12px;font-weight:700;line-height:13px}
+    .push-notice{color:#9b5415}
+    .push-network-notice{display:flex;align-items:center;gap:7px;color:#a95008}
+    .push-network-notice svg{flex:none;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
   </style>
 </head>
 <body>
@@ -31,7 +115,7 @@
   </section>
   <section class="page login" data-page="verify"><div class="login-visual"><div class="robots"><i class="bot"></i><i class="bot"></i><i class="bot"></i></div></div><div class="login-main"><div class="brand"><span class="brand-mark"></span>PUDU</div><div class="login-card"><button class="btn" data-go="login">返回</button><b style="margin-left:10px">请完成安全验证以继续登录</b><p>请依次点击：<strong>开、图、云</strong></p><div class="verify-picture">开 图 云</div><div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn">↻ 刷新</button><button class="btn primary" data-go="maps">确定</button></div></div></div></section>
 
-  <section class="page" data-page="maps"><div class="topbar"><div class="brand"><span class="brand-mark"></span>PUDU</div><div class="window-actions">◎ 中文　—　□　×</div></div><div class="layout"><aside class="sidebar"><button class="side-item active">⌾　地图</button><button class="side-item">▧　任务</button><div class="side-foot"><div class="version">版本号<br>v2.4.0</div><div style="margin-top:14px;color:var(--blue)">◉</div></div></aside><main class="content"><section class="card"><h2 class="section-title">添加地图</h2><div class="add-grid"><button class="add-card blue" data-go="cloud"><span class="add-icon">☁</span><span><b>云端拉取地图</b><small class="muted">从已联网并建图完成的机器人拉取地图</small></span></button><button class="add-card green" data-go="import"><span class="add-icon">↥</span><span><b>本地导入地图</b><small class="muted">从本地文件导入已有地图文件</small></span></button></div></section><section class="card list-card"><h2 class="section-title">已编辑地图</h2><div class="filters"><div class="seg"><button class="active">全部</button><button>未发布</button><button>已发布</button></div><input class="field" placeholder="⌕ 搜索地图名称"><select class="field"><option>选择机器人型号</option><option>PUDU KettyBot</option><option>PUDU BellaBot</option></select><input class="field" placeholder="输入机器人 SN/MAC"><button class="btn primary">⌕ 查询</button><button class="btn">↻ 重置</button></div><table class="table"><thead><tr><th>地图名称</th><th>地图来源</th><th>门店名称</th><th>机器人型号</th><th>SN / MAC</th><th>状态</th><th>最后修改时间</th><th>操作</th></tr></thead><tbody id="mapRows"><tr><td>北京体验店</td><td>云端</td><td>北京体验店</td><td>PUDU KettyBot</td><td>SN345678<br><small>00:11:22:33:44:77</small></td><td><span class="status">已发布</span></td><td>2026-10-28 14:38</td><td><button class="link" data-go="editor">编辑</button><button class="link">更新</button><button class="btn danger">移除</button></td></tr><tr><td>上海旗舰店地图</td><td>云端</td><td>上海旗舰店</td><td>PUDU BellaBot</td><td>SN789012<br><small>00:11:22:33:44:66</small></td><td><span class="status gray">未发布</span></td><td>2026-10-27 10:20</td><td><button class="link" data-go="editor">编辑</button><button class="btn danger">移除</button></td></tr><tr><td>NY Engineers</td><td>本地</td><td>-</td><td>-</td><td>-</td><td><span class="status gray">未发布</span></td><td>2026-10-26 15:30</td><td><button class="link" data-go="editor">编辑</button><button class="btn danger">移除</button></td></tr></tbody></table></section></main></div></section>
+  <section class="page" data-page="maps"><div class="topbar"><div class="brand"><span class="brand-mark"></span>PUDU</div><div class="window-actions">◎ 中文　—　□　×</div></div><div class="layout"><aside class="sidebar"><button class="side-item active">⌾　地图</button><button class="side-item">▧　任务</button><div class="side-foot"><div class="version">版本号<br>v2.4.0</div><div style="margin-top:14px;color:var(--blue)">◉</div></div></aside><main class="content"><section class="card"><h2 class="section-title">添加地图</h2><div class="add-grid"><button class="add-card blue" data-go="cloud"><span class="add-icon">☁</span><span><b>云端拉取地图</b><small class="muted">从已联网并建图完成的机器人拉取地图</small></span></button><button class="add-card green" data-go="import"><span class="add-icon">↥</span><span><b>本地导入地图</b><small class="muted">从本地文件导入已有地图文件</small></span></button></div></section><section class="card list-card"><h2 class="section-title">地图</h2><div class="filters"><div class="seg"><button class="active">全部</button><button>未发布</button><button>已发布</button></div><input class="field" placeholder="⌕ 搜索地图名称"><select class="field"><option>选择机器人型号</option><option>PUDU KettyBot</option><option>PUDU BellaBot</option></select><input class="field" placeholder="输入机器人 SN/MAC"><button class="btn primary">⌕ 查询</button><button class="btn">↻ 重置</button></div><table class="table"><thead><tr><th>地图名称</th><th>地图来源</th><th>门店名称</th><th>机器人型号</th><th>SN / MAC</th><th>状态</th><th>最后修改时间</th><th>操作</th></tr></thead><tbody id="mapRows"><tr data-map-id="sample"><td>北京体验店</td><td>云端</td><td>北京体验店</td><td>PUDU KettyBot</td><td>SN345678<br><small>00:11:22:33:44:77</small></td><td><span class="status">已发布</span></td><td><time datetime="2026-10-28T14:38:00">2026-10-28 14:38</time></td><td><button class="link" data-go="editor">编辑</button><button class="link" type="button" data-update-map>更新</button><button class="link" type="button" data-push-map>推送</button><button class="btn danger">移除</button></td></tr><tr data-map-id="shanghai"><td>上海旗舰店地图</td><td>云端</td><td>上海旗舰店</td><td>PUDU BellaBot</td><td>SN789012<br><small>00:11:22:33:44:66</small></td><td><span class="status gray">未发布</span></td><td><time datetime="2026-10-27T10:20:00">2026-10-27 10:20</time></td><td><button class="link" data-go="editor">编辑</button><button class="link" type="button" data-push-map>推送</button><button class="btn danger">移除</button></td></tr><tr data-map-id="ny-engineers"><td>NY Engineers</td><td>本地</td><td>-</td><td>-</td><td>-</td><td><span class="status gray">未发布</span></td><td><time datetime="2026-10-26T15:30:00">2026-10-26 15:30</time></td><td><button class="link" data-go="editor">编辑</button><button class="link" type="button" data-push-map>推送</button><button class="btn danger">移除</button></td></tr></tbody></table></section></main></div></section>
 
   <section class="page" data-page="cloud"><div class="topbar"><div class="brand"><span class="brand-mark"></span>PUDU</div><div class="window-actions">◎ 中文　—　□　×</div></div><div class="layout"><aside class="sidebar"><button class="side-item active" data-go="maps">⌾　地图</button><div class="side-foot">版本号<br>v2.4.0</div></aside><main class="content"><div class="crumb">⌂ 首页　›　云端拉取地图</div><section class="card"><div class="filters"><span>机器人激活时间</span><div class="seg"><button class="active">全部</button><button>今天</button><button>昨天</button><button>近 7 天</button></div><input class="field" placeholder="输入机器人 SN/MAC"><span class="spacer"></span><button class="btn primary">⌕ 查询</button><button class="btn">↻ 重置</button></div><table class="table"><thead><tr><th>产品名称</th><th>SN/MAC</th><th>所属门店</th><th>客户编码</th><th>用机类型</th><th>维保状态</th><th>服务范围</th><th>首次激活时间</th><th>软件版本</th><th>操作</th></tr></thead><tbody><tr><td><div class="robot"><span class="robot-avatar">▣</span><span>洗地机器人 CC1 Pro</span></div></td><td>CC1PRO202603230</td><td>北京体验店</td><td>-</td><td>已激活</td><td><span class="status">在保</span></td><td>internal</td><td>2026-03-23</td><td>SC2.20.0</td><td><button class="link" data-go="select">拉取地图</button></td></tr><tr><td><div class="robot"><span class="robot-avatar">♜</span><span>PUDU MT1 Max</span></div></td><td>MT1MAX260901</td><td>上海旗舰店</td><td>-</td><td>已激活</td><td><span class="status">在保</span></td><td>internal</td><td>2026-09-01</td><td>SC9.9.99</td><td><button class="link" data-go="select">拉取地图</button></td></tr><tr><td><div class="robot"><span class="robot-avatar">♟</span><span>PUDU GT5</span></div></td><td>GT5123456789</td><td>广州门店</td><td>-</td><td>已激活</td><td><span class="status">在保</span></td><td>internal</td><td>2026-08-08</td><td>OR0.0.0</td><td><button class="link" data-go="select">拉取地图</button></td></tr></tbody></table></section></main></div></section>
 
@@ -39,24 +123,659 @@
 
   <section class="page" data-page="import"><div class="topbar"><div class="brand"><span class="brand-mark"></span>PUDU</div><div class="window-actions">◎ 中文　—　□　×</div></div><div class="layout"><aside class="sidebar"><button class="side-item active" data-go="maps">⌾　地图</button><div class="side-foot">版本号<br>v2.4.0</div></aside><main class="content"><div class="crumb">⌂ 首页　›　本地导入地图</div><section class="card"><h2 class="section-title">本地导入地图</h2><div class="upload-zone" id="uploadZone"><div class="upload-icon">⇧</div><b>将地图文件拖到这里，或点击选择文件</b><span class="muted">支持 .zip、.map 格式，单个文件不超过 500MB</span><button class="btn primary">选择文件</button></div><div class="upload-file"><span>▤</span><span style="flex:1"><b>北京体验店地图.zip</b><br><small class="muted">24.6 MB · 等待导入</small></span><button class="link">移除</button></div><div style="text-align:right;margin-top:18px"><button class="btn" data-go="maps">取消</button> <button class="btn primary" id="importBtn">开始导入</button></div></section></main></div></section>
 
-  <section class="editor-page" data-page="editor"><header class="editor-appbar"><div class="brand"><span class="brand-mark"></span>PUDU</div><div class="editor-tabs"><div class="map-tab active"><span class="map-tab-name">北京体验店地图</span><button class="tab-close" aria-label="关闭地图">×</button></div><button class="new-tab" aria-label="打开其他地图">＋</button></div><div class="editor-global-actions"><button class="language-switch">◎ 中文⌄</button><button class="window-control" title="最小化">−</button><button class="window-control" title="最大化或还原">⛶</button><button class="window-control close" title="关闭窗口">×</button></div></header><div class="editor-commandbar"><button class="editor-back" data-go="maps" aria-label="返回">←</button><span class="save-time">保存于 14:38:52</span><button class="btn">▣ 保存</button><button class="btn primary">☁ 发布</button></div><div class="editor-body"><aside class="element-menu"><div class="element-title">常用</div><div class="element">▧ 清洁区域</div><div class="element">Ⓟ 返航点</div><div class="element">⚠ 跌落风险区</div><div class="element">╱ 虚拟墙</div><div class="element">⊘ 禁区</div><div class="element">◇ 擦除噪点</div><div class="element">⌁ 示教路径</div><div class="element">⌁ AGV 路径</div><div class="element">◉ 收水结束点</div><div class="element">⚒ 维护点</div><div class="element-title">选装装置</div><div class="element">▣ 工作站</div><div class="element">ϟ 充电桩</div><div class="element">▤ 电梯</div><div class="element">⋈ 闸机</div></aside><main class="canvas"><div class="placeholder-note">地图元素编辑将在下一阶段接入，此处暂为 Web 端布局占位</div><div class="map-line"></div></main></div></section>
+  <section class="editor-page" data-page="editor"><header class="editor-appbar"><div class="brand"><span class="brand-mark"></span>PUDU</div><div class="editor-tabs"><div class="map-tab active"><span class="map-tab-name">北京体验店地图</span><button class="editor-map-properties" id="editorMapProperties" type="button" title="编辑地图属性" aria-label="编辑地图属性"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button><button class="tab-close" aria-label="关闭地图">×</button></div><button class="new-tab" aria-label="打开其他地图">＋</button></div><div class="editor-global-actions"><button class="language-switch">◎ 中文⌄</button><button class="window-control" title="最小化">−</button><button class="window-control" title="最大化或还原">⛶</button><button class="window-control close" title="关闭窗口">×</button></div></header><div class="editor-commandbar"><button class="editor-back" type="button" data-pc-back aria-label="返回地图列表">←</button><a class="prototype-nav-link" href="../../robot-web-prototype.html#/remote-map/editor?view=requirement&amp;requirement=remote-map-web" hidden>原型导航</a><span class="save-time" id="pcSaveTime" aria-live="polite"></span><button class="btn" type="button" data-pc-command="save">▣ 保存</button><button class="btn primary" type="button" data-push-map>☁ 推送</button></div><div class="editor-body"><aside class="element-menu"><div class="element-title">常用</div><div class="element">▧ 清洁区域</div><div class="element">Ⓟ 返航点</div><div class="element">⚠ 跌落风险区</div><div class="element">╱ 虚拟墙</div><div class="element">⊘ 禁区</div><div class="element">◇ 擦除噪点</div><div class="element">⌁ 示教路径</div><div class="element">⌁ AGV 路径</div><div class="element">◉ 收水结束点</div><div class="element">⚒ 维护点</div><div class="element-title">选装装置</div><div class="element">▣ 工作站</div><div class="element">ϟ 充电桩</div><div class="element">▤ 电梯</div><div class="element">⋈ 闸机</div></aside><main class="canvas"><div class="placeholder-note">地图元素编辑将在下一阶段接入，此处暂为 Web 端布局占位</div><div class="map-line"></div></main></div></section>
   <div class="toast" id="toast"></div>
 </div>
+<dialog class="session-expired-dialog" id="sessionExpiredDialog" aria-labelledby="sessionExpiredTitle" aria-describedby="sessionExpiredMessage">
+  <h2 class="session-expired-title" id="sessionExpiredTitle"><span class="session-expired-icon" aria-hidden="true">!</span>登录已失效</h2>
+  <p class="session-expired-message" id="sessionExpiredMessage">你的登录状态发生变化，请重新登录。</p>
+  <div class="session-expired-actions"><button class="btn primary" type="button" data-go="login" autofocus>去登录</button></div>
+</dialog>
+<dialog class="session-expired-dialog" id="mapUpdateDialog" aria-labelledby="mapUpdateTitle" aria-describedby="mapUpdateMessage">
+  <form method="dialog">
+    <h2 id="mapUpdateTitle" style="margin:0 0 12px;font-size:18px">将地图更新为云端最新版？</h2>
+    <p id="mapUpdateMessage" style="margin:0">更新后将覆盖此地图的本地版本。</p>
+    <div class="session-expired-actions">
+      <button class="btn" value="cancel" autofocus>取消</button>
+      <button class="btn primary" value="update">更新</button>
+    </div>
+  </form>
+</dialog>
+<dialog class="push-dialog" id="pushDialog" aria-labelledby="pushTitle">
+  <form id="pushForm">
+    <header class="push-header"><div class="push-header-labels"><h2 id="pushTitle" tabindex="-1">推送至设备</h2><span class="push-result-count" id="pushResultSummary" role="status" hidden></span></div><button class="window-control push-close" type="button" data-close-push aria-label="关闭"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4l10 10M14 4L4 14"/></svg></button></header>
+    <div class="push-body" id="pushSetup">
+      <p><span class="push-label">推送地图</span><strong id="pushMapName"></strong></p>
+      <div>
+        <span class="push-label" id="pushMethodLabel">推送方式</span>
+        <div class="push-methods" role="group" aria-labelledby="pushMethodLabel">
+          <button type="button" data-push-method="mac" aria-controls="pushByMac" aria-pressed="true">MAC 地址</button>
+          <button type="button" data-push-method="store" aria-controls="pushByStore" aria-pressed="false">门店设备</button>
+        </div>
+      </div>
+      <div id="pushByMac">
+        <label class="push-label" for="pushMac">目标设备 MAC 地址</label>
+        <textarea class="push-input" id="pushMac" rows="3" placeholder="多个地址可用换行、逗号或空格分隔" autofocus></textarea>
+      </div>
+      <div class="push-picker" id="pushByStore" hidden>
+        <div>
+          <span class="push-label" id="pushStoresLabel">门店</span>
+          <div class="push-store-options" id="pushStores" role="group" aria-labelledby="pushStoresLabel"></div>
+        </div>
+        <div class="push-picker-main">
+          <label class="push-label" for="pushDeviceSearch">搜索设备</label>
+          <input class="push-input" id="pushDeviceSearch" type="search" placeholder="搜索型号、门店、位置或 SN / MAC">
+          <div class="push-device-actions">
+            <label class="push-select-all"><input id="pushSelectAll" type="checkbox">全选</label>
+            <span id="pushResultCount" aria-live="polite"></span>
+          </div>
+          <div class="push-device-list" id="pushDevices"></div>
+          <p class="push-empty" id="pushDeviceEmpty" role="status" hidden>未找到匹配的设备</p>
+        </div>
+      </div>
+      <p class="push-error" id="pushError" role="alert" hidden></p>
+    </div>
+    <section class="push-body" id="pushStatus" aria-labelledby="pushProgressHeading" hidden>
+      <span class="push-success-icon" id="pushSuccessIcon" aria-hidden="true" hidden>✓</span>
+      <span class="push-failure-icon" id="pushFailureIcon" aria-hidden="true" hidden><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></span>
+      <h3 class="push-progress-heading" id="pushProgressHeading" tabindex="-1"></h3>
+      <p class="push-map-caption" id="pushMapCaption"></p>
+      <p id="pushProgressSummary" role="status"></p>
+      <p class="push-map-caption" id="pushFailureHint" hidden>请检查机器人网络连接后重试。</p>
+      <p class="push-network-notice" id="pushNetworkNotice" role="alert" hidden>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8.7 3.5a1.5 1.5 0 0 1 2.6 0l6.4 11.3a1.5 1.5 0 0 1-1.3 2.2H3.6a1.5 1.5 0 0 1-1.3-2.2zM10 7v4M10 14h.01"/></svg>
+        <span>网络已断开，恢复后将继续推送</span>
+      </p>
+      <ul class="push-progress-list" id="pushProgressList" aria-label="设备推送状态"></ul>
+      <p id="pushSuccessLocation" hidden>可在机器人端「设置 → 地图」查看并使用。</p>
+      <p class="push-notice push-compatibility" id="pushCompatibility" hidden><span class="push-compatibility-icon" aria-hidden="true">!</span><span>部分地图元素可能因机型或软件版本不同而无法生效，请以机器人端实际情况为准。</span></p>
+    </section>
+    <footer class="push-footer">
+      <span class="push-footer-count" id="pushCount" aria-live="polite"></span>
+      <button class="btn" id="pushDismiss" type="button" data-close-push>取消</button>
+      <button class="btn primary" id="pushConfirm" type="submit">推送</button>
+      <button class="btn primary" id="pushRetry" type="button" hidden>重试</button>
+      <button class="btn primary" id="pushReturnHome" type="button" hidden>返回首页</button>
+    </footer>
+  </form>
+</dialog>
 <script>
 const pages=[...document.querySelectorAll('[data-page]')],toast=document.querySelector('#toast');
-function showToast(text){toast.textContent=text;toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),1800)}
-function go(scene){pages.forEach(p=>p.classList.toggle('active',p.dataset.page===scene));location.hash='/'+scene;parent.postMessage({type:'remote-map-scene-changed',scene},'*')}
-document.addEventListener('click',e=>{const goBtn=e.target.closest('[data-go]');if(goBtn)go(goBtn.dataset.go)});
+const sessionExpiredDialog=document.querySelector('#sessionExpiredDialog');
+sessionExpiredDialog.addEventListener('cancel',event=>event.preventDefault());
+const pushDialog=document.querySelector('#pushDialog');
+const pushTitle=document.querySelector('#pushTitle');
+const pushResultSummary=document.querySelector('#pushResultSummary');
+const pushMapName=document.querySelector('#pushMapName');
+const pushMac=document.querySelector('#pushMac');
+const pushDeviceSearch=document.querySelector('#pushDeviceSearch');
+const pushStores=document.querySelector('#pushStores');
+const pushDevices=document.querySelector('#pushDevices');
+const pushSelectAll=document.querySelector('#pushSelectAll');
+const pushResultCount=document.querySelector('#pushResultCount');
+const pushDeviceEmpty=document.querySelector('#pushDeviceEmpty');
+const pushCount=document.querySelector('#pushCount');
+const pushError=document.querySelector('#pushError');
+const pushDismiss=document.querySelector('#pushDismiss');
+const pushClose=pushDialog.querySelector('.push-close');
+const deviceModels={
+  mt1:{name:'PUDU MT1 Max',image:'mt1-max.png'},
+  cc1:{name:'PUDU CC1 Pro',image:'cc1-pro.png'},
+  gt5:{name:'PUDU GT5',image:'gt5.png'}
+};
+const pushDeviceCatalog=[
+  {store:'P4P 智选酒店（成都春熙路店）',devices:[
+    ['mt1','大堂','MT1MAX-2C4D-0087','00:11:22:33:44:87'],
+    ['mt1','宴会厅','MT1MAX-2C4D-0088','00:11:22:33:44:88']
+  ]},
+  {store:'普渡科技大厦（深圳总部园区）',devices:[
+    ['cc1','大堂','CC1PRO202603230','00:11:22:33:44:77'],
+    ['gt5','室外草坪','GT5123456789','00:11:22:33:44:78'],
+    ['cc1','会议区','CC1PRO202603232','00:11:22:33:44:79']
+  ]},
+  {store:'万象城商业中心（成都）',devices:[
+    ['mt1','一楼','MT1MAX260901','00:11:22:33:44:81'],
+    ['cc1','二楼','CC1PRO202603234','00:11:22:33:44:82']
+  ]}
+].flatMap(({store,devices})=>devices.map(([model,location,sn,mac])=>({store,location,sn,mac,...deviceModels[model]})));
+let pushMethod;
+let pushStore='';
+const selectedDevices=new Set();
+const pushStoreCounts=new Map([['',pushDeviceCatalog.length]]);
+for(const {store} of pushDeviceCatalog)pushStoreCounts.set(store,(pushStoreCounts.get(store)||0)+1);
+for(const [store,count] of pushStoreCounts){
+  const button=document.createElement('button');
+  button.type='button';
+  button.className='push-store-option';
+  button.dataset.store=store;
+  const total=document.createElement('span');
+  total.className='push-store-count';
+  total.textContent=count+' 台';
+  button.append(store||'全部门店',total);
+  button.addEventListener('click',()=>setPushStore(store));
+  pushStores.append(button);
+}
+function setPushStore(store){
+  pushStore=store;
+  for(const button of pushStores.children)button.setAttribute('aria-pressed',button.dataset.store===store);
+  renderPushDevices();
+}
+function clearPushError(){pushError.hidden=true;}
+function setPushMethod(method){
+  pushMethod=method;
+  document.querySelector('#pushByMac').hidden=method!=='mac';
+  document.querySelector('#pushByStore').hidden=method!=='store';
+  document.querySelectorAll('[data-push-method]').forEach(button=>{
+    button.setAttribute('aria-pressed',button.dataset.pushMethod===method);
+  });
+  clearPushError();
+  updateDeviceCount();
+}
+function getPushTargets(){
+  if(pushMethod==='store')return [...selectedDevices];
+  return [...new Set(pushMac.value.toLowerCase().split(/[\s,，;；]+/).filter(Boolean))];
+}
+function updateDeviceCount(){
+  pushCount.textContent=pushMethod==='store'?'已选 '+selectedDevices.size+' 台':'';
+}
+function updateSelectAll(){
+  const devices=[...pushDevices.querySelectorAll('input')];
+  const checked=devices.filter(device=>device.checked).length;
+  pushSelectAll.disabled=devices.length===0;
+  pushSelectAll.checked=devices.length>0&&checked===devices.length;
+  pushSelectAll.indeterminate=checked>0&&checked<devices.length;
+}
+pushSelectAll.addEventListener('change',()=>{
+  for(const device of pushDevices.querySelectorAll('input')){
+    device.checked=pushSelectAll.checked;
+    if(device.checked)selectedDevices.add(device.value);
+    else selectedDevices.delete(device.value);
+  }
+  clearPushError();
+  updateDeviceCount();
+});
+function normalizeDeviceId(value){return value.toLowerCase().replace(/[\s:-]/g,'');}
+function renderPushDevices(){
+  const query=pushDeviceSearch.value.trim().toLowerCase();
+  const identifier=normalizeDeviceId(query);
+  const exact=[];
+  const partial=[];
+  for(const device of pushDeviceCatalog){
+    if(pushStore&&device.store!==pushStore)continue;
+    const ids=[normalizeDeviceId(device.sn),normalizeDeviceId(device.mac)];
+    if(identifier&&ids.includes(identifier))exact.push(device);
+    else if(!query||[device.name,device.store,device.location].some(value=>value.toLowerCase().includes(query))||
+      (identifier&&ids.some(id=>id.includes(identifier))))partial.push(device);
+  }
+  const matches=[...exact,...partial];
+  pushDevices.replaceChildren(...matches.map(({name,image,store,location,sn,mac})=>{
+    const label=document.createElement('label');
+    label.className='push-device';
+    const checkbox=document.createElement('input');
+    checkbox.type='checkbox';
+    checkbox.value=mac;
+    checkbox.checked=selectedDevices.has(mac);
+    checkbox.onchange=()=>{
+      if(checkbox.checked)selectedDevices.add(mac);
+      else selectedDevices.delete(mac);
+      clearPushError();
+      updateDeviceCount();
+      updateSelectAll();
+    };
+    const thumbnail=document.createElement('img');
+    thumbnail.className='push-device-image';
+    thumbnail.src=image;
+    thumbnail.alt='';
+    const details=document.createElement('span');
+    const model=document.createElement('span');
+    model.className='push-device-model';
+    model.textContent=name;
+    const place=document.createElement('span');
+    place.className='push-device-meta';
+    place.textContent=store+' · '+location;
+    details.append(model,place);
+    const identifiers=document.createElement('span');
+    identifiers.className='push-device-identifiers';
+    const serial=document.createElement('span');
+    serial.className='push-device-id';
+    serial.textContent='SN '+sn;
+    const address=document.createElement('span');
+    address.className='push-device-meta';
+    address.textContent='MAC '+mac;
+    identifiers.append(serial,address);
+    label.append(checkbox,thumbnail,details,identifiers);
+    return label;
+  }));
+  pushDeviceEmpty.hidden=matches.length>0;
+  pushResultCount.textContent=matches.length+' 台';
+  pushDevices.scrollTop=0;
+  updateSelectAll();
+  clearPushError();
+}
+function openPushDialog(mapName){
+  pushDialog.classList.remove('push-result-success','push-result-single-failure');
+  pushDialog.removeAttribute('closedby');
+  pushClose.hidden=false;
+  document.querySelector('#pushSetup').hidden=false;
+  document.querySelector('#pushStatus').hidden=true;
+  document.querySelector('#pushConfirm').hidden=false;
+  document.querySelector('#pushRetry').hidden=true;
+  document.querySelector('#pushReturnHome').hidden=true;
+  pushTitle.textContent='推送至设备';
+  pushResultSummary.hidden=true;
+  pushDismiss.classList.remove('push-cancel-active','primary');
+  pushDismiss.textContent='取消';
+  pushCount.hidden=false;
+  pushMapName.textContent=mapName;
+  pushMac.value='';
+  pushDeviceSearch.value='';
+  selectedDevices.clear();
+  setPushStore('');
+  setPushMethod('mac');
+  pushDialog.showModal();
+}
+document.querySelectorAll('[data-close-push]').forEach(button=>button.onclick=dismissPushDialog);
+pushDialog.addEventListener('cancel',event=>{
+  event.preventDefault();
+  if(!pushJob?.running)dismissPushDialog();
+});
+pushDialog.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&pushJob?.running)event.preventDefault();
+});
+document.querySelectorAll('[data-push-method]').forEach(button=>button.onclick=()=>setPushMethod(button.dataset.pushMethod));
+pushMac.addEventListener('input',()=>{clearPushError();updateDeviceCount();});
+pushDeviceSearch.addEventListener('input',renderPushDevices);
+pushDeviceSearch.addEventListener('keydown',event=>{if(event.key==='Enter')event.preventDefault();});
+document.querySelector('#pushForm').addEventListener('submit',event=>{
+  event.preventDefault();
+  if(pushJob)return;
+  const targets=getPushTargets();
+  if(!targets.length){
+    pushError.textContent=pushMethod==='mac'?'请至少输入一个 MAC 地址':'请至少选择一台设备';
+    pushError.hidden=false;
+    if(pushMethod==='mac')pushMac.focus();
+    return;
+  }
+  startPush(targets);
+});
+const pushStatus=document.querySelector('#pushStatus');
+const pushProgressHeading=document.querySelector('#pushProgressHeading');
+const pushMapCaption=document.querySelector('#pushMapCaption');
+const pushProgressSummary=document.querySelector('#pushProgressSummary');
+const pushProgressList=document.querySelector('#pushProgressList');
+const pushNetworkNotice=document.querySelector('#pushNetworkNotice');
+const pushRetry=document.querySelector('#pushRetry');
+const pushReturnHome=document.querySelector('#pushReturnHome');
+const pushStatusLabels={waiting:'等待推送',sending:'推送中',success:'推送成功',failed:'推送失败'};
+let pushJob;
+
+function pushCounts(job){
+  return {
+    sent:job.targets.filter(target=>target.status==='success').length,
+    failed:job.targets.filter(target=>target.status==='failed').length
+  };
+}
+function stopPush(){
+  if(pushJob)clearInterval(pushJob.timer);
+  pushJob=null;
+}
+function dismissPushDialog(){
+  const cancelled=pushJob?.running;
+  const sent=cancelled?pushCounts(pushJob).sent:0;
+  stopPush();
+  pushDialog.close();
+  if(cancelled)showToast(sent?'已取消推送，已推送 '+sent+' 台设备':'已取消推送');
+}
+function startPush(macs,preview){
+  const source=preview?.page||(document.querySelector('.editor-page.active')?'editor':'maps');
+  pushJob={
+    source,
+    mapName:pushMapName.textContent,
+    running:true,
+    demoOffline:Boolean(preview?.offline),
+    targets:macs.map(mac=>({mac,device:pushDeviceCatalog.find(device=>device.mac===mac),status:'waiting'}))
+  };
+  document.querySelector('#pushSetup').hidden=true;
+  document.querySelector('#pushConfirm').hidden=true;
+  pushCount.hidden=true;
+  pushStatus.hidden=false;
+  pushProgressList.scrollTop=0;
+  if(preview?.statuses){
+    for(const [index,status] of preview.statuses.entries()){
+      pushJob.targets[index].status=status;
+    }
+    if(preview.offline)pushJob.targets.find(target=>target.status==='sending').progress=20;
+  }
+  if(preview?.failIndex!==undefined)pushJob.targets[preview.failIndex].demoFailure=true;
+  advancePush(pushJob,preview?.delay);
+  if(pushDialog.open)focusPushStatus();
+}
+function focusPushStatus(){
+  (pushProgressHeading.hidden?pushTitle:pushProgressHeading).focus();
+}
+function renderPushStatus(job){
+  const {targets,running,mapName,source}=job;
+  const {sent,failed}=pushCounts(job);
+  const success=!running&&!failed;
+  const singleFailure=!running&&failed===1&&targets.length===1;
+  const compactResult=success||singleFailure;
+  const multiple=success&&sent>1;
+  const editorSuccess=success&&source==='editor';
+  const listSuccess=success&&!editorSuccess;
+  pushDialog.classList.toggle('push-result-success',success);
+  pushDialog.classList.toggle('push-result-single-failure',singleFailure);
+  if(running)pushTitle.textContent='推送地图中（'+sent+'/'+targets.length+'）';
+  else if(compactResult)pushTitle.textContent='推送至设备';
+  else pushTitle.textContent=sent?'部分推送失败':'推送失败';
+  pushStatus.setAttribute('aria-labelledby',compactResult?'pushProgressHeading':'pushTitle');
+  pushProgressHeading.hidden=!compactResult;
+  if(success)pushProgressHeading.textContent=multiple?'已推送至 '+sent+' 台机器人设备':'推送成功';
+  else if(singleFailure)pushProgressHeading.textContent='推送失败';
+  pushMapCaption.hidden=success;
+  pushMapCaption.textContent='推送地图：'+mapName;
+  pushResultSummary.hidden=running||compactResult;
+  pushResultSummary.textContent='已推送 '+sent+' 台，失败 '+failed+' 台';
+  pushProgressSummary.hidden=!success;
+  if(success)pushProgressSummary.textContent=multiple?'推送地图「'+mapName+'」':'「'+mapName+'」已推送至 1 台设备。';
+  pushStatus.classList.toggle('push-compact-result',compactResult);
+  const successIcon=document.querySelector('#pushSuccessIcon');
+  successIcon.hidden=!success;
+  successIcon.classList.toggle('multiple',multiple);
+  document.querySelector('#pushSuccessLocation').hidden=!success;
+  document.querySelector('#pushCompatibility').hidden=!success;
+  pushNetworkNotice.hidden=!running||!isPushOffline(job);
+  document.querySelector('#pushFailureIcon').hidden=!singleFailure;
+  document.querySelector('#pushFailureHint').hidden=!singleFailure;
+  pushProgressList.hidden=compactResult;
+  const activeRetry=document.activeElement.dataset.retryMac;
+  pushProgressList.replaceChildren(...(compactResult?[]:targets.map(target=>{
+    const row=document.createElement('li');
+    row.className='push-progress-row';
+    row.dataset.status=target.status;
+    const device=document.createElement('div');
+    const name=document.createElement('strong');
+    name.textContent=target.device?target.device.name+' · '+target.device.location:target.mac;
+    device.append(name);
+    if(target.device){
+      const address=document.createElement('span');
+      address.className='push-device-meta';
+      address.textContent='MAC '+target.mac;
+      device.append(address);
+    }
+    const status=document.createElement('div');
+    status.className='push-row-status';
+    status.textContent=target.status==='sending'?'推送中 '+target.progress+'%':pushStatusLabels[target.status];
+    if(target.status==='failed'){
+      const retry=document.createElement('button');
+      retry.type='button';
+      retry.className='push-row-retry';
+      retry.textContent='↻';
+      retry.title='重试';
+      retry.dataset.retryMac=target.mac;
+      retry.setAttribute('aria-label','重试推送至 '+target.mac);
+      retry.onclick=()=>retryPush(job,[target]);
+      status.append(retry);
+    }
+    row.append(device,status);
+    return row;
+  })));
+  pushDismiss.classList.toggle('push-cancel-active',running);
+  if(running)pushDialog.setAttribute('closedby','none');
+  else pushDialog.removeAttribute('closedby');
+  pushClose.hidden=true;
+  pushDismiss.classList.toggle('primary',listSuccess);
+  pushDismiss.textContent=running?'取消推送':editorSuccess?'继续编辑':listSuccess?'完成':'关闭';
+  pushRetry.hidden=running||!failed;
+  pushRetry.textContent=singleFailure?'重试':'重试（'+failed+'）台';
+  pushReturnHome.hidden=!editorSuccess;
+  if(activeRetry){
+    const retry=[...pushProgressList.querySelectorAll('[data-retry-mac]')].find(button=>button.dataset.retryMac===activeRetry);
+    if(retry)retry.focus();
+    else focusPushStatus();
+  }
+}
+function isPushOffline(job){return job.demoOffline||!navigator.onLine;}
+function advancePush(job,delay=850){
+  const next=job.targets.find(target=>target.status==='sending')||job.targets.find(target=>target.status==='waiting');
+  job.running=Boolean(next);
+  if(next){
+    next.status='sending';
+    next.progress??=0;
+    let elapsed=delay*next.progress/100;
+    let lastTick=performance.now();
+    job.timer=setInterval(()=>{
+      const now=performance.now();
+      const offline=isPushOffline(job);
+      if(pushNetworkNotice.hidden===offline)pushNetworkNotice.hidden=!offline;
+      if(!offline)elapsed+=now-lastTick;
+      lastTick=now;
+      if(offline)return;
+      if(elapsed<delay){
+        next.progress=Math.floor(elapsed*100/delay);
+        const status=pushProgressList.querySelector('[data-status="sending"] .push-row-status');
+        if(status)status.textContent='推送中 '+next.progress+'%';
+        return;
+      }
+      clearInterval(job.timer);
+      next.status=next.demoFailure?'failed':'success';
+      next.demoFailure=false;
+      advancePush(job);
+    },75);
+  }
+  renderPushStatus(job);
+}
+function retryPush(job,targets){
+  for(const target of targets)Object.assign(target,{status:'waiting',progress:0});
+  if(job.running)renderPushStatus(job);
+  else advancePush(job);
+  if(pushDialog.open)focusPushStatus();
+}
+pushRetry.addEventListener('click',()=>retryPush(pushJob,pushJob.targets.filter(target=>target.status==='failed')));
+pushReturnHome.addEventListener('click',()=>{
+  dismissPushDialog();
+  sendPcEditor({type:'pc-map-editor-back'});
+});
+addEventListener('online',()=>{if(pushJob?.running)pushJob.demoOffline=false;});
+let toastTimer;
+function showToast(text){
+  clearTimeout(toastTimer);
+  toast.textContent=text;
+  toast.classList.add('show');
+  toastTimer=setTimeout(()=>toast.classList.remove('show'),1800);
+}
+const pushPreviews={
+  'push-progress':{page:'maps',statuses:['success','sending','waiting'],delay:3600,failIndex:2},
+  'push-list-success':{page:'maps',statuses:['success','success','success']},
+  'push-editor-success':{page:'editor',statuses:['success','success','success']},
+  'push-partial':{page:'maps',statuses:['success','failed','success']},
+  'push-single-failed':{page:'editor',statuses:['failed']},
+  'push-failed':{page:'maps',statuses:['failed','failed','failed']},
+  'push-offline':{page:'maps',statuses:['success','sending','waiting'],offline:true}
+};
+const scenePages={'login-error':'login','session-expired':'maps','pull-error':'select','import-error':'import','push-map':'maps','map-update':'maps','map-update-error':'maps','map-properties':'editor'};
+function go(scene){
+  const preview=Object.hasOwn(pushPreviews,scene)?pushPreviews[scene]:undefined;
+  const page=preview?.page||scenePages[scene]||scene;
+  if(!pages.some(p=>p.dataset.page===page))return;
+  if(mapUpdateDialog.open){
+    pendingMapUpdate=null;
+    mapUpdateDialog.close();
+  }
+  const sessionExpired=scene==='session-expired';
+  if(pushDialog.open){
+    stopPush();
+    pushDialog.close();
+  }
+  if(!sessionExpired&&sessionExpiredDialog.open)sessionExpiredDialog.close();
+  pages.forEach(p=>p.classList.toggle('active',p.dataset.page===page));
+  if(sessionExpired&&!sessionExpiredDialog.open)sessionExpiredDialog.showModal();
+  document.querySelector('#loginError').hidden=scene!=='login-error';
+  if(scene==='pull-error')showToast('地图拉取失败，请稍后重试');
+  if(scene==='import-error')showToast('地图文件解析失败，请检查文件后重试');
+  if(location.hash!=='#/'+scene)location.replace('#/'+scene);
+  if(scene==='push-map'||preview){
+    openPushDialog(page==='editor'?editorMapName.textContent:document.querySelector('#mapRows tr').cells[0].textContent);
+    if(preview)startPush(pushDeviceCatalog.slice(0,preview.statuses.length).map(device=>device.mac),preview);
+  }
+  if((scene==='map-update'||scene==='map-update-error')&&!openMapUpdate(mapRows[0],scene==='map-update-error'))return go('maps');
+  if(scene==='map-properties')openEditorMapMeta();
+  if(parent!==window)parent.postMessage({type:'remote-map-scene-changed',scene},'*');
+}
+pushDialog.addEventListener('close',()=>{
+  if(pushDialog.open)return;
+  stopPush();
+  const scene=location.hash.slice(2);
+  if(scene==='push-map')go('maps');
+  else if(Object.hasOwn(pushPreviews,scene))go(pushPreviews[scene].page);
+});
+document.querySelector('.prototype-nav-link').hidden=parent!==window;
+document.addEventListener('click',event=>{
+  const row=event.target.closest('#mapRows tr');
+  const goButton=event.target.closest('[data-go]');
+  if(goButton){
+    if(row&&goButton.dataset.go==='editor')selectEditorMap(row);
+    go(goButton.dataset.go);
+  }
+  if(event.target.closest('[data-push-map]')){
+    openPushDialog(row?row.cells[0].textContent:editorMapName.textContent);
+  }
+  if(row&&event.target.closest('[data-update-map]'))openMapUpdate(row);
+});
 document.querySelectorAll('.seg button').forEach(btn=>btn.onclick=()=>{const seg=btn.parentElement;seg.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===btn))});
 const grid=document.querySelector('#mapGrid');for(let i=1;i<=12;i++){const item=document.createElement('button');item.className='map-card';item.innerHTML='<span class="check"></span><div class="map-thumb"></div><div class="map-name">'+(i<4?'北京体验店地图 '+i:'自动建图记录 '+i)+'</div>';item.onclick=()=>{item.classList.toggle('selected');updateSelected()};grid.appendChild(item)}
 function updateSelected(){const count=grid.querySelectorAll('.selected').length;document.querySelector('#selectedCount').textContent=count;document.querySelector('#pullSelected').disabled=!count}
 document.querySelector('#clearSelected').onclick=()=>{grid.querySelectorAll('.selected').forEach(x=>x.classList.remove('selected'));updateSelected()};
 document.querySelector('#pullSelected').onclick=()=>{showToast('地图拉取成功，已加入地图列表');setTimeout(()=>go('maps'),700)};
 document.querySelector('#importBtn').onclick=()=>{showToast('地图导入成功');setTimeout(()=>go('maps'),700)};
-addEventListener('message',e=>{if(e.data?.type==='remote-map-scene'){const scene=e.data.scene;if(scene==='login-error'){go('login');document.querySelector('#loginError').hidden=false}else if(scene==='pull-error'){go('select');showToast('地图拉取失败，请稍后重试')}else if(scene==='import-error'){go('import');showToast('地图文件解析失败，请检查文件后重试')}else go(scene)}});
-const initial=location.hash.match(/\/([^/]+)$/)?.[1]||'login';if(pages.some(p=>p.dataset.page===initial))go(initial);
+addEventListener('message',e=>{
+  if(e.source===parent&&e.data?.type==='remote-map-scene')go(e.data.scene);
+});
 const webEditorBody=document.querySelector('.editor-page .editor-body');
-if(webEditorBody){const integrated=document.createElement('div');integrated.className='integrated-map-editor';integrated.innerHTML='<iframe src="../map2-editor/terminal/index.html?embed=web-v19&rev=20261106-map-switch-web" title="地图元素编辑器"></iframe>';webEditorBody.prepend(integrated)}
+const integrated=document.createElement('div');
+integrated.className='integrated-map-editor';
+const pcEditor=document.createElement('iframe');
+pcEditor.src='../map2-editor/terminal/pc.html?embed=web-pc';
+pcEditor.title='PC 地图元素编辑器';
+integrated.append(pcEditor);
+webEditorBody.prepend(integrated);
+const pcSaveTime=document.querySelector('#pcSaveTime');
+const editorMapName=document.querySelector('.map-tab-name');
+const editorMapProperties=document.querySelector('#editorMapProperties');
+const mapUpdateDialog=document.querySelector('#mapUpdateDialog');
+const mapRows=[...document.querySelectorAll('#mapRows tr')];
+const originalMapNames=new Map(mapRows.map(row=>[row.dataset.mapId,row.cells[0].textContent]));
+const cloudRevision=2;
+let demoCloudSnapshot;
+let pendingMapUpdate;
+let activeEditorMapId='sample';
+let pcEditorReady=false;
+const saveTimeFormat=new Intl.DateTimeFormat('zh-CN',{hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+function showEditorSaveTime(value){
+  const time=new Date(value);
+  if(Number.isNaN(time.getTime()))return;
+  pcSaveTime.textContent='保存于 '+saveTimeFormat.format(time);
+}
+function readPcMapRecord(mapId){
+  try { return JSON.parse(localStorage.getItem('cr-pc-map-editor:'+mapId)); }
+  catch { return null; }
+}
+function updateMapRow(row,name,time){
+  if(name)row.cells[0].textContent=name;
+  if(!time)return;
+  const date=new Date(time);
+  if(Number.isNaN(date.getTime()))return;
+  const label=row.querySelector('time');
+  label.dateTime=date.toISOString();
+  label.textContent=new Intl.DateTimeFormat('sv-SE',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).format(date);
+}
+for(const row of mapRows){
+  const saved=readPcMapRecord(row.dataset.mapId);
+  if(saved?.snapshot){
+    try { updateMapRow(row,JSON.parse(saved.snapshot).name,saved.time); }
+    catch {}
+  }
+}
+showEditorSaveTime(mapRows[0].querySelector('time').dateTime);
+function selectEditorMap(row,reload=false){
+  const {mapId}=row.dataset;
+  const mapName=row.cells[0].textContent;
+  if(!reload&&activeEditorMapId===mapId&&editorMapName.textContent===mapName)return;
+  activeEditorMapId=mapId;
+  pcEditorReady=false;
+  editorMapName.textContent=mapName;
+  showEditorSaveTime(row.querySelector('time').dateTime);
+  pcEditor.src='../map2-editor/terminal/pc.html?'+new URLSearchParams({embed:'web-pc',mapId,mapName});
+}
+const sendPcEditor=message=>pcEditor.contentWindow?.postMessage(message,'*');
+function openEditorMapMeta(){
+  if(pcEditorReady)sendPcEditor({type:'pc-map-editor-open-meta'});
+}
+editorMapProperties.addEventListener('click',openEditorMapMeta);
+function openMapUpdate(row,simulateFailure=false){
+  const saved=readPcMapRecord(row.dataset.mapId);
+  if(saved?.cloudRevision===cloudRevision&&!simulateFailure){
+    showToast('当前地图已是最新版本');
+    return false;
+  }
+  pendingMapUpdate={row,simulateFailure};
+  mapUpdateDialog.returnValue='';
+  mapUpdateDialog.showModal();
+  return true;
+}
+mapUpdateDialog.addEventListener('close',()=>{
+  const request=pendingMapUpdate;
+  pendingMapUpdate=null;
+  if(!request)return;
+  if(mapUpdateDialog.returnValue==='update'){
+    const {row,simulateFailure}=request;
+    const {mapId}=row.dataset;
+    try {
+      if(simulateFailure||!navigator.onLine||!demoCloudSnapshot)throw new Error('Update unavailable');
+      const name=originalMapNames.get(mapId);
+      const snapshot=JSON.stringify({...demoCloudSnapshot,name});
+      const time=Date.now();
+      localStorage.setItem('cr-pc-map-editor:'+mapId,JSON.stringify({snapshot,time,cloudRevision}));
+      updateMapRow(row,name,time);
+      if(activeEditorMapId===mapId)selectEditorMap(row,true);
+      showToast('地图已更新');
+    } catch {
+      showToast('更新失败，请稍后重试');
+    }
+  }
+  if(location.hash==='#/map-update'||location.hash==='#/map-update-error')go('maps');
+});
+document.querySelectorAll('[data-pc-command]').forEach(button=>button.addEventListener('click',()=>{
+  sendPcEditor({type:'pc-map-editor-command',action:button.dataset.pcCommand});
+}));
+document.querySelectorAll('[data-pc-back], .editor-page .tab-close').forEach(button=>button.addEventListener('click',()=>{
+  sendPcEditor({type:'pc-map-editor-back'});
+}));
+document.addEventListener('keydown',event=>{
+  if(pushDialog.open||mapUpdateDialog.open||!document.querySelector('[data-page="editor"].active')||!(event.ctrlKey||event.metaKey)||event.key.toLowerCase()!=='s')return;
+  event.preventDefault();
+  sendPcEditor({type:'pc-map-editor-command',action:'save'});
+});
+window.addEventListener('message',event=>{
+  if(event.source!==pcEditor.contentWindow)return;
+  const message=event.data;
+  if(message?.type==='map2-editor-back'){
+    go('maps');
+    return;
+  }
+  if(message?.mapId!==activeEditorMapId)return;
+  if(message.type==='pc-map-editor-ready'){
+    pcEditorReady=true;
+    demoCloudSnapshot??=JSON.parse(message.cloudSnapshot);
+    if(location.hash==='#/map-properties')openEditorMapMeta();
+  }
+  if(message.mapName)editorMapName.textContent=message.mapName;
+  if(message.time)showEditorSaveTime(message.time);
+  if(message.type==='pc-map-editor-saved'){
+    updateMapRow(mapRows.find(row=>row.dataset.mapId===message.mapId),message.mapName,message.time);
+    showToast('地图已保存');
+  }
+});
+go(location.hash.match(/\/([^/]+)$/)?.[1]||'login');
 </script>
 </body>
 </html>

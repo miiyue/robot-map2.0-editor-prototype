@@ -4,6 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>清洁机器人 - 地图部署</title>
+    <script>
+        if (window.top === window && location.protocol === 'file:' && !location.search && !location.hash) {
+            location.replace('../../../robot-ui-prototype.html#/auto-mapping/map2-elements?view=requirement&requirement=map2');
+        }
+    </script>
     <style>
         :root {
             --primary: #0879F9;
@@ -78,6 +83,9 @@
             background: var(--bg); color: var(--text); font-size: 16px;
         }
 
+        html.list-map-meta, html.list-map-meta body{background:transparent}
+        html.list-map-meta .app{opacity:0;pointer-events:none}
+        html.list-map-meta #onboardingGuide{display:none!important}
         .app {
             --workspace-center-offset: -40px;
             display:flex; flex-direction:column; width:100%; height:100%; flex-shrink:0;
@@ -122,7 +130,6 @@
             display:block; width:100%; max-width:100%; overflow:hidden;
             white-space:nowrap; text-overflow:ellipsis;
         }
-        .global-mode-tip.edge-path-help .global-tip-content,
         .global-mode-tip.plan-check-help .global-tip-content { display:flex; flex-direction:column; align-items:stretch; gap:8px; }
         .global-tip-disclosure { position:absolute; top:2px; right:4px; width:40px; height:40px; border:0; border-radius:8px; background:transparent; color:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center; }
         .global-tip-disclosure:active { background:rgba(255,255,255,.14); }
@@ -132,24 +139,18 @@
             display: inline-flex; align-items: center; gap: 12px; margin-left: 14px; padding-left: 14px;
             border-left: 1px solid rgba(255,255,255,0.28); font-size: 13px; font-weight: 500; white-space: nowrap;
         }
-        .global-mode-tip.legend-only .global-tip-legend { margin-left:0; padding-left:0; border-left:0; }
-        .global-mode-tip.edge-path-help,
         .global-mode-tip.plan-check-help {
             width:max-content; max-width:min(760px,calc(100vw - 48px)); box-sizing:border-box;
             flex-direction:column; align-items:stretch; gap:8px; padding:10px 18px;
         }
-        .global-mode-tip.edge-path-help .global-tip-legend,
         .global-mode-tip.plan-check-help .global-tip-legend {
             justify-content:center; margin:0; padding:8px 0 0; border-left:0;
             border-top:1px solid rgba(255,255,255,.24);
         }
-        .global-mode-tip.edge-path-help.tip-collapsible,
         .global-mode-tip.plan-check-help.tip-collapsible { padding-right:58px; }
-        .global-mode-tip.edge-path-help.tip-collapsed .global-tip-content,
         .global-mode-tip.plan-check-help.tip-collapsed .global-tip-content {
             display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;
         }
-        .global-mode-tip.edge-path-help.tip-collapsed .global-tip-legend,
         .global-mode-tip.plan-check-help.tip-collapsed .global-tip-legend { display:none; }
         .global-tip-legend span { display: inline-flex; align-items: center; gap: 6px; }
         .global-tip-line { width: 28px; border-top: 3px solid #10C761; }
@@ -167,8 +168,7 @@
         .global-tip-dot { width:9px; height:9px; border-radius:50%; background:#E5484D; }
         .global-tip-dot.warning { background:#F59E0B; }
         .global-tip-outline { width:28px; height:12px; border:2px dashed #F59E0B; border-radius:2px; }
-        .edge-path-editing .global-tip-line.zero,
-        .edge-path-editing .global-tip-line.expand { border-color:#D0D5DD; }
+        .global-tip-outline.overlap { background:repeating-linear-gradient(135deg,transparent 0 4px,rgba(245,158,11,.5) 4px 7px); }
         .map-build-bar {
             position: fixed; top: 58px; left: calc(50% + var(--workspace-center-offset)); z-index: 9250;
             min-height: 52px; transform: translateX(-50%);
@@ -201,6 +201,8 @@
         .map-name-edit svg { width: 20px; height: 20px; stroke: currentColor; stroke-width: 2; fill: none; }
         #mapMetaOverlay .dialog { max-width: 680px; }
         #confirmOverlay.map-meta-scene-confirm { z-index: 10010; background: rgba(0, 0, 0, .32); }
+        .map-meta-scene-strategy { margin: 10px 0 0; }
+        .map-meta-scene-strategy strong { color: var(--text); font-weight: 750; }
         .map-meta-scene-restore-note {
             margin: 12px 0 0; padding: 10px 12px; border-radius: 8px;
             background: var(--primary-light); color: var(--text-sub);
@@ -231,8 +233,8 @@
         .map-meta-scene.active { border-color: var(--primary); background: var(--primary-light); }
         .map-meta-scene-icon { flex: 0 0 32px; text-align: center; font-size: 24px; line-height: 1; }
         .map-meta-scene small { display: block; margin-top: 2px; color: var(--text-sub); font-size: 13px; }
-        .map-meta-model { margin-top: 8px; padding: 10px 12px; border-radius: 8px; background: var(--primary-light); font-size: 14px; }
-        .map-meta-model-link { padding: 4px 0 0; border: 0; background: transparent; color: var(--primary); font: inherit; font-weight: 600; cursor: pointer; }
+        .map-meta-model-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+        .map-meta-model-link { padding: 4px 0 0; border: 0; background: transparent; color: var(--primary); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
         .map-meta-model-help {
             position: fixed; inset: auto 0 0; margin: 0; width: 100%; max-width: none;
             height: calc(100% - 28px); max-height: none; padding: 0; border: 0; border-radius: 16px 16px 0 0;
@@ -255,11 +257,12 @@
         .map-meta-model-list li > span { width: 32px; flex: none; text-align: center; font-size: 22px; }
         .map-meta-model-list .upcoming strong { color: var(--text-sub); }
         .map-meta-model-status { margin-left: 8px; padding: 2px 6px; border-radius: 4px; background: var(--bg); color: var(--text-sub); font-size: 12px; }
-        .map-meta-model-help-body .map-meta-model-warning { padding: 8px 12px; border-radius: 6px; background: #fff5e6; color: #a44f00; }
+        p.map-meta-model-warning { padding: 8px 12px; border-radius: 6px; background: #fff5e6; color: #a44f00; }
+        .map-meta-form .map-meta-model-warning { margin: 8px 0 0; font-size: 14px; line-height: 1.5; }
         .map-meta-model-help-body ol { margin: 8px 0 0; padding-left: 24px; color: var(--text-sub); }
-        .map-meta-methods { display: flex; flex-wrap: wrap; gap: 8px; }
-        .map-meta-methods .map-meta-scene { border-color: var(--border); min-height: 44px; }
-        .map-meta-methods .map-meta-scene.active { border-color: var(--primary); }
+        .map-meta-choice-row { display: flex; flex-wrap: wrap; gap: 8px; }
+        .map-meta-choice-row .map-meta-scene { border-color: var(--border); min-height: 44px; }
+        .map-meta-choice-row .map-meta-scene.active { border-color: var(--primary); }
         .map-meta-recommendation { color: var(--primary); font-size: 12px; font-weight: 700; }
         .map-meta-error { color: #be312b; font-size: 14px; }
         .map-meta-name-field { position: relative; }
@@ -1571,6 +1574,18 @@
         html:not(.web-embed) .map-scale {
             left: calc(var(--active-rack-width, 96px) + 20px) !important;
         }
+        .mapping-track-legend {
+            position:absolute; top:0; right:calc(100% + 16px); display:grid; gap:7px;
+            width:max-content; padding:9px 12px; border:1px solid rgba(255,255,255,.9); border-radius:9px;
+            background:rgba(255,255,255,.76); backdrop-filter:blur(10px);
+            color:var(--text); font-size:12px; font-weight:600; white-space:nowrap; pointer-events:none;
+        }
+        .mapping-track-legend[hidden], .mapping-track-legend span[hidden] { display:none; }
+        .mapping-track-legend span { display:flex; align-items:center; gap:6px; }
+        .mapping-track-legend [data-legend="mapping"]:not([hidden]) + [data-legend="edge"]:not([hidden]) {
+            border-top:1px solid rgba(85,102,122,.18); padding-top:7px;
+        }
+        .mapping-track-legend .global-tip-line { width:20px; }
 
         .robot-marker {
             position: absolute; width: 64px; height: 88px; background: transparent;
@@ -2416,6 +2431,30 @@
         .warning-audio-row:has(input:checked) { border-color:var(--primary); background:var(--primary-light); }
         .warning-audio-preview { flex:0 0 44px; height:44px; }
         .warning-audio > .lp-editor-help { margin-top:6px; }
+        .warning-audio-import-link {
+            min-height:44px; padding:0 6px; border:0; border-radius:6px;
+            background:transparent; color:var(--primary); font:inherit; font-weight:600; cursor:pointer;
+        }
+        .warning-audio-import-link:hover,
+        .warning-audio-import-link:active { background:var(--primary-light); }
+        .warning-audio-import-dialog {
+            position:fixed; inset:0; margin:auto;
+            box-sizing:border-box; width:min(600px, calc(100vw - 152px)); max-height:calc(100vh - 48px);
+            padding:0; border:0; border-radius:16px; background:#fff; color:var(--text);
+        }
+        .warning-audio-import-dialog::backdrop { background:rgba(18,25,35,.55); }
+        .warning-audio-import-header {
+            position:relative; padding:16px 56px; border-bottom:1px solid var(--border-light); text-align:center;
+        }
+        .warning-audio-import-header h2 { margin:0; font-size:24px; }
+        .warning-audio-import-close {
+            position:absolute; top:50%; right:12px; transform:translateY(-50%); width:44px; height:44px;
+            border:0; border-radius:8px; background:transparent; color:var(--text-sub); font-size:24px; cursor:pointer;
+        }
+        .warning-audio-import-close:hover { background:var(--bg); }
+        .warning-audio-import-body { padding:20px 28px 28px; text-align:center; }
+        .warning-audio-import-body p { margin:0; color:var(--text-sub); line-height:1.5; }
+        .warning-audio-import-body img { display:block; width:min(224px, 100%); height:auto; margin:14px auto 0; }
         .lp-editor-switch {
             min-height: 42px; padding: 0 12px; border: 1px solid var(--border); border-radius: 6px;
             background: #fff; color: var(--text); display: flex; align-items: center; justify-content: flex-start;
@@ -2500,6 +2539,7 @@
         .map-switch-candidate::before { content:''; width:16px; height:16px; border:2px solid #AAB4C0; border-radius:50%; box-sizing:border-box; grid-row:1 / span 2; }
         .map-switch-candidate strong { font-size:15px; color:var(--text); }
         .map-switch-candidate small { font-size:12px; color:var(--text-sub); }
+        .map-switch-candidate:focus { outline:2px solid var(--primary); outline-offset:2px; }
         .map-switch-candidate.active { border-color:var(--primary); background:var(--primary-light); }
         .map-switch-candidate.active::before { border-color:var(--primary); background:var(--primary); box-shadow:inset 0 0 0 3px #fff; }
         .map-switch-offset-tip { margin-top:10px; color:var(--text-sub); font-size:13px; line-height:1.45; }
@@ -3255,6 +3295,24 @@
         .zoom-btn:active { transform: scale(0.9); }
         .zoom-btn.active { background: var(--primary); color: #fff; }
         .zoom-btn svg { width: 22px; height: 22px; stroke: currentColor; stroke-width: 2; fill: none; stroke-linecap: round; }
+        .map-measure-layer { position:absolute; inset:0; z-index:7900; cursor:crosshair; touch-action:none; }
+        .map-measure-layer.show-crosshair { cursor:none; }
+        .canvas.panning .map-measure-layer { cursor:grabbing; }
+        .map-measure-layer .preview-line { stroke-width:2; stroke-dasharray:6 5; opacity:.8; }
+        .map-measure-crosshair { stroke:#0879f9; stroke-width:1.7; fill:none; paint-order:stroke; }
+        .map-measure-crosshair path:first-child { stroke:#fff; stroke-width:4; }
+        .map-measure-layer svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+        .map-measure-layer line { stroke:#0879f9; stroke-width:3; stroke-linecap:round; }
+        .map-measure-layer circle { fill:#0879f9; stroke:#fff; stroke-width:2.5; }
+        .map-measure-distance { position:absolute; transform:translate(-50%,10px); padding:4px 8px;
+            border-radius:6px; background:#076edb; color:#fff; box-shadow:var(--shadow-sm);
+            font-size:14px; font-weight:700; white-space:nowrap; pointer-events:none; }
+        .map-measure-distance.preview { background:#fff; color:#0759b2; }
+        #mapMeasureHint { flex-direction:column; gap:2px; padding:8px 18px; text-align:center; }
+        #mapMeasureCopy { font-weight:500; }
+        .app.measuring #globalModeTip { visibility:hidden; }
+        .app.measuring :is(.segment-actions,.edge-path-toolbar,.edge-path-entry) { visibility:hidden; }
+        .app.measuring #elevatorStepActions.show { opacity:.48; }
         .zoom-btn .rotate-map-icon { width: 32px; height: 32px; }
         .zoom-btn .rotate-map-icon text {
             fill: #17324D; stroke: #E6F0FF; stroke-width: 2.2px; paint-order: stroke fill;
@@ -3449,6 +3507,30 @@
         .dialog-btn.secondary { background: #fff; border-color: var(--primary); color: var(--primary); }
         .dialog-btn.primary { background: var(--primary); border-color: var(--primary); color: white; }
         .dialog-btn.danger { background: var(--danger); border-color: var(--danger); color: white; }
+        .editor-version-slot{display:flex;justify-content:flex-end;align-items:center;gap:14px;min-width:82px}
+        .editor-draft-time{font-size:14px;color:#526579;white-space:nowrap;font-variant-numeric:tabular-nums}
+        .map-draft-dialog {
+            position:fixed;inset:0;margin:auto;
+            box-sizing:border-box;width:min(520px,calc(100% - 48px));padding:32px;text-align:center;
+            border:0;border-radius:20px;background:var(--bg-white);color:var(--text);
+            box-shadow:0 16px 48px rgba(18,31,47,.2);
+        }
+        .map-draft-dialog::backdrop { background:rgba(18,25,35,.55); }
+        .unsaved-map-close {
+            position:absolute;top:8px;right:8px;display:grid;place-items:center;width:44px;height:44px;
+            border:0;border-radius:8px;background:transparent;color:var(--text-sub);cursor:pointer;
+        }
+        .unsaved-map-close:hover { background:#f0f3f6; }
+        .unsaved-map-close svg { width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round; }
+        .map-draft-dialog .dialog-title { display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 10px; }
+        .map-draft-dialog .dialog-body { margin:0 0 26px;line-height:1.5; }
+        .map-draft-dialog .secondary { background:#f0f3f6;color:var(--text);border-color:transparent; }
+        .draft-recovery-time { display:block;margin-top:10px;font-size:16px;color:var(--text-sub); }
+        .draft-recovery-error { color:#c6292f; }
+        .unsaved-map-icon {
+            display:grid;place-items:center;width:25px;height:25px;border-radius:50%;
+            background:#fff1d2;color:#986000;font-size:16px;font-weight:700;
+        }
         .clean-area-exception-dialog { width:min(620px,calc(100% - 64px)); max-width:620px; padding:0; overflow:hidden; }
         .clean-area-exception-header { position:relative; padding:14px 32px; border-bottom:1px solid var(--border); text-align:center; }
         .clean-area-exception-header .dialog-title { margin:0; }
@@ -3482,16 +3564,18 @@
         .reachability-header { padding:24px 30px 18px; border-bottom:1px solid var(--border); }
         .reachability-title { font-size:28px; font-weight:800; color:var(--text); }
         .reachability-subtitle { margin-top:12px; padding:12px 14px; border-radius:10px; background:#FFF6E5; color:#8A5A00; font-size:16px; line-height:1.5; }
+        .reachability-body { display:grid; grid-template-columns:minmax(0,1fr) clamp(180px,20%,250px); flex:1; min-height:0; gap:14px; margin:20px 28px 14px; }
         .reachability-preview {
-            position:relative; flex:1; min-height:0; margin:20px 28px 14px; overflow:hidden;
+            position:relative; min-width:0; min-height:0; overflow:hidden;
             border:1px solid var(--border); border-radius:14px; background:#EAF0F4;
             cursor:grab; touch-action:none; user-select:none;
         }
         .reachability-preview.is-panning { cursor:grabbing; }
         .reachability-map-clone {
-            position:absolute !important; margin:0 !important;
+            position:absolute !important; margin:0 !important; overflow:visible !important;
             transform-origin:0 0; pointer-events:none !important; box-shadow:none !important;
         }
+        .reachability-map-clone * { pointer-events:none !important; }
         .reachability-map-clone .save-group,
         .reachability-map-clone .zoom-group,
         .reachability-map-clone .bottom-toolbar,
@@ -3508,13 +3592,32 @@
         .reachability-map-clone .ai-reference-box-preview,
         .reachability-map-clone .panel-toggle,
         .reachability-map-clone .help-toggle { display:none !important; }
-        .reachability-preview-layer { position:absolute; inset:0; width:100%; height:100%; z-index:9500; pointer-events:none; }
-        .reachability-legend {
-            position:absolute; top:16px; right:16px; z-index:9600; display:grid; gap:10px;
-            padding:14px 16px; border-radius:10px; background:rgba(255,255,255,.94);
-            box-shadow:0 3px 12px rgba(31,41,55,.16); color:var(--text-sub); font-size:14px; font-weight:700;
+        .reachability-preview-layer { position:absolute; inset:0; width:100%; height:100%; z-index:9500; overflow:visible; pointer-events:none; }
+        .reachability-region.active { stroke:#b91c29; stroke-width:3; }
+        .reachability-region-badge { fill:#ba2633; stroke:#fff; stroke-width:2; }
+        .reachability-region-label { fill:#fff; text-anchor:middle; dominant-baseline:central; font-size:14px; font-weight:800; }
+        .reachability-regions-panel {
+            min-height:0; padding:12px; border:1px solid var(--border); border-radius:14px;
+            display:flex; flex-direction:column; background:#fff;
         }
-        .reachability-legend strong { display:block; margin-bottom:2px; color:var(--text); font-size:15px; }
+        .reachability-regions-panel h3 { margin:2px 0 10px; font-size:16px; }
+        .reachability-region-list { display:grid; align-content:start; gap:8px; padding:1px; overflow:auto; }
+        .reachability-region-option {
+            display:flex; align-items:center; gap:8px; width:100%; min-height:46px; padding:8px; text-align:left;
+            border:1px solid var(--border); border-radius:8px; background:#fff; color:var(--text); font:inherit; cursor:pointer;
+        }
+        .reachability-region-option[aria-pressed="true"] { border-color:#ba2633; background:#fff1f2; }
+        .reachability-region-number {
+            flex:0 0 22px; height:22px; display:grid; place-items:center; border-radius:50%;
+            background:#ba2633; color:#fff; font-size:13px; font-weight:800;
+        }
+        .reachability-region-option small { display:block; color:var(--text-sub); margin-top:2px; }
+        .reachability-legend {
+            position:absolute; top:16px; right:16px; z-index:9600; display:grid; gap:6px;
+            padding:10px 12px; border-radius:10px; background:rgba(255,255,255,.94);
+            box-shadow:0 3px 12px rgba(31,41,55,.16); pointer-events:none;
+            color:var(--text-sub); font-size:13px; font-weight:700;
+        }
         .reachability-legend span { display:flex; align-items:center; gap:7px; white-space:nowrap; }
         .reachability-legend i { width:18px; height:14px; border-radius:3px; background:rgba(35,184,91,.28); }
         .reachability-legend i.unreachable { background:repeating-linear-gradient(135deg,rgba(229,72,77,.22) 0 6px,rgba(229,72,77,.48) 6px 11px); }
@@ -3627,6 +3730,9 @@
             transition: opacity 0.12s, transform 0.12s;
         }
         .element-intro.show { opacity: 1; transform: scale(1); }
+        .element-intro-dismiss { position:fixed; inset:0; z-index:10049; display:none; }
+        .element-intro-dismiss:has(+ .element-intro.show:not(.onboarding-press-preview)) { display:block; }
+        .element-intro.show:not(.onboarding-press-preview) { pointer-events:auto; }
         .element-intro-visual {
             width: 72px; height: 72px; margin-bottom: 12px; border-radius: var(--radius-sm);
             display: flex; align-items: center; justify-content: center;
@@ -3967,8 +4073,32 @@
         .onboarding-edge-gesture { position:fixed; top:46%; width:84px; height:102px; z-index:1; pointer-events:none; }
         .onboarding-edge-gesture svg { display:block; width:100%; height:100%; filter:drop-shadow(0 3px 4px #142c54aa); }
         .onboarding-edge-gesture[hidden] { display:none; }
-        .onboarding-edge-gesture.left { left:8px; }
+        .onboarding-edge-gesture.left { left:8px; transform-origin:41.07% 19.12%; }
         .onboarding-edge-gesture.right { right:8px; }
+        .onboarding-edge-gesture.press {
+            width:43px; height:52px; z-index:2;
+            animation:onboardingLongPressHand 4.8s ease-in-out infinite;
+        }
+        .element-intro.onboarding-press-preview {
+            z-index:14001; animation:onboardingLongPressPreview 4.8s ease-in-out infinite;
+        }
+        @keyframes onboardingLongPressHand {
+            0%,100% { opacity:0; transform:translate(14px,18px); }
+            9% { opacity:1; transform:translate(14px,18px); }
+            20%,42% { opacity:1; transform:translate(0,0); }
+            50% { opacity:1; transform:translate(14px,18px); }
+            68% { opacity:1; transform:translateX(var(--onboarding-dismiss-distance)); }
+            72% { opacity:1; transform:translateX(var(--onboarding-dismiss-distance)) scale(.84); }
+            77% { opacity:1; transform:translateX(var(--onboarding-dismiss-distance)); }
+            88% { opacity:0; transform:translateX(var(--onboarding-dismiss-distance)); }
+        }
+        @keyframes onboardingLongPressPreview {
+            0%,30%,78%,100% { opacity:0; transform:translateX(-6px); }
+            36%,72% { opacity:1; transform:translateX(0); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .onboarding-edge-gesture.press, .element-intro.onboarding-press-preview { animation:none; }
+        }
         .onboarding-card {
             position:fixed; width:390px; padding:24px; border-radius:16px; background:#fff;
             box-shadow:0 14px 44px rgba(12,24,44,.3); color:var(--text); transition:left .22s ease,top .22s ease;
@@ -4109,20 +4239,36 @@
         .onboarding-btn.primary { border-color:var(--primary); background:var(--primary); color:#fff; }
         .parking-draw-guide { position:fixed; left:96px; top:64px; right:0; bottom:0; z-index:13500; display:none; background:rgba(12,17,24,.56); pointer-events:auto; }
         .parking-draw-guide.show { display:block; }
-        body:has(#gateDeployGuide.show) #groupedToolPicker.show { z-index:13501; }
+        body:has(.parking-draw-guide.show, .elevator-draw-guide.show)
+        :is(#groupedToolPicker, #restrictionTypePicker).show { z-index:13501; }
         .parking-draw-guide-card { position:absolute; left:50%; top:50%; width:min(620px,calc(100% - 64px)); transform:translate(-50%,-50%); padding:24px 28px 22px; border:1px solid rgba(255,255,255,.76); border-radius:18px; background:rgba(255,255,255,.96); box-shadow:0 18px 48px rgba(10,16,24,.32); }
         .parking-draw-guide-title { margin:0; color:var(--text); font-size:24px; line-height:1.35; text-align:center; }
         .parking-draw-guide-copy { margin:14px 0 0; color:var(--text-sub); font-size:18px; line-height:1.55; }
         .parking-draw-guide-copy strong { display:block; color:var(--text); font-weight:600; }
-        .parking-draw-demo { position:relative; height:260px; margin-top:18px; overflow:hidden; border-radius:14px; background:#DCE4EA; }
-        .parking-demo-steps { position:absolute; z-index:2; left:12px; right:12px; top:10px; display:flex; gap:22px; }
-        .parking-demo-step { position:relative; min-height:34px; padding:7px 10px; border:0; border-radius:8px; background:rgba(255,255,255,.9); color:#526173; box-shadow:0 2px 7px rgba(26,38,52,.12); font-family:inherit; font-size:14px; font-weight:700; line-height:20px; text-align:left; cursor:pointer; }
+        #parkingDrawGuide .parking-draw-guide-card { width:min(800px,calc(100% - 48px)); max-height:calc(100% - 30px); overflow-y:auto; }
+        .parking-draw-guide-warning {
+            display:flex;align-items:flex-start;gap:9px;margin:16px 0;padding:10px 13px;border-radius:10px;
+            background:#fff4e2;color:#8a470d;font-size:16px;font-weight:600;line-height:1.5;
+        }
+        .parking-draw-guide-warning svg { width:19px;height:19px;flex:none;margin-top:2px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round; }
+        .parking-draw-demo {
+            --parking-step-bg:#f4f6f9;--parking-step-text:#435369;--parking-step-active:#e8f2ff;--parking-step-accent:#0965c7;
+            margin-top:16px;
+        }
+        .parking-demo-steps { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px; }
+        .parking-demo-step {
+            position:relative;min-height:78px;padding:10px 12px;border:1px solid #dce4ed;border-radius:11px;
+            background:var(--parking-step-bg);color:var(--parking-step-text);font:inherit;text-align:left;cursor:pointer;
+        }
+        .parking-demo-step { display:flex;flex-direction:column;gap:5px;justify-content:center; }
+        .parking-demo-step strong { font-size:16px;font-weight:650; }
+        .parking-demo-step small { font-size:14px;line-height:1.4; }
         .parking-demo-step:focus-visible { outline:3px solid rgba(22,119,255,.32); outline-offset:2px; }
-        .parking-demo-step:not(:last-child)::after { content:'→'; position:absolute; right:-18px; top:50%; transform:translateY(-50%); color:#526173; font-size:18px; font-weight:800; }
-        .parking-demo-step:nth-child(1) { flex:0 0 132px; animation:parkingStepOne 6s ease-in-out infinite; }
-        .parking-demo-step:nth-child(2) { flex:1; animation:parkingStepTwo 6s ease-in-out infinite; }
-        .parking-demo-step:nth-child(3) { flex:0 0 150px; animation:parkingStepThree 6s ease-in-out infinite; }
-        .parking-crossroad-demo { position:absolute; left:0; right:0; bottom:0; display:block; width:100%; height:220px; }
+        .parking-demo-step:not(:last-child)::after { content:'→'; position:absolute; right:-20px; top:50%; transform:translateY(-50%); color:#8797a9; font-size:18px; font-weight:600; }
+        .parking-demo-step:nth-child(1) { animation:parkingStepOne 6s ease-in-out infinite; }
+        .parking-demo-step:nth-child(2) { animation:parkingStepTwo 6s ease-in-out infinite; }
+        .parking-demo-step:nth-child(3) { animation:parkingStepThree 6s ease-in-out infinite; }
+        .parking-crossroad-demo { display:block;width:100%;height:220px;border-radius:12px;background:#dce4ea; }
         .parking-crossroad-demo .road { fill:#737D87; }
         .parking-crossroad-demo .corner { fill:#E9EEF2; stroke:#C4CED7; stroke-width:2; }
         .parking-crossroad-demo .road-edge { fill:none; stroke:#F7FAFC; stroke-width:3; }
@@ -4136,6 +4282,15 @@
         .parking-crossroad-demo .intersection-label { fill:#754600; stroke:rgba(255,255,255,.92); opacity:0; animation:parkingIntersectionAppear 6s ease-in-out infinite; }
         .parking-draw-guide-actions { display:flex; justify-content:center; margin-top:18px; }
         .parking-draw-guide-actions .dialog-btn { width:180px; }
+        #elementGuideToggle[hidden] { display:none; }
+        #fallRiskDrawGuide .parking-draw-guide-card { width:min(880px,calc(100% - 48px));max-height:calc(100% - 30px);overflow-y:auto; }
+        .fall-risk-site-photos { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;max-width:690px;margin:16px auto 0; }
+        .fall-risk-site-photo { margin:0;text-align:center;color:#526174;font-size:15px; }
+        .fall-risk-site-photo svg { display:block;width:100%;height:auto;border-radius:10px;background:#e9eff4; }
+        .fall-risk-outline { fill:#cf172b;fill-opacity:.07;stroke:#f23246;stroke-width:2.5;stroke-linejoin:round;vector-effect:non-scaling-stroke; }
+        .fall-risk-site-photo figcaption { margin-top:7px; }
+        .fall-risk-photo-key { display:flex;align-items:center;justify-content:center;gap:7px;margin:11px 0 0;color:#526174;font-size:14px; }
+        .fall-risk-photo-key::before { content:'';width:17px;border-top:2px solid #f23246; }
         .gate-deploy-demo { margin-top:18px; padding:18px; border-radius:14px; background:#eef3f8; }
         .gate-deploy-demo svg { display:block; width:100%; height:190px; }
         .elevator-draw-guide { position:fixed; left:96px; top:64px; right:0; bottom:0; z-index:13500; display:none; background:rgba(12,17,24,.56); pointer-events:auto; }
@@ -4154,18 +4309,18 @@
         @keyframes parkingLaneVertical { 0%,30%{transform:scaleY(.06);opacity:0} 53%,100%{transform:scaleY(1);opacity:1} }
         @keyframes parkingLaneTwoLabel { 0%,46%{opacity:0} 54%,100%{opacity:1} }
         @keyframes parkingIntersectionAppear { 0%,62%{opacity:0} 72%,94%{opacity:1} 100%{opacity:0} }
-        @keyframes parkingStepOne { 0%,28%{background:#1677FF;color:#fff} 34%,100%{background:rgba(255,255,255,.9);color:#526173} }
-        @keyframes parkingStepTwo { 0%,28%{background:rgba(255,255,255,.9);color:#526173} 34%,60%{background:#1677FF;color:#fff} 66%,100%{background:rgba(255,255,255,.9);color:#526173} }
-        @keyframes parkingStepThree { 0%,60%{background:rgba(255,255,255,.9);color:#526173} 66%,100%{background:#1677FF;color:#fff} }
+        @keyframes parkingStepOne { 0%,28%{background:var(--parking-step-active);color:var(--parking-step-accent);border-color:#70adf6} 34%,100%{background:var(--parking-step-bg);color:var(--parking-step-text);border-color:#dce4ed} }
+        @keyframes parkingStepTwo { 0%,28%{background:var(--parking-step-bg);color:var(--parking-step-text);border-color:#dce4ed} 34%,60%{background:var(--parking-step-active);color:var(--parking-step-accent);border-color:#70adf6} 66%,100%{background:var(--parking-step-bg);color:var(--parking-step-text);border-color:#dce4ed} }
+        @keyframes parkingStepThree { 0%,60%{background:var(--parking-step-bg);color:var(--parking-step-text);border-color:#dce4ed} 66%,100%{background:var(--parking-step-active);color:var(--parking-step-accent);border-color:#70adf6} }
         .parking-draw-demo.manual-step .parking-demo-step,
         .parking-draw-demo.manual-step .lane-selection,
         .parking-draw-demo.manual-step .lane-two-label,
         .parking-draw-demo.manual-step .intersection,
         .parking-draw-demo.manual-step .intersection-label { animation:none !important; }
-        .parking-draw-demo.manual-step .parking-demo-step { background:rgba(255,255,255,.9); color:#526173; }
+        .parking-draw-demo.manual-step .parking-demo-step { background:var(--parking-step-bg);color:var(--parking-step-text); }
         .parking-draw-demo.manual-step-1 .parking-demo-step:nth-child(1),
         .parking-draw-demo.manual-step-2 .parking-demo-step:nth-child(2),
-        .parking-draw-demo.manual-step-3 .parking-demo-step:nth-child(3) { background:#1677FF; color:#fff; }
+        .parking-draw-demo.manual-step-3 .parking-demo-step:nth-child(3) { background:var(--parking-step-active);color:var(--parking-step-accent);border-color:#70adf6; }
         .parking-draw-demo.manual-step .lane-selection.horizontal { transform:scaleX(1); opacity:1; }
         .parking-draw-demo.manual-step-1 .lane-selection.vertical { transform:scaleY(.06); opacity:0; }
         .parking-draw-demo.manual-step-2 .lane-selection.vertical,
@@ -4179,8 +4334,9 @@
         .parking-draw-demo.manual-step-2 .intersection-label { opacity:0; }
         .parking-draw-demo.manual-step-3 .intersection,
         .parking-draw-demo.manual-step-3 .intersection-label { opacity:1; }
-        .global-mode-tip.parking-help { justify-content:center; white-space:pre-line; padding-top:10px; padding-bottom:10px; text-align:center; }
+        .global-mode-tip:is(.parking-help,.map-switch-help) { justify-content:center; white-space:pre-line; padding-top:10px; padding-bottom:10px; text-align:center; }
         html.web-embed .onboarding-help-toggle, html.web-embed .onboarding-guide { display:none !important; }
+        .legacy-switch-button{justify-self:end;margin-inline-end:24px;padding:8px 14px;border:1px solid #d3dfed;border-radius:8px;background:#fff;color:#385477;font-size:19px;white-space:nowrap;cursor:pointer}
     </style>
 </head>
 <body>
@@ -4371,14 +4527,18 @@
     <div class="app">
         <!-- 顶部栏 -->
         <div class="topbar">
-            <button class="topbar-btn editor-back" onclick="app.showMapList()" title="返回地图列表"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg><span>返回</span></button>
+            <button class="topbar-btn editor-back" onclick="app.confirmBack()" title="返回地图列表"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg><span>返回</span></button>
             <div class="topbar-title map-name-title">
                 <span id="currentMapName">1#1#地图1</span>
                 <button class="map-name-edit" onclick="app.openMapMetaEditor()" title="编辑地图信息"><svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></button>
             </div>
-            <div style="width:82px"></div>
+            <div class="editor-version-slot"><span class="editor-draft-time" id="editorDraftTime" hidden></span></div>
         </div>
         <div class="global-mode-tip" id="globalModeTip">框选区域，自动识别障碍物并生成禁区</div>
+        <div class="global-mode-tip show" id="mapMeasureHint" hidden>
+            <strong>测距模式中</strong>
+            <span id="mapMeasureCopy" aria-live="polite"></span>
+        </div>
         <div class="elevator-map-stepbar" id="elevatorMapStepbar"><button type="button" data-elevator-map-step="1" onclick="app.gotoElevatorMapStep(1)"><b>1</b>轿厢</button><i></i><button type="button" data-elevator-map-step="2" onclick="app.gotoElevatorMapStep(2)"><b>2</b>待梯点</button><i></i><button type="button" data-elevator-map-step="3" onclick="app.gotoElevatorMapStep(3)"><b>3</b>乘梯点</button></div>
 
         <!-- 主区域 -->
@@ -4729,11 +4889,33 @@
                 <div class="ai-reference-eraser-cursor" id="aiReferenceEraserCursor"></div>
                 <div class="ai-reference-box-preview" id="aiReferenceBoxPreview"></div>
                 <div class="center-reticle" id="centerReticle"><span class="center-reticle-dot"></span></div>
+                <div class="map-measure-layer" id="mapMeasureLayer" hidden>
+                    <svg aria-hidden="true">
+                        <line class="preview-line" id="mapMeasurePreviewLine" visibility="hidden"/>
+                        <g class="map-measure-crosshair" id="mapMeasureCrosshair" visibility="hidden">
+                            <path d="M-10 0h20M0-10v20"/>
+                            <path d="M-10 0h20M0-10v20"/>
+                        </g>
+                        <line id="mapMeasureLine" x1="0" y1="0" x2="0" y2="0" visibility="hidden"/>
+                        <circle id="mapMeasureStartDot" r="6" visibility="hidden"/>
+                        <circle id="mapMeasureEndDot" r="6" visibility="hidden"/>
+                    </svg>
+                    <span class="map-measure-distance" id="mapMeasureDistance" hidden></span>
+                </div>
                 <div class="zoom-group" id="zoomGroup">
-                    <button class="zoom-btn" id="mapRotateBtn" onclick="app.rotateMapClockwise()" title="顺时针旋转地图 15°" aria-label="顺时针旋转地图 15°"><svg class="rotate-map-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M26 14A10.5 10.5 0 1 0 23.5 23.5"/><path d="M26 7v7h-7"/><text x="16" y="16.5" text-anchor="middle" dominant-baseline="middle"><tspan>15</tspan><tspan class="rotate-angle-degree" dx="0.2" dy="-2">°</tspan></text></svg></button>
-                    <button class="zoom-btn" id="viewToggleBtn" onclick="app.toggleViewPerspective()" title="切换至机器人最佳观察视角" aria-label="切换至机器人最佳观察视角" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg></button>
+                    <button class="zoom-btn terminal-only" type="button" id="mapMeasureToggle" onclick="app.toggleMapMeasure()" title="测距" aria-label="测距" aria-pressed="false">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4.5 15.5 11-11a1 1 0 0 1 1.4 0l2.6 2.6a1 1 0 0 1 0 1.4l-11 11a1 1 0 0 1-1.4 0l-2.6-2.6a1 1 0 0 1 0-1.4Z"/><path d="m8 12 2 2m1-5 2 2m1-5 2 2"/></svg>
+                    </button>
+                    <button class="zoom-btn" id="mapRotateBtn" onclick="app.closeMapMeasure(); app.rotateMapClockwise()" title="顺时针旋转地图 15°" aria-label="顺时针旋转地图 15°"><svg class="rotate-map-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M26 14A10.5 10.5 0 1 0 23.5 23.5"/><path d="M26 7v7h-7"/><text x="16" y="16.5" text-anchor="middle" dominant-baseline="middle"><tspan>15</tspan><tspan class="rotate-angle-degree" dx="0.2" dy="-2">°</tspan></text></svg></button>
+                    <button class="zoom-btn" id="viewToggleBtn" onclick="app.closeMapMeasure(); app.toggleViewPerspective()" title="切换至机器人最佳观察视角" aria-label="切换至机器人最佳观察视角" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg></button>
                 </div>
                 <div class="display-control has-onboarding">
+                    <div class="mapping-track-legend" id="mappingTrackLegend" aria-label="地图线型图例">
+                        <span data-legend="mapping"><i class="global-tip-line manual-mapping"></i>手动建图轨迹</span>
+                        <span data-legend="mapping"><i class="global-tip-line auto-mapping"></i>自动建图轨迹</span>
+                        <span data-legend="edge" hidden><i class="global-tip-line zero"></i>零贴边</span>
+                        <span data-legend="edge" hidden><i class="global-tip-line expand"></i>外扩零贴边</span>
+                    </div>
                     <button class="onboarding-help-toggle terminal-only" id="onboardingHelpToggle" onclick="app.startOnboardingGuide(true)" title="操作引导" aria-label="打开操作引导">
                         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.4 2.4 0 114.3 1.5c-1.2 1.1-2.1 1.5-2.1 3"/><path d="M12 17h.01"/></svg>
                     </button>
@@ -4757,6 +4939,9 @@
                             <path d="M17.1 10.8l-1.4 1.2 1.4 1.2"/>
                             <path d="M17.4 10.8l1.4 1.2-1.4 1.2"/>
                         </svg>
+                    </button>
+                    <button class="floating-panel-toggle terminal-only" id="elementGuideToggle" type="button" title="绘制与部署说明" aria-label="绘制与部署说明" aria-haspopup="dialog" onclick="app.openElementGuide()" hidden>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg>
                     </button>
                     <div class="display-popover" id="displayPopover">
                         <button class="display-option" id="gridDisplayOption" onclick="app.toggleMapLayer('grid')">
@@ -5066,13 +5251,17 @@
                     </button>
                     <div id="mapMetaSceneOptions" class="map-meta-options" popover="auto" role="group" aria-label="场景选项"
                         onbeforetoggle="app.positionMapMetaOptions(event, 360)" ontoggle="app.syncMapMetaOptions(this)"></div>
-                    <div class="map-meta-model">
-                        <div id="mapMetaModelMatch" aria-live="polite"></div>
+                </div>
+                <div>
+                    <div class="map-meta-model-heading">
+                        <div class="form-label" id="mapMetaModelLabel">场景模型</div>
                         <button type="button" class="map-meta-model-link" aria-haspopup="dialog" onclick="app.openMapMetaModelHelp()">了解场景模型 ›</button>
                     </div>
+                    <div id="mapMetaModelOptions" class="map-meta-choice-row" role="group" aria-labelledby="mapMetaModelLabel" aria-describedby="mapMetaModelWarning"></div>
+                    <p class="map-meta-model-warning" id="mapMetaModelWarning">修改模型可能影响机器人运行和垃圾识别效果，请在技术支持指导下调整。</p>
                 </div>
                 <div><div class="form-label" id="mapMetaMethodLabel">建图类型</div>
-                    <div class="map-meta-methods" role="group" aria-labelledby="mapMetaMethodLabel">
+                    <div class="map-meta-choice-row" role="group" aria-labelledby="mapMetaMethodLabel">
                         <button type="button" class="map-meta-scene" data-map-method="3D 激光 + Marker" onclick="app.setMapMetaMethod(this.dataset.mapMethod)">3D 激光 + Marker <span class="map-meta-recommendation" hidden>推荐</span></button>
                         <button type="button" class="map-meta-scene" data-map-method="3D 激光 + VSLAM + Marker" onclick="app.setMapMetaMethod(this.dataset.mapMethod)">3D 激光 + VSLAM + Marker <span class="map-meta-recommendation" hidden>推荐</span></button>
                     </div>
@@ -5120,8 +5309,8 @@
                 <h3>如何修改？</h3>
                 <p class="map-meta-model-warning">修改模型可能影响机器人运行和垃圾识别效果，请在技术支持指导下调整。</p>
                 <ol>
-                    <li>建图完成后，打开地图列表。</li>
-                    <li>点击地图卡片右下角的「更多操作」，选择「场景模型」。</li>
+                    <li>点击地图名称旁的编辑图标，打开「编辑地图信息」。</li>
+                    <li>选择场景模型后点击「保存」。</li>
                 </ol>
             </section>
         </div>
@@ -5139,20 +5328,62 @@
         </div>
     </div>
 
+    <dialog class="map-draft-dialog" id="unsavedMapDialog" aria-labelledby="unsavedMapTitle" aria-describedby="unsavedMapBody">
+        <button class="unsaved-map-close" type="button" aria-label="关闭弹窗，继续编辑" onclick="this.closest('dialog').close()">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+        <h2 class="dialog-title" id="unsavedMapTitle" tabindex="-1" autofocus><span class="unsaved-map-icon" aria-hidden="true">!</span>有未保存的修改</h2>
+        <p class="dialog-body" id="unsavedMapBody">直接退出将丢失本次未保存的修改。</p>
+        <div class="dialog-actions">
+            <button class="dialog-btn secondary" type="button" onclick="app.discardMapChanges()">直接退出</button>
+            <button class="dialog-btn primary" type="button" onclick="app.saveAndExitMap()">保存并退出</button>
+        </div>
+    </dialog>
+
+    <dialog class="map-draft-dialog" id="mapDraftRecoveryDialog" aria-labelledby="mapDraftRecoveryTitle" aria-describedby="mapDraftRecoveryBody" oncancel="event.preventDefault()">
+        <h2 class="dialog-title" id="mapDraftRecoveryTitle"><span class="unsaved-map-icon" aria-hidden="true">!</span>你有未保存的改动</h2>
+        <p class="dialog-body" id="mapDraftRecoveryBody">
+            上次编辑时意外退出，是否恢复？
+            <span class="draft-recovery-time">保存于 <time id="mapDraftRecoveryTime"></time></span>
+        </p>
+        <p class="draft-recovery-error" id="mapDraftRecoveryError" role="alert" hidden>未能放弃改动，请重试。</p>
+        <div class="dialog-actions">
+            <button class="dialog-btn secondary" type="button" onclick="app.resolveMapDraftRecovery(false)">放弃</button>
+            <button class="dialog-btn primary" type="button" onclick="app.resolveMapDraftRecovery(true)" autofocus>恢复</button>
+        </div>
+    </dialog>
+
+    <dialog class="warning-audio-import-dialog" id="warningAudioImportDialog" aria-labelledby="warningAudioImportTitle" aria-describedby="warningAudioImportInstruction">
+        <header class="warning-audio-import-header">
+            <h2 id="warningAudioImportTitle">扫码导入音频</h2>
+            <form method="dialog"><button class="warning-audio-import-close" type="submit" aria-label="关闭" autofocus>×</button></form>
+        </header>
+        <div class="warning-audio-import-body">
+            <p id="warningAudioImportInstruction">将手机和机器人连接至同一 Wi-Fi 后，扫描二维码导入音频文件。</p>
+            <img src="../../voice-music-import-qr.svg" alt="音频导入演示二维码" width="240" height="240">
+        </div>
+    </dialog>
+
     <div class="overlay" id="reachabilityOverlay">
         <div class="dialog reachability-dialog" role="dialog" aria-modal="true" aria-labelledby="reachabilityTitle">
             <div class="reachability-header">
                 <div class="reachability-title" id="reachabilityTitle">检测到部分区域不可达</div>
                 <div class="reachability-subtitle">红色斜线区域无法到达，请检查附近是否存在狭窄通道、临时障碍物、禁区或虚拟墙。</div>
             </div>
-            <div class="reachability-preview" id="reachabilityPreview">
-                <div class="map-element-legend">
-                    <strong>地图元素</strong><span><i class="boundary"></i>地图边界</span><span><i class="station"></i>工作站</span><span><i class="return"></i>返航点</span><span><i class="clean"></i>清洁区域</span><span><i class="path"></i>清洁路径</span><span><i class="wall"></i>虚拟墙</span><span><i class="forbidden"></i>禁区</span><span><i class="speed"></i>指定速度区</span><span><i class="carpet"></i>地毯区</span><span><i class="glass"></i>玻璃区</span>
+            <div class="reachability-body">
+                <div class="reachability-preview" id="reachabilityPreview">
+                    <div class="map-element-legend">
+                        <strong>地图元素</strong><span><i class="boundary"></i>地图边界</span><span><i class="station"></i>工作站</span><span><i class="return"></i>返航点</span><span><i class="clean"></i>清洁区域</span><span><i class="path"></i>清洁路径</span><span><i class="wall"></i>虚拟墙</span><span><i class="forbidden"></i>禁区</span><span><i class="speed"></i>指定速度区</span><span><i class="carpet"></i>地毯区</span><span><i class="glass"></i>玻璃区</span>
+                    </div>
+                    <div class="reachability-legend"><span><i></i>正常到达</span><span><i class="unreachable"></i>无法到达</span></div>
                 </div>
-                <div class="reachability-legend"><strong>区域可达性标注</strong><span><i></i>正常到达</span><span><i class="unreachable"></i>无法到达</span></div>
+                <aside class="reachability-regions-panel" aria-labelledby="reachabilityRegionsTitle">
+                    <h3 id="reachabilityRegionsTitle">不可达区域</h3>
+                    <div class="reachability-region-list" id="reachabilityRegionList"></div>
+                </aside>
             </div>
             <div class="reachability-actions">
-                <button class="dialog-btn secondary" onclick="app.closeReachabilityPreview()">继续编辑</button>
+                <button class="dialog-btn secondary" onclick="app.continueEditingReachability()">继续编辑</button>
                 <button class="dialog-btn primary" onclick="app.confirmReachabilitySave()">忽略并保存</button>
             </div>
         </div>
@@ -5181,7 +5412,7 @@
                 <p>未能绑定所选切换点。请确认：</p>
                 <ol>
                     <li>关联位置周边环境未发生明显变化；</li>
-                    <li>绑定切换点之间距离偏差不超过 0.8m、朝向偏差不超过 10°；</li>
+                    <li>绑定切换点之间距离偏差不超过 0.4 m、朝向偏差不超过 20°；</li>
                     <li>屏幕盖板已关闭。</li>
                 </ol>
             </div>
@@ -5249,6 +5480,7 @@
             </div>
         </div>
     </div>
+    <div class="element-intro-dismiss" aria-hidden="true" onclick="app.hideElementIntro()"></div>
     <div class="element-intro" id="elementIntro">
         <div class="element-intro-visual" id="elementIntroVisual"></div>
         <div class="element-intro-title" id="elementIntroTitle"></div>
@@ -5258,16 +5490,17 @@
     <div class="parking-draw-guide terminal-only" id="parkingDrawGuide" role="dialog" aria-modal="true" aria-labelledby="parkingDrawGuideTitle">
         <section class="parking-draw-guide-card">
             <h2 class="parking-draw-guide-title" id="parkingDrawGuideTitle">停车场绘制说明</h2>
-            <div class="parking-draw-guide-copy">
-                <strong>停车场元素用于绘制车道，请根据实际路况拖动框选车道。</strong>
-                <span>绘制路口时，车道需在路口处重叠，重叠区域超过 10㎡ 时将自动生成路口。</span>
-            </div>
+            <p class="parking-draw-guide-copy">停车场元素用于绘制车道，请根据实际路况拖动框选车道。</p>
             <div class="parking-draw-demo" id="parkingDrawDemo" aria-label="实际十字路口的车道重叠绘制示意">
                 <div class="parking-demo-steps">
-                    <button class="parking-demo-step" type="button" aria-pressed="false" onclick="app.selectParkingGuideStep(1)">1　框选车道 1</button>
-                    <button class="parking-demo-step" type="button" aria-pressed="false" onclick="app.selectParkingGuideStep(2)">2　框选车道 2，路口处需重叠绘制</button>
-                    <button class="parking-demo-step" type="button" aria-pressed="false" onclick="app.selectParkingGuideStep(3)">3　自动生成路口</button>
+                    <button class="parking-demo-step" type="button" aria-pressed="false" onclick="app.selectParkingGuideStep(1)"><strong>1　框选车道 1</strong></button>
+                    <button class="parking-demo-step" type="button" aria-pressed="false" onclick="app.selectParkingGuideStep(2)"><strong>2　框选车道 2</strong><small>在路口处与车道 1 重叠</small></button>
+                    <button class="parking-demo-step" type="button" aria-pressed="false" onclick="app.selectParkingGuideStep(3)"><strong>3　自动生成路口</strong><small>重叠区域超过 10㎡ 时自动生成</small></button>
                 </div>
+                <p class="parking-draw-guide-warning">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 20h19L12 3zM12 9v4.5m0 3.5h.01"/></svg>
+                    <span>路口属于危险区域，请确保车道正确相交，帮助机器人准确识别路口并采用相应的通行策略。</span>
+                </p>
                 <svg class="parking-crossroad-demo" viewBox="0 0 560 220" role="img" aria-label="横向车道与纵向车道在十字路口按实际范围重叠后自动生成路口">
                     <rect class="corner" x="0" y="0" width="224" height="72" rx="8"/><rect class="corner" x="336" y="0" width="224" height="72" rx="8"/>
                     <rect class="corner" x="0" y="148" width="224" height="72" rx="8"/><rect class="corner" x="336" y="148" width="224" height="72" rx="8"/>
@@ -5283,6 +5516,46 @@
                 </svg>
             </div>
             <div class="parking-draw-guide-actions"><button class="dialog-btn primary" type="button" onclick="app.closeParkingDrawGuide()">我知道了</button></div>
+        </section>
+    </div>
+
+    <div class="parking-draw-guide terminal-only" id="fallRiskDrawGuide" role="dialog" aria-modal="true" aria-labelledby="fallRiskDrawGuideTitle">
+        <section class="parking-draw-guide-card">
+            <h2 class="parking-draw-guide-title" id="fallRiskDrawGuideTitle">跌落风险区绘制说明</h2>
+            <p class="parking-draw-guide-copy">在楼梯口、扶梯口、平台边缘、镂空区域、水池周边等有跌落风险的位置绘制。</p>
+            <p class="parking-draw-guide-warning"><span>框选范围应略大于实际危险区域。</span></p>
+            <div class="fall-risk-site-photos" role="group" aria-label="跌落风险区现场示例">
+                <figure class="fall-risk-site-photo">
+                    <svg viewBox="19 153 604 302" role="img" aria-label="扶梯入口，红线标出入口及前方平地的建议框选范围">
+                        <image href="assets/fall-risk-site-reference.png" width="636" height="980"/>
+                        <path class="fall-risk-outline" d="M30 343 145 250 444 250 608 327 608 406 323 406 320 445 30 445Z"/>
+                    </svg>
+                    <figcaption>扶梯入口</figcaption>
+                </figure>
+                <figure class="fall-risk-site-photo">
+                    <svg viewBox="19 650 604 302" role="img" aria-label="楼梯口，红线标出楼梯及入口前方的建议框选范围">
+                        <image href="assets/fall-risk-site-reference.png" width="636" height="980"/>
+                        <path class="fall-risk-outline" d="M38 788 434 667 609 702 515 936 296 939Z"/>
+                    </svg>
+                    <figcaption>楼梯口</figcaption>
+                </figure>
+                <figure class="fall-risk-site-photo">
+                    <svg viewBox="52 1515 366 183" role="img" aria-label="水池周边，红线沿池边标出建议框选范围">
+                        <image href="assets/fall-risk-pool-reference.jpg" width="1206" height="2622"/>
+                        <path class="fall-risk-outline" d="M62 1687 98 1612 174 1543 287 1543 355 1593 407 1687Z"/>
+                    </svg>
+                    <figcaption>水池周边</figcaption>
+                </figure>
+                <figure class="fall-risk-site-photo">
+                    <svg viewBox="0 52 1672 836" role="img" aria-label="室内单级台阶，红线标出上沿和上方平地的建议框选范围">
+                        <image href="assets/fall-risk-step-edge.png" width="1672" height="941"/>
+                        <path class="fall-risk-outline" d="M42 375 1628 464 1511 285 286 220Z"/>
+                    </svg>
+                    <figcaption>台阶边缘</figcaption>
+                </figure>
+            </div>
+            <p class="fall-risk-photo-key">红线为建议框选范围示意</p>
+            <div class="parking-draw-guide-actions"><button class="dialog-btn primary" type="button" onclick="app.closeFallRiskDrawGuide()">我知道了</button></div>
         </section>
     </div>
 
@@ -5322,10 +5595,15 @@
                 </article>
                 <article class="elevator-guide-item" id="elevatorRideGuideItem" hidden>
                     <p>乘梯点为机器人进入电梯轿厢后的停靠位置，通常设置在轿厢内靠墙位置。</p>
-                    <div class="elevator-guide-warning" id="elevatorBg1Warning">注意将机器人正面朝向电梯门</div>
-                    <svg class="elevator-guide-visual" viewBox="0 0 300 150" role="img" aria-label="机器人在轿厢内靠墙停靠并朝向电梯门的示意图">
+                    <div class="elevator-guide-warning" id="elevatorBg1Warning">机器人正面朝向轿厢内，屏幕面（背面）朝向电梯门。</div>
+                    <svg class="elevator-guide-visual" viewBox="0 0 300 150" role="img" aria-label="机器人在轿厢内靠墙停靠，正面朝向轿厢内，屏幕面朝向电梯门">
                         <rect x="58" y="12" width="184" height="124" rx="5" fill="#D8E0E7" stroke="#60758A" stroke-width="3"/><path d="M118 136h64" stroke="#fff" stroke-width="7"/><text x="150" y="129" text-anchor="middle" fill="#35465A" font-size="14" font-weight="700">电梯门</text>
-                        <rect x="125" y="30" width="50" height="40" rx="10" fill="#1677FF"/><circle cx="137" cy="66" r="5" fill="#35465A"/><circle cx="163" cy="66" r="5" fill="#35465A"/><path d="M150 76v35m0 0-10-14m10 14 10-14" fill="none" stroke="#1677FF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="183" y="53" fill="#35465A" font-size="14" font-weight="700">乘梯点</text>
+                        <path d="M150 48V22m0 0-9 10m9-10 9 10" fill="none" stroke="#1677FF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                        <text x="166" y="37" fill="#35465A" font-size="13" font-weight="700">正面</text>
+                        <rect x="125" y="54" width="50" height="38" rx="10" fill="#1677FF"/>
+                        <rect x="138" y="82" width="24" height="8" rx="2" fill="#35465A"/>
+                        <text x="184" y="77" fill="#35465A" font-size="14" font-weight="700">乘梯点</text>
+                        <text x="150" y="110" text-anchor="middle" fill="#35465A" font-size="13" font-weight="700">屏幕面</text>
                     </svg>
                 </article>
             </div>
@@ -5344,7 +5622,7 @@
         <div class="onboarding-tools" id="onboardingTools" aria-hidden="true" hidden></div>
         <section class="onboarding-card" id="onboardingCard">
             <button class="onboarding-close" type="button" onclick="app.closeOnboardingGuide()" aria-label="关闭引导"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
-            <div class="onboarding-step" id="onboardingStep">1 / 8</div>
+            <div class="onboarding-step" id="onboardingStep">1 / 9</div>
             <div class="onboarding-title" id="onboardingTitle">选择地图元素</div>
             <div class="onboarding-copy" id="onboardingCopy"></div>
             <div class="onboarding-demo" id="onboardingDemo"></div>
@@ -5370,6 +5648,7 @@
         </section>
     </div>
 
+    <script src="../map-meta-config.js"></script>
     <script>
         if ((new URLSearchParams(location.search).get('embed') || '').startsWith('web-')) {
             document.documentElement.classList.add('web-embed');
@@ -5378,6 +5657,9 @@
             webToolRack?.style.setProperty('--rack-width', '176px');
             webToolRack?.classList.add('wide');
         }
+        const listMapMetaMode = new URLSearchParams(location.search).has('list-map-meta');
+        if (listMapMetaMode) document.documentElement.classList.add('list-map-meta');
+
         window.addEventListener('message', event => {
             if (event.data?.type === 'map2-editor-reset-view') {
                 requestAnimationFrame(() => window.app?.resetReviewState());
@@ -5385,12 +5667,15 @@
             }
             if (event.data?.type === 'map2-editor-open-reachability') {
                 window.app?.suppressOnboardingGuide();
-                requestAnimationFrame(() => window.app?.showReachabilityPreview(false));
+                requestAnimationFrame(() => {
+                    const app = window.app;
+                    app?.showReachabilityPreview(false, app.getMockPlanCheckResults());
+                });
                 return;
             }
             if (event.data?.type === 'map2-editor-open-element-anomalies') {
                 window.app?.suppressOnboardingGuide();
-                requestAnimationFrame(() => window.app?.openElementAnomalies(false));
+                requestAnimationFrame(() => window.app?.openElementAnomalies(false, null, true));
                 return;
             }
             if (event.data?.type === 'map2-editor-open-scene-switch-confirmation' && event.source === window.parent) {
@@ -5411,6 +5696,14 @@
                 app.startAiGeneration({ emptyResult: true });
                 return;
             }
+            if (event.data?.type === 'map2-editor-open-fall-risk-guide') {
+                requestAnimationFrame(() => {
+                    window.app?.suppressOnboardingGuide();
+                    document.querySelector('.rack-item[data-type="fall-risk"]')?.click();
+                    window.app?.showFallRiskDrawGuide(true);
+                });
+                return;
+            }
             if (event.data?.type === 'map2-editor-open-clean-area-exception') {
                 window.app?.suppressOnboardingGuide();
                 requestAnimationFrame(() => window.app?.showCleanAreaException(event.data.kind, false));
@@ -5426,9 +5719,15 @@
                 requestAnimationFrame(() => window.app?.showDeviceSetupException(event.data.kind));
                 return;
             }
+            if (event.data?.type === 'map2-editor-open-list-meta' && listMapMetaMode) {
+                if (!window.app || !event.data.mapName) return;
+                window.app.setMapNameFromContext(event.data.mapName, event.data.mapSettings, true);
+                window.app.showMapMetaEditor(window.app.state.mapScene);
+                return;
+            }
             if (event.data?.type !== 'map2-editor-context') return;
             const name = String(event.data.mapName || '').trim();
-            if (name) document.getElementById('currentMapName').textContent = name;
+            if (name) window.app?.openMapDraftContext(name, event.data.mapSettings, event.data.draftMapId, event.data.previewDraftRecovery);
         });
 
         // 元素类型定义
@@ -5735,30 +6034,7 @@
         }
 
         const MAP_META_FLOORS = ['', 'B3', 'B2', 'B1', '1F', '2F', '3F', '4F', '5F', '6F', '7F', '8F', '9F', '10F'];
-        const MAP_META_MODELS = {
-            retail: { name: '零售商超模型', icon: '🛒', usage: '适用于零售商超场景', effect: '对地灯、低矮底座、线缆、地毯等有更好的识别效果' },
-            garage: { name: '室内停车场模型', icon: '🅿️', usage: '适用于地库场景', effect: '对地库减速带、挡车器、电车充电线等有更好的识别效果' },
-            residential: { name: '住宅模型', icon: '🏢', usage: '适用于社区物业场景', effect: '对小地垫等有更好的识别能力' },
-            general: { name: '通用模型', icon: '•••', usage: '适用于交通枢纽、酒店、文娱体育、教育、医疗场所及其他未覆盖场景', effect: '可自动识别常见的障碍物与污渍' },
-            industrial: { name: '工业模型', icon: '🏭', usage: '适用于工业场景', upcoming: true },
-            warehouse: { name: '仓储模型', icon: '📦', usage: '适用于仓储物流场景', upcoming: true },
-            outdoor: { name: '户外模型', icon: '🌳', usage: '适用于户外场景', upcoming: true }
-        };
-        const MAP_META_SCENES = [
-            { name: '零售商超', icon: '🛒', description: '综合超市、便利店、药妆店等室内零售环境', model: 'retail', recommendedMethod: '3D 激光 + Marker' },
-            { name: '室内停车场', icon: '🅿️', description: '住宅、商场或办公楼的室内停车场', model: 'garage' },
-            { name: '社区物业', icon: '🏢', description: '写字楼、住宅社区及公共楼宇', model: 'residential' },
-            { name: '酒店', icon: '🏨', description: '酒店、公寓等住宿场所' },
-            { name: '餐饮', icon: '🍽️', description: '餐厅、食堂等用餐场所' },
-            { name: '工业', icon: '🏭', description: '工厂、生产车间等工业作业环境' },
-            { name: '仓储物流', icon: '📦', description: '仓库、配送中心、物流中心等仓储环境' },
-            { name: '交通枢纽', icon: '🚉', description: '机场、火车站、客运站等交通场所' },
-            { name: '户外', icon: '🌳', description: '户外停车场、园区道路、广场等开放区域' },
-            { name: '文娱体育', icon: '🏟️', description: '健身房、体育馆、会所及文化场馆' },
-            { name: '教育', icon: '🏫', description: '学校、培训机构等教学场所' },
-            { name: '医疗场所', icon: '🏥', description: '综合医院、专科医院、医疗中心等医疗场所' },
-            { name: '其他', icon: '•••', description: '以上分类均不适用的场景' }
-        ];
+        const { models: MAP_META_MODELS, scenes: MAP_META_SCENES } = window.CR_MAP_META;
 
         class App {
             constructor() {
@@ -5861,6 +6137,7 @@
                     aiAppliedReferences: [],
                     unitSystem: 'metric',
                     mapScene: '零售商超',
+                    mapModel: 'retail',
                     mapFloor: '1F',
                     mapMethod: '3D 激光 + VSLAM + Marker',
                     robotModel: 'BG1',
@@ -6002,6 +6279,8 @@
                     areaBtn.classList.add('active');
                 }
                 this.saveState();
+                this._savedMap = this.captureMapChanges();
+                this._initialMap = this._savedMap;
                 window.addEventListener('resize', () => {
                     if (this.state.onboardingGuideOpen) this.renderOnboardingGuide();
                 });
@@ -6057,6 +6336,11 @@
 
             bindEvents() {
                 this.observeModalBackgroundFreeze();
+                this.canvas.closest('.app').addEventListener('click', event => {
+                    if (!this._mapMeasurePoints) return;
+                    const button = event.target.closest('.bottom-toolbar button, #pathActions button, #saveGroup button');
+                    if (button && !button.disabled && button.getAttribute('aria-disabled') !== 'true') this.closeMapMeasure();
+                }, true);
                 const rackCategories = document.querySelector('#toolRack .rack-categories');
                 if (rackCategories && !document.documentElement.classList.contains('web-embed')) {
                     rackCategories.addEventListener('scroll', () => {
@@ -6067,7 +6351,11 @@
                 this.canvas.addEventListener('mousedown', e => this.onStart(e));
                 this.canvas.addEventListener('mousemove', e => this.onMove(e));
                 this.canvas.addEventListener('mouseup', e => this.onEnd(e));
+                this.canvas.addEventListener('touchcancel', () => {
+                    if (this._mapMeasurePoints) this.cancelMapMeasureGesture();
+                });
                 this.canvas.addEventListener('mouseleave', () => {
+                    if (this._mapMeasurePoints) this.cancelMapMeasureGesture();
                     if (!this.state.aiReferenceBrushing) this.updateAiReferenceEraserCursor(null, false);
                 });
                 this.canvas.addEventListener('touchstart', e => this.onStart(e), { passive: false });
@@ -6103,6 +6391,10 @@
                 }, { passive: false });
                 this.bindReachabilityPreviewEvents();
                 document.addEventListener('keydown', e => {
+                    if (this._mapMeasurePoints) {
+                        if (e.key === 'Escape') this.closeMapMeasure();
+                        return;
+                    }
                     if (this.handleWebFineAdjustKey(e)) return;
                     if ((e.ctrlKey||e.metaKey) && e.key === 'z') {
                         e.preventDefault();
@@ -6117,7 +6409,7 @@
                         this.cancelActivePath();
                     }
                 });
-                this.canvas.addEventListener('dblclick', e => this.onDblClick(e));
+                this.canvas.addEventListener('dblclick', e => { if (!this._mapMeasurePoints) this.onDblClick(e); });
                 // Close area popover when clicking outside
                 document.addEventListener('click', e => {
                     const wrap = document.getElementById('areaDropdownWrap');
@@ -6249,8 +6541,9 @@
                     });
                 }
                 toolRack.addEventListener('pointerdown', e => {
+                    this._rackLongPressShown = false;
                     const item = e.target.closest('.rack-item');
-                    if (!item) return;
+                    if (!item || e.button !== 0) return;
                     this._rackPressStart = { x: e.clientX, y: e.clientY };
                     clearTimeout(this._rackLongPressTimer);
                     this._rackLongPressTimer = setTimeout(() => {
@@ -6262,19 +6555,18 @@
                     if (!this._rackPressStart) return;
                     if (Math.hypot(e.clientX - this._rackPressStart.x, e.clientY - this._rackPressStart.y) > 10) {
                         clearTimeout(this._rackLongPressTimer);
-                        this.hideElementIntro();
+                        this._rackPressStart = null;
                     }
                 });
                 ['pointerup', 'pointercancel', 'pointerleave'].forEach(type => {
                     toolRack.addEventListener(type, () => {
                         clearTimeout(this._rackLongPressTimer);
                         this._rackPressStart = null;
-                        if (this._rackLongPressShown) this._suppressRackClickUntil = Date.now() + 400;
-                        this.hideElementIntro();
                     });
                 });
                 toolRack.addEventListener('click', e => {
-                    if (Date.now() < (this._suppressRackClickUntil || 0)) {
+                    if (this._rackLongPressShown) {
+                        this._rackLongPressShown = false;
                         e.preventDefault();
                         e.stopImmediatePropagation();
                     }
@@ -6552,7 +6844,14 @@
                     return;
                 }
                 if (e.touches && e.touches.length === 2) {
+                    if (this._mapMeasurePoints) this.cancelMapMeasureGesture();
                     this.startPinch(e);
+                    return;
+                }
+                if (this._mapMeasurePoints) {
+                    if (this.state.isPinching || !e.target.closest('#mapMeasureLayer')) return;
+                    const p = this.getPos(e);
+                    this._mapMeasureGesture = { x:p.cx, y:p.cy, px:this.state.panX, py:this.state.panY };
                     return;
                 }
                 if (this.state.aiReferenceEditing && this.state.aiReferenceTool === 'box-restore') {
@@ -6628,7 +6927,7 @@
                         };
                     } else {
                         this.state.isDrawing = true;
-                        this.state.drawStart = { x: p.x, y: p.y };
+                        this.state.drawStart = { x: p.x, y: p.y, cx: p.cx, cy: p.cy };
                         this.state.penPoints = [{ x: p.x, y: p.y }];
                         this.showPreview(p.cx - this.canvas.getBoundingClientRect().left, p.cy - this.canvas.getBoundingClientRect().top);
                         if (this.state.currentTool === 'emergency-stop-zone') this.updateGlobalModeTip();
@@ -6651,9 +6950,7 @@
                     const el = hits[0] || null;
                     if (el) {
                         this.closeOverlapPicker();
-                        if (el.type !== this.state.currentTool) {
-                            if (this.blockUnconfirmedEditExit() || this.selectLayerElement(el.id) === false) return;
-                        } else if (!this.select(el.id)) return;
+                        if (!this.select(el.id)) return;
                         if (!this.isPositionLockedElement(el) && !this.isPushPathLocked(el)) {
                             this.state.isDraggingElement = true;
                             this.state.dragStart = { x: p.x, y: p.y };
@@ -6698,6 +6995,23 @@
                 }
                 const p = this.getPos(e);
                 if (this.coords) this.coords.textContent = `X: ${Math.round(p.x)}  Y: ${Math.round(p.y)}`;
+                if (this._mapMeasurePoints) {
+                    const gesture = this._mapMeasureGesture;
+                    if (!gesture) {
+                        if (!e.touches) this.updateMapMeasureHover(e.target.closest('#mapMeasureLayer') ? p : null);
+                        return;
+                    }
+                    const dx = p.cx - gesture.x, dy = p.cy - gesture.y;
+                    if (!gesture.dragging && Math.hypot(dx, dy) < 5) return;
+                    gesture.dragging = true;
+                    this.updateMapMeasureHover(null);
+                    this.canvas.classList.add('panning');
+                    const radians = -(this.state.mapRotation || 0) * Math.PI / 180;
+                    this.state.panX = gesture.px + dx * Math.cos(radians) - dy * Math.sin(radians);
+                    this.state.panY = gesture.py + dx * Math.sin(radians) + dy * Math.cos(radians);
+                    this.updateTransform();
+                    return;
+                }
                 if (this.state.aiReferenceEditing && this.state.aiReferenceTool === 'box-restore' && this.state.aiReferenceBoxStart) {
                     e.preventDefault();
                     this.updateAiReferenceBox(p);
@@ -6728,7 +7042,7 @@
                         const visualHeading = this.normalizeHeading((this.state.pointRotationStart ?? 0) + pointerDelta);
                         const snappedHeading = this.normalizeHeading(Math.round(visualHeading / 5) * 5);
                         el.rotation = usesRobotHeading ? snappedHeading : snappedHeading - 90;
-                        this.requestRender();
+                        this.requestRender({ updateGlobalTip: false });
                     }
                     return;
                 }
@@ -6810,6 +7124,7 @@
                     this.state.pathPreviewCursor = { x: p.x, y: p.y };
                     this.updateLinePreview(p.x, p.y);
                 } else if (this.state.isDrawing) {
+                    if (Math.hypot(p.cx - this.state.drawStart.cx, p.cy - this.state.drawStart.cy) > 6) this.state.drawStart.moved = true;
                     if (this.state.currentShape === 'pen') {
                         this.state.penPoints.push({ x: p.x, y: p.y });
                     }
@@ -6913,6 +7228,19 @@
                     this.state.pinchStart = null;
                     return;
                 }
+                if (this._mapMeasurePoints) {
+                    const gesture = this._mapMeasureGesture;
+                    this.cancelMapMeasureGesture();
+                    if (!gesture || gesture.dragging) return;
+                    const {x,y} = this.getPos(e.changedTouches ? e.changedTouches[0] : e);
+                    if (this._mapMeasurePoints.length === 2) this._mapMeasurePoints = [];
+                    this._mapMeasurePoints.push({x,y});
+                    if (!e.changedTouches && this._mapMeasurePoints.length < 2) {
+                        this.updateMapMeasureHover({cx:e.clientX,cy:e.clientY});
+                    }
+                    this.updateMapMeasure();
+                    return;
+                }
                 if (this.state.aiReferenceBoxStart) {
                     this.endAiReferenceBox(e);
                     return;
@@ -6965,7 +7293,10 @@
                     }
                     return;
                 }
-                if (this.state.isPanning) { this.state.isPanning = false; this.canvas.classList.remove('panning'); }
+                if (this.state.isPanning) {
+                    this.state.isPanning = false;
+                    this.canvas.classList.remove('panning');
+                }
                 else if (this.state.isDraggingAnchor) {
                     const el = this.state.elements.find(item => item.id === this.state.selectedId);
                     this.closeEditedPathIfNeeded(el, this.state.dragAnchorIndex);
@@ -7002,8 +7333,12 @@
                     if (gesture && !gesture.moved) {
                         if (gesture.hits.length > 1 && this.state.currentTool !== 'virtual-wall') {
                             this.showOverlapPicker(gesture.hits, gesture.point);
-                        } else if (gesture.segmentEligible) {
-                            this.activateSegmentHotspot(gesture.point.x, gesture.point.y, gesture.id);
+                        } else if ((!gesture.segmentEligible || !this.activateSegmentHotspot(gesture.point.x, gesture.point.y, gesture.id))
+                            && this.state.selectedId === gesture.id && this.hasSelectedGeometryPart()) {
+                            this.state.selectedAnchorIndex = -1;
+                            this.state.selectedAnchorType = null;
+                            this.state.selectedSegmentIndex = -1;
+                            this.render();
                         }
                     } else {
                         const movedElement = this.state.elements.find(item => item.id === this.state.selectedId);
@@ -7043,7 +7378,7 @@
                     this.state.pointRotationStart = null;
                     this.state.pointRotationPointerStart = null;
                     this.saveState();
-                    this.requestRender();
+                    this.requestRender({ updateGlobalTip: false });
                 }
                 else if (this.state.isPenDrawing && (this.state.currentShape === 'pen' || this.state.currentShape === 'curve')) {
                     // Pen tool: clear long-press timer if it hasn't fired
@@ -7060,6 +7395,16 @@
                     const shape = this.state.currentTool === 'noise-erase' && this.state.noiseReviewActive
                         ? this.state.noiseReviewShape
                         : this.state.currentShape;
+                    const start = this.state.drawStart;
+                    if (['rect', 'circle'].includes(shape) && this.state.currentTool !== 'noise-erase'
+                        && !start.moved && Math.hypot(p.cx - start.cx, p.cy - start.cy) <= 6
+                        && this.canPickDuringDrawing()) {
+                        this.state.isDrawing = false;
+                        this.state.penPoints = [];
+                        this.hidePreview();
+                        this.pickExistingMapElement(p);
+                        return;
+                    }
                     let created = false;
                     let newEl = null;
 
@@ -7126,21 +7471,6 @@
 
             selectForbiddenWallTool(el, event) {
                 event?.stopPropagation();
-                if (this.blockUnconfirmedEditExit()) return;
-                if (this.state.isPenDrawing || this.state.isLineDrawing || this.state.isCenterDrawing || this.state.isDrawing) {
-                    this.promptUnconfirmedDrawing();
-                    return;
-                }
-                if (!['forbidden', 'virtual-wall'].includes(this.state.currentTool)) {
-                    const type = this.state.restrictionToolType || 'forbidden';
-                    el.dataset.type = type;
-                    this.state.currentTool = type;
-                    this.state.currentShape = type === 'forbidden' ? 'rect' : 'line';
-                    this.selectTool(el);
-                } else {
-                    document.querySelectorAll('.rack-item').forEach(item => item.classList.remove('active'));
-                    el.classList.add('active');
-                }
                 this.openRestrictionTypePicker(el);
             }
 
@@ -7172,6 +7502,7 @@
                 const picker = document.getElementById('restrictionTypePicker');
                 if (!picker || !anchor) return;
                 this.closeAiGenerationTypePicker();
+                this.closeGroupedToolPicker();
                 this.state.restrictionPickerOpen = true;
                 picker.querySelectorAll('[data-restriction-type]').forEach(option => {
                     option.classList.toggle('active', option.dataset.restrictionType === this.state.currentTool);
@@ -7535,27 +7866,15 @@
             selectRestrictionType(type, event) {
                 event?.stopPropagation();
                 if (!['forbidden', 'virtual-wall'].includes(type)) return;
-                if (this.blockUnconfirmedEditExit()) return;
-                if (this.state.pendingGeometryId && !document.documentElement.classList.contains('web-embed')) {
-                    this.showTopToast('请先确认或取消当前元素', 1800);
+                if (this.state.isDrawing) {
+                    this.promptUnconfirmedDrawing();
                     return;
                 }
-                this.closeParkingDrawGuide();
-                this.closeGateDeployGuide();
-                this.closePushSidePicker();
-                this.cancelActivePath();
-                this.state.restrictionToolType = type;
-                this.state.currentTool = type;
-                this.state.currentShape = type === 'forbidden' ? 'rect' : 'line';
-                this.syncRestrictionToolDisplay();
-                document.querySelectorAll('.rack-item').forEach(item => item.classList.remove('active'));
-                document.getElementById('forbiddenWallTool')?.classList.add('active');
-                this.closeRestrictionTypePicker();
-                this.setMode('draw');
-                this.updateShapeSelector();
-                this.updateCanvasCursor();
-                this.render();
-                this.updateLayers();
+                if (this._mapMeasurePoints && type === this.state.currentTool) {
+                    this.closeRestrictionTypePicker();
+                    return;
+                }
+                this.selectTool(document.getElementById('forbiddenWallTool'), type);
             }
 
             selectTool(el, type = el.dataset.type) {
@@ -7589,7 +7908,12 @@
                     this.showLayerEditorTip(this.getBlockingValidationMessage(blockingElement));
                     return;
                 }
+                if (this._mapMeasurePoints) {
+                    if (type === this.state.currentTool) return;
+                    this.closeMapMeasure();
+                }
                 if (type !== 'parking-lot') this.closeParkingDrawGuide();
+                if (type !== 'fall-risk') this.closeFallRiskDrawGuide();
                 if (type !== 'elevator') this.closeElevatorDrawGuide();
                 if (type !== 'gate') this.closeGateDeployGuide();
                 this.closeSelfDumpAddPicker();
@@ -7633,6 +7957,10 @@
                 document.querySelectorAll('.rack-item').forEach(i => i.classList.remove('active'));
                 el.classList.add('active');
                 if (el.dataset.toolGroup) this.syncGroupedToolDisplay(el, type);
+                if (el.id === 'forbiddenWallTool') {
+                    this.state.restrictionToolType = type;
+                    this.syncRestrictionToolDisplay();
+                }
                 this.state.currentTool = type;
                 this.syncToolSelectionUi();
                 if (this.state.elevatorDraftId && this.state.currentTool !== 'elevator') this.discardElevatorDraft();
@@ -7676,6 +8004,7 @@
                 }
                 const defaultsToEdit = DEVICE_STATION_TYPES.has(this.state.currentTool)
                     || this.state.currentTool === 'elevator'
+                    || this.state.currentTool === 'map-switch'
                     || (this.state.currentTool === 'gate' && !document.documentElement.classList.contains('web-embed'));
                 this.setMode(defaultsToEdit ? 'edit' : 'draw');
                 this.state.toolEntryPromptActive = defaultsToEdit;
@@ -7685,14 +8014,52 @@
                 this.updateLayers();
                 this.updateGlobalModeTip();
                 this.maybeShowParkingDrawGuide();
+                if (this.state.currentTool === 'fall-risk') this.showFallRiskDrawGuide();
                 this.maybeShowGateDeployGuide();
             }
 
-            maybeShowParkingDrawGuide() {
+            getCurrentElementGuide() {
+                const tool = this.state.currentTool;
+                if (['parking-lot', 'fall-risk', 'gate'].includes(tool)) return tool;
+                if (tool !== 'elevator') return null;
+                const draft = this.getActiveElevatorDraft();
+                const point = this.state.elements.find(el => el.id === this.state.selectedId && el.elevatorParentId);
+                const step = draft ? draft.properties.editorStep
+                    : point ? (this.isElevatorRidePoint(point) ? 3 : 2) : 0;
+                if (step === 2) return 'elevator-wait';
+                if (step === 3) return 'elevator-ride';
+                return null;
+            }
+
+            openElementGuide() {
+                switch (this.getCurrentElementGuide()) {
+                    case 'parking-lot': this.maybeShowParkingDrawGuide(true); break;
+                    case 'fall-risk': this.showFallRiskDrawGuide(true); break;
+                    case 'gate': this.maybeShowGateDeployGuide(true); break;
+                    case 'elevator-wait': this.maybeShowElevatorDrawGuide(2, true); break;
+                    case 'elevator-ride': this.maybeShowElevatorDrawGuide(3, true); break;
+                }
+            }
+
+            showFallRiskDrawGuide(preview = false) {
                 if (document.documentElement.classList.contains('web-embed')) return;
-                if (this.state.currentTool !== 'parking-lot' || this.state.mode !== 'draw') return;
-                const hasLane = this.state.elements.some(item => item.type === 'parking-lot' && !!item.parkingParentId);
-                if (hasLane) return;
+                if (!preview && this.state.elements.some(item => item.type === 'fall-risk')) return;
+                const guide = document.getElementById('fallRiskDrawGuide');
+                const canvasRect = this.canvas.getBoundingClientRect();
+                const rackRect = document.getElementById('toolRack')?.getBoundingClientRect();
+                guide.style.left = Math.max(canvasRect.left, rackRect?.right || canvasRect.left) + 'px';
+                guide.style.top = canvasRect.top + 'px';
+                guide.classList.add('show');
+            }
+
+            closeFallRiskDrawGuide() {
+                document.getElementById('fallRiskDrawGuide')?.classList.remove('show');
+            }
+
+            maybeShowParkingDrawGuide(preview = false) {
+                if (document.documentElement.classList.contains('web-embed')) return;
+                if (!preview && (this.state.currentTool !== 'parking-lot' || this.state.mode !== 'draw'
+                    || this.state.elements.some(item => item.type === 'parking-lot' && !!item.parkingParentId))) return;
                 const guide = document.getElementById('parkingDrawGuide');
                 const rack = document.getElementById('toolRack');
                 const canvasRect = this.canvas?.getBoundingClientRect();
@@ -7723,10 +8090,10 @@
                 this.updateCanvasCursor();
             }
 
-            maybeShowGateDeployGuide() {
+            maybeShowGateDeployGuide(preview = false) {
                 if (document.documentElement.classList.contains('web-embed')) return;
-                if (this.state.currentTool !== 'gate') return;
-                if (this.state.elements.some(item => item.type === 'gate')) return;
+                if (!preview && (this.state.currentTool !== 'gate'
+                    || this.state.elements.some(item => item.type === 'gate'))) return;
                 const guide = document.getElementById('gateDeployGuide');
                 const rack = document.getElementById('toolRack');
                 const canvasRect = this.canvas?.getBoundingClientRect();
@@ -7742,9 +8109,9 @@
                 this.updateCanvasCursor();
             }
 
-            maybeShowElevatorDrawGuide(step) {
-                if (document.documentElement.classList.contains('web-embed')) return;
-                if (this.state.currentTool !== 'elevator' || !this.state.elevatorDraftId || ![2, 3].includes(step)) return;
+            maybeShowElevatorDrawGuide(step, preview = false) {
+                if (document.documentElement.classList.contains('web-embed') || ![2, 3].includes(step)) return;
+                if (!preview && (this.state.currentTool !== 'elevator' || !this.state.elevatorDraftId)) return;
                 const guide = document.getElementById('elevatorDrawGuide');
                 const rack = document.getElementById('toolRack');
                 const canvasRect = this.canvas?.getBoundingClientRect();
@@ -8253,7 +8620,7 @@
                 if (tool === 'return-point') return '';
                 if (tool === 'water-end') return '请在地图上点击设置收水结束点的位置';
                 if (tool === 'maintenance-point') return '请在地图上点击设置维护点的位置，建议设置在工作人员经常出入的区域';
-                if (tool === 'map-switch') return '请在地图上点击设置多地图切换点，避开环境变化较大、特征不明显的区域';
+                if (tool === 'map-switch') return '请将机器人推至目标切换点后，点击下方定位图标\n注意避开环境变化较大、特征不明显的区域';
                 if (tool === 'teaching-route' && shape === 'push-wall') return '请沿着想要机器人行走的轨迹推动机器人';
                 if (tool === 'virtual-wall' && shape === 'push-wall') return '请沿虚拟墙边缘推动机器人';
                 if (tool === 'forbidden' && shape === 'push-wall') return '请沿禁区边缘推动机器人，终点距起点 0.5m 内将自动闭合且不可编辑';
@@ -8263,6 +8630,7 @@
                         : name;
                     return lineName ? `请在地图上依次点击设置${lineName}的起点和终点` : '';
                 }
+                if (tool === 'clean' && shape === 'rect') return '请在地图上拖动框选清洁区域';
                 if (shape === 'rect' || shape === 'circle') return '请在地图上拖动绘制区域';
                 if (shape === 'pen') {
                     const openPath = tool === 'virtual-wall' || tool === 'teaching-route';
@@ -8279,6 +8647,7 @@
                     try {
                     // 模态弹窗显示期间冻结蒙层下的提示，关闭弹窗后再统一刷新。
                     if (this.isModalBackgroundFrozen()) return;
+                    this.syncMapLineLegend();
                     if (!this.state.planCheckActive && this.state.suppressGlobalTipAfterPlanCheck) {
                         tip.hidden = true;
                         tip.classList.remove('show');
@@ -8286,7 +8655,7 @@
                         if (help) help.classList.remove('active');
                         return;
                     }
-                    tip.classList.remove('legend-only', 'edge-path-help', 'plan-check-help', 'parking-help', 'self-dump-entry-help');
+                    tip.classList.remove('plan-check-help', 'parking-help', 'map-switch-help', 'self-dump-entry-help');
                     if (this.state.planCheckActive) {
                         const abnormalCount = this.state.planCheckResults.filter(result => result.issues.some(issue => issue.category === 'element')).length;
                         const overlapReview = this.state.cleanAreaOverlapReviewActive;
@@ -8294,7 +8663,9 @@
                         const message = overlapReview
                             ? `${overlapElementCount}个元素重叠，请调整后点击“✓”确认或点击“重新检查”`
                             : `${abnormalCount}个元素异常，请调整后点击“✓”确认或点击“重新检查”`;
-                        const legend = '<span><i class="global-tip-outline"></i>' + (overlapReview ? '重叠元素' : '元素异常') + '</span>';
+                        const hasOverlap = overlapReview || this.state.planCheckResults.some(result => result.issues.some(issue => issue.overlapPoints));
+                        const legend = (overlapReview ? '' : '<span><i class="global-tip-outline"></i>元素异常</span>')
+                            + (hasOverlap ? '<span><i class="global-tip-outline overlap"></i>重叠区域</span>' : '');
                         tip.classList.add('plan-check-help');
                         tip.innerHTML = `<span>${message}</span>`
                             + '<span class="global-tip-legend">'
@@ -8393,6 +8764,15 @@
                         }
                         return;
                     }
+                    const selectedElevatorPoint = this.state.mode === 'edit' && this.state.currentTool === 'elevator'
+                        ? this.state.elements.find(el => el.id === this.state.selectedId)
+                        : null;
+                    if (this.isElevatorRideAngleEditable(selectedElevatorPoint)) {
+                        tip.textContent = this.getElevatorRideAngleTip();
+                        tip.hidden = false;
+                        tip.classList.add('show');
+                        return;
+                    }
                     const drawingParking = this.state.mode === 'draw' && this.state.currentTool === 'parking-lot';
                     if (drawingParking) {
                         tip.textContent = '请根据实际路况，在地图上拖动框选车道。\n路口处需重叠绘制车道，重叠区域超过 10㎡ 时将自动生成路口';
@@ -8456,18 +8836,16 @@
                     const returnPointManual = drawingOperation
                         && this.state.currentTool === 'return-point'
                         && (!pendingReturnPoint || !pendingReturnPoint.properties?.placedAtRobot);
-                    const operationTip = drawingOperation ? this.getCreationOperationTip() : '';
+                    const placingMapSwitch = this.state.currentTool === 'map-switch'
+                        && this.state.mode === 'edit'
+                        && !this.state.selectedId && !this.state.pendingGeometryId && !this.state.layerEditId;
+                    const operationTip = (drawingOperation || placingMapSwitch) ? this.getCreationOperationTip() : '';
                     const editingWaterEnd = this.state.currentTool === 'water-end'
                         && this.state.elements.some(el => el.type === 'water-end'
                             && (el.id === this.state.pendingGeometryId
                                 || (this.state.mode === 'edit' && el.id === this.state.selectedId)));
-                    const cleanPathLegend = this.state.currentTool === 'clean'
-                        && this.state.elements.some(el => el.visible && el.type === 'clean' && el.properties?.pathGenerated !== false);
-                    const mappingTrackLegend = this.state.showPushTrack;
-                    const helpDrivenTip = cleanPathLegend || edgePathEdit || returnPointManual || autoForbidden || noiseRecovery || waitingZone || editingWaitingZone || glassZone || commZone || elevator || gate || !!deviceStation || !!operationTip;
-                    const hasTip = helpDrivenTip || editingCommZone || emergencyStopZone || editingWaterEnd || mappingTrackLegend;
-                    const alwaysShowLegend = cleanPathLegend || edgePathEdit || mappingTrackLegend;
-                    const shouldShow = alwaysShowLegend || hasTip;
+                    const helpDrivenTip = edgePathEdit || returnPointManual || autoForbidden || noiseRecovery || waitingZone || editingWaitingZone || glassZone || commZone || elevator || gate || !!deviceStation || !!operationTip;
+                    const shouldShow = helpDrivenTip || editingCommZone || emergencyStopZone || editingWaterEnd;
                     const help = document.getElementById('helpToggle');
                     if (help) {
                         help.hidden = !helpDrivenTip;
@@ -8480,18 +8858,7 @@
                         return;
                     }
                     if (edgePathEdit) {
-                        tip.classList.add('edge-path-help');
-                        tip.innerHTML = '<span>单指点击或框选需要编辑的贴边路径，双指拖动地图。</span>'
-                            + '<span class="global-tip-legend">'
-                            + '<span><i class="global-tip-line zero"></i>零贴边</span>'
-                            + '<span><i class="global-tip-line expand"></i>外扩零贴边</span>'
-                            + '</span>';
-                    } else if (cleanPathLegend) {
-                        tip.classList.add('legend-only');
-                        tip.innerHTML = '<span class="global-tip-legend">'
-                            + '<span><i class="global-tip-line zero"></i>零贴边</span>'
-                            + '<span><i class="global-tip-line expand"></i>外扩零贴边</span>'
-                            + '</span>';
+                        tip.textContent = '单指点击或框选需要编辑的贴边路径，双指拖动地图。';
                     } else if (editingWaitingZone) {
                         tip.textContent = waitingDirectionTip;
                     } else if (editingWaterEnd) {
@@ -8502,16 +8869,13 @@
                         tip.textContent = this._commStopDragging
                             ? '停靠区需在距通行区1.1m-10m 绿色范围内'
                             : '点击通道两端的标签可切换通行状态，拖动停靠区可调整位置';
-                    } else if (mappingTrackLegend) {
-                        tip.classList.add('legend-only');
-                        tip.innerHTML = '<span class="global-tip-legend">'
-                            + '<span><i class="global-tip-line manual-mapping"></i>手动建图轨迹</span>'
-                            + '<span><i class="global-tip-line auto-mapping"></i>自动建图轨迹</span>'
-                            + '</span>';
                     } else if (deviceStation && this.state.currentTool === 'self-dump-station') {
                         tip.classList.add('self-dump-entry-help');
                         tip.innerHTML = '<span>点击下方添加按钮，可添加自倾倒工作站或等待点。</span>'
                             + '<span>添加工作站前，请将机器人推至工作站正前方 1m</span>';
+                    } else if (operationTip && this.state.currentTool === 'map-switch') {
+                        tip.textContent = operationTip;
+                        tip.classList.add('map-switch-help');
                     } else tip.textContent = returnPointManual
                         ? `请在地图上点击设置返航点的位置，并确认点位前方 ${this.state.unitSystem === 'imperial' ? '3.3ft' : '1m'} 范围内没有障碍物`
                         : deviceStation
@@ -8541,10 +8905,12 @@
 
             getOnboardingGuideSteps() {
                 return [
-                    { selector: '#toolRack', placement: 'right', padding: 6, panel: 'left', title: '选择地图元素', bullets: [
+                    { selector: '#toolRack', placement: 'right', padding: 6, panel: 'left', title: '选择地图元素', tapDemo: true, bullets: [
                         ['手势交互', '从左边缘向右滑动展开元素栏，向左滑动收起。'],
                         ['选择元素', '点击选中元素。带下拉箭头的入口可点击展开或收起。']
                     ] },
+                    { selector: '#toolRack', placement: 'right', padding: 6, panel: 'left', title: '查看元素说明',
+                        copy: '长按左侧元素查看说明。松手后，点击页面其他区域关闭。', longPressDemo: true },
                     { selector: '.bottom-toolbar', placement: 'top', padding: 8, title: '切换操作模式', copy: '点击下方选项，切换模式示范。', demoGroup: 'modes', defaultDemo: 'edit' },
                     { selector: '.bottom-toolbar', placement: 'top', padding: 8, title: '区域绘制示范', copy: '点击下方选项，切换绘制示范。', demoGroup: 'area', defaultDemo: 'rect' },
                     { selector: '.bottom-toolbar', placement: 'top', padding: 8, title: '点位放置示范', copy: '点击下方选项，切换点位放置示范。', demoGroup: 'point', defaultDemo: 'robot-point' },
@@ -8553,12 +8919,9 @@
                         ['点击「✓」', '完成绘制或应用本次修改。']
                     ] },
                     { selector: '#layerPanel', placement: 'left', padding: 8, panel: 'right', title: '管理已创建元素', bullets: [
-                        ['手势交互', '从右边缘向左滑动展开面板，向右滑动收起。']
-                    ] },
-                    { selector: '#displayToggle', placement: 'left', padding: 8, title: '地图显示与面板', copy: '点击示意图右侧的图标，切换示范。', defaultDemo: 'displayToggle', controls: [
-                        ['#displayToggle', '显示设置', '显示或隐藏地图显示图层'],
-                        ['#rackToggle', '左侧面板', '展开或收起左侧元素栏'],
-                        ['#layerToggle', '右侧面板', '展开或收起「已创建」面板']
+                        ['手势交互', '从右边缘向左滑动展开面板，向右滑动收起。'],
+                        ['查看已创建元素', '可在此面板查看或定位已创建的所有地图元素。'],
+                        ['编辑属性', '点击对应元素的编辑图标，即可修改属性。']
                     ] },
                     { selector: '#saveGroup .save-btn', placement: 'left', padding: 8, title: '保存地图', copy: '绘制完成后保存地图。' }
                 ];
@@ -8573,6 +8936,7 @@
             }
 
             suppressOnboardingGuide() {
+                this.clearOnboardingLongPress();
                 this.state.onboardingGuideSuppressed = true;
                 this.restoreOnboardingPanels();
                 this.state.onboardingGuideOpen = false;
@@ -8697,6 +9061,7 @@
 
             restoreOnboardingPanels() {
                 this._onboardingPanelAnimation?.cancel();
+                this._onboardingTapAnimation?.cancel();
                 document.getElementById('onboardingLayerExample').hidden = true;
                 const panels = this._onboardingPanels;
                 if (!panels) return;
@@ -8740,6 +9105,22 @@
                 return tools;
             }
 
+            clearOnboardingLongPress() {
+                const preview = document.getElementById('elementIntro');
+                if (preview.classList.contains('onboarding-press-preview')) {
+                    this.hideElementIntro();
+                    preview.classList.remove('onboarding-press-preview');
+                }
+                const gesture = document.getElementById('onboardingEdgeGesture');
+                if (gesture.classList.contains('press')) {
+                    gesture.classList.remove('press');
+                    gesture.style.removeProperty('left');
+                    gesture.style.removeProperty('top');
+                    gesture.style.removeProperty('--onboarding-dismiss-distance');
+                    gesture.hidden = true;
+                }
+            }
+
             renderOnboardingGuide() {
                 if (!this.state.onboardingGuideOpen) return;
                 const steps = this.getOnboardingGuideSteps();
@@ -8747,6 +9128,8 @@
                 const step = steps[index];
                 if (this._lastOnboardingStep !== index) {
                     this._onboardingPanelAnimation?.cancel();
+                    this._onboardingTapAnimation?.cancel();
+                    this.clearOnboardingLongPress();
                     const panels = this._onboardingPanels;
                     const rackOpen = step.panel === 'left' || panels.rack;
                     const layerOpen = step.panel === 'right' || panels.layer;
@@ -8755,21 +9138,46 @@
                     document.getElementById('onboardingLayerExample').hidden = step.panel !== 'right';
                     const gesture = document.getElementById('onboardingEdgeGesture');
                     gesture.getAnimations().forEach(animation => animation.cancel());
-                    gesture.hidden = !step.panel;
-                    if (step.panel) {
+                    gesture.hidden = !step.panel || !!step.longPressDemo;
+                    if (!gesture.hidden) {
                         const left = step.panel === 'left';
                         const panel = document.querySelector(step.selector);
                         const from = left ? 'inset(0 100% 0 0)' : 'inset(0 0 0 100%)';
                         gesture.className = 'onboarding-edge-gesture ' + step.panel;
                         const travel = (panel?.getBoundingClientRect().width || 96) - 24;
                         const end = `translateX(${left ? travel : -travel}px)`;
-                        gesture.animate([
+                        const preferredItem = step.tapDemo && panel?.querySelector('.rack-item[data-type="clean"]');
+                        const tapItem = step.tapDemo
+                            ? (preferredItem?.offsetHeight ? preferredItem : [...panel.querySelectorAll('.rack-item')].find(item => item.offsetHeight))
+                            : null;
+                        const frames = [
                             { transform:'translateX(0)', opacity:1, offset:0 },
                             { transform:'translateX(0)', opacity:1, offset:.18 },
                             { transform:end, opacity:1, offset:.72 },
                             { transform:end, opacity:1, offset:.86 },
                             { transform:end, opacity:0, offset:1 }
-                        ], { duration:1400, fill:'forwards' });
+                        ];
+                        if (tapItem) {
+                            tapItem.scrollIntoView({ block:'nearest' });
+                            const icon = tapItem.querySelector('.ri-icon').getBoundingClientRect();
+                            const hand = gesture.getBoundingClientRect();
+                            const x = icon.left + icon.width / 2 - hand.left - hand.width * 23 / 56;
+                            const y = icon.top + icon.height / 2 - hand.top - hand.height * 13 / 68;
+                            const contact = `translate(${x}px,${y}px)`;
+                            gesture.animate([
+                                ...frames.slice(0, 4).map(frame => ({ ...frame, offset:frame.offset * .45 })),
+                                { transform:contact + ' scale(.74)', opacity:1, offset:.63 },
+                                { transform:contact + ' scale(.62)', opacity:1, offset:.66 },
+                                { transform:contact + ' scale(.74)', opacity:1, offset:.73 },
+                                { transform:contact + ' scale(.74)', opacity:0, offset:1 }
+                            ], { duration:3200, fill:'forwards' });
+                            this._onboardingTapAnimation = tapItem.animate([
+                                { backgroundColor:getComputedStyle(tapItem).backgroundColor, boxShadow:'inset 0 0 0 0 transparent' },
+                                { backgroundColor:'#EEF6FF', boxShadow:'inset 0 0 0 2px #1677ff' }
+                            ], { delay:2112, duration:170, fill:'forwards' });
+                        } else {
+                            gesture.animate(frames, { duration:1400, fill:'forwards' });
+                        }
                         this._onboardingPanelAnimation = panel?.animate([
                             { clipPath:from }, { clipPath:'inset(0)' }
                         ], { delay:252, duration:756, fill:'backwards' });
@@ -8833,6 +9241,39 @@
                     cardLeft = rect.left + rect.width / 2 - cardRect.width / 2;
                     cardTop = rect.bottom + gap;
                 }
+                if (step.longPressDemo) {
+                    const preferredItem = target.querySelector('.rack-item[data-type="clean"]');
+                    const item = preferredItem?.offsetHeight ? preferredItem
+                        : [...target.querySelectorAll('.rack-item')].find(entry => entry.offsetHeight);
+                    if (item) {
+                        item.scrollIntoView({ block:'nearest' });
+                        this.showElementIntro(item);
+                        const preview = document.getElementById('elementIntro');
+                        preview.classList.add('onboarding-press-preview');
+                        const previewRect = preview.getBoundingClientRect();
+                        const icon = item.querySelector('.ri-icon').getBoundingClientRect();
+                        const gesture = document.getElementById('onboardingEdgeGesture');
+                        gesture.className = 'onboarding-edge-gesture press';
+                        Object.assign(gesture.style, {
+                            left: `${icon.left + icon.width / 2 - 18}px`,
+                            top: `${icon.top + icon.height / 2 - 10}px`
+                        });
+                        const outsideX = Math.min(window.innerWidth - 48, previewRect.right + 36);
+                        gesture.style.setProperty('--onboarding-dismiss-distance', `${outsideX - icon.left - icon.width / 2}px`);
+                        gesture.hidden = false;
+                        const demoGap = 12;
+                        if (previewRect.bottom + demoGap + cardRect.height <= window.innerHeight - 18) {
+                            cardLeft = parseFloat(preview.style.left);
+                            cardTop = previewRect.bottom + demoGap;
+                        } else if (previewRect.top - cardRect.height - demoGap >= 18) {
+                            cardLeft = parseFloat(preview.style.left);
+                            cardTop = previewRect.top - cardRect.height - demoGap;
+                        } else {
+                            cardLeft = parseFloat(preview.style.left) + previewRect.width + demoGap;
+                            cardTop = previewRect.top;
+                        }
+                    }
+                }
                 cardLeft = Math.max(18, Math.min(cardLeft, window.innerWidth - cardRect.width - 18));
                 cardTop = Math.max(18, Math.min(cardTop, window.innerHeight - cardRect.height - 18));
                 Object.assign(card.style, { left: `${cardLeft}px`, top: `${cardTop}px` });
@@ -8855,6 +9296,7 @@
             }
 
             closeOnboardingGuide() {
+                this.clearOnboardingLongPress();
                 this.restoreOnboardingPanels();
                 this.state.onboardingGuideOpen = false;
                 document.getElementById('onboardingGuide')?.classList.remove('show');
@@ -8873,7 +9315,6 @@
                     tip.appendChild(content);
                 }
                 const disclosureKey = [
-                    tip.classList.contains('edge-path-help') ? 'edge' : '',
                     tip.classList.contains('plan-check-help') ? 'plan' : '',
                     content.textContent.trim()
                 ].join('|');
@@ -8893,8 +9334,7 @@
                 requestAnimationFrame(() => {
                     if (this._globalTipDisclosureMeasureId !== measureId) return;
                     if (tip.hidden || !tip.classList.contains('show') || content !== tip.querySelector(':scope > .global-tip-content')) return;
-                    const structuredTip = tip.classList.contains('edge-path-help')
-                        || tip.classList.contains('plan-check-help');
+                    const structuredTip = tip.classList.contains('plan-check-help');
                     const ruler = content.cloneNode(true);
                     const contentStyle = getComputedStyle(content);
                     Object.assign(ruler.style, {
@@ -10709,7 +11149,7 @@
                     }
                 }
                 this.setMapMetaFloor(isPreset ? floor : '');
-                this.mapMetaDraft = { scene, method: this.state.mapMethod };
+                this.mapMetaDraft = { scene, model: this.state.mapModel, method: this.state.mapMethod };
                 const sceneOptions = document.getElementById('mapMetaSceneOptions');
                 if (!sceneOptions.children.length) {
                     for (const scene of MAP_META_SCENES) {
@@ -10732,27 +11172,54 @@
                         sceneOptions.append(button);
                     }
                 }
+                const modelOptions = document.getElementById('mapMetaModelOptions');
+                if (!modelOptions.children.length) {
+                    for (const [key, model] of Object.entries(MAP_META_MODELS)) {
+                        if (model.upcoming) continue;
+                        const button = document.createElement('button');
+                        button.type = 'button';
+                        button.className = 'map-meta-scene';
+                        button.dataset.mapModel = key;
+                        button.textContent = model.name;
+                        const badge = document.createElement('span');
+                        badge.className = 'map-meta-recommendation';
+                        badge.textContent = '推荐';
+                        button.append(badge);
+                        button.addEventListener('click', () => {
+                            this.mapMetaDraft.model = key;
+                            this.updateMapMetaChoices();
+                        });
+                        modelOptions.append(button);
+                    }
+                }
                 this.updateMapMetaChoices();
                 document.getElementById('mapMetaOverlay').classList.add('show');
             }
 
             previewMapMetaSceneSwitch(direction) {
                 this.suppressOnboardingGuide();
-                this._mapMetaSceneSwitchPreview = direction;
-                this.showMapMetaEditor(direction === 'enter-parking' ? '室内停车场' : '酒店');
+                const targetScene = direction === 'leave-parking' ? '酒店' : '室内停车场';
+                this._mapMetaSceneSwitchPreview = { targetScene, restoreParking: direction === 'enter-parking-restore' };
+                this.showMapMetaEditor(targetScene);
                 this.showMapMetaSceneSwitchConfirmation();
             }
 
             showMapMetaSceneSwitchConfirmation() {
                 const mapMetaOverlay = document.getElementById('mapMetaOverlay');
-                const enteringParking = this._mapMetaSceneSwitchPreview === 'enter-parking';
+                const targetScene = this.mapMetaDraft.scene;
+                const enteringParking = targetScene === '室内停车场';
+                const hasParking = enteringParking && (this._mapMetaSceneSwitchPreview?.restoreParking || this.state.elements.some(element =>
+                    element.type === 'parking-lot' && !element.parkingParentId
+                    && !element.properties?.pending && element.properties?.firstLanePropertiesConfirmed !== false
+                ));
+                const outcome = enteringParking
+                    ? (hasParking ? '切换后，此前保留的停车场元素将恢复使用。' : '切换后，需创建必选元素「停车场」。')
+                    : '切换后，已创建的停车场元素将隐藏并暂停使用。';
                 mapMetaOverlay.inert = true;
                 document.getElementById('confirmOverlay').classList.add('map-meta-scene-confirm');
                 this.showConfirm(
-                    '切换地图场景？',
-                    enteringParking
-                        ? '切换后，需创建必选元素「停车场」。切换场景可能会影响机器人运行。'
-                        : '已创建的停车场元素将隐藏并暂停使用，可能会影响机器人运行。',
+                    '切换到' + targetScene + '场景?',
+                    outcome,
                     () => this.closeMapMetaEditor(),
                     '切换',
                     '取消',
@@ -10762,11 +11229,19 @@
                     },
                     true
                 );
+                const body = document.getElementById('confirmBody');
+                const strategy = document.createElement('p');
+                strategy.className = 'map-meta-scene-strategy';
+                strategy.textContent = '机器人将按' + (enteringParking ? '室内停车场' : '新场景') + '的策略规划路线和避让障碍物，';
+                const reminder = document.createElement('strong');
+                reminder.textContent = '请确认所选场景符合现场情况。';
+                strategy.append(reminder);
+                body.append(strategy);
                 if (!enteringParking) {
                     const restoreNote = document.createElement('p');
                     restoreNote.className = 'map-meta-scene-restore-note';
                     restoreNote.textContent = '元素数据会保留，切回「室内停车场」场景后可恢复。';
-                    document.getElementById('confirmBody').append(restoreNote);
+                    body.append(restoreNote);
                 }
                 document.getElementById('confirmCancelBtn').focus();
             }
@@ -10800,13 +11275,19 @@
                 document.getElementById('mapMetaModelHelp').showModal();
             }
 
-            closeMapMetaEditor() {
+            closeMapMetaEditor(saved = false) {
                 document.querySelector('#mapMetaOverlay [popover]:popover-open')?.hidePopover();
                 const overlay = document.getElementById('mapMetaOverlay');
                 overlay.inert = false;
                 overlay.classList.remove('show');
                 this.mapMetaDraft = null;
                 this._mapMetaSceneSwitchPreview = null;
+                if (listMapMetaMode) {
+                    const type = saved ? 'map2-list-meta-saved' : 'map2-list-meta-closed';
+                    const mapName = document.getElementById('currentMapName').textContent.trim();
+                    const { mapScene:scene, mapModel:model, mapMethod:method, mapFloor:floor } = this.state;
+                    window.parent.postMessage({ type, mapName, mapSettings:{ scene, model, method, floor } }, '*');
+                }
             }
 
             positionMapMetaOptions(event, maxHeight) {
@@ -10849,12 +11330,17 @@
                 const scene = MAP_META_SCENES.find(item => item.name === this.mapMetaDraft.scene);
                 document.getElementById('mapMetaSceneIcon').textContent = scene.icon;
                 document.getElementById('mapMetaSceneName').textContent = scene.name;
-                const model = MAP_META_MODELS[scene.model || 'general'];
-                document.getElementById('mapMetaModelMatch').textContent = '已自动匹配' + model.name + '，' + model.effect + '。';
+                const recommendedModel = scene.model || 'general';
                 document.querySelectorAll('#mapMetaSceneOptions [data-map-scene]').forEach(button => {
                     const selected = button.dataset.mapScene === scene.name;
                     button.classList.toggle('active', selected);
                     button.setAttribute('aria-pressed', String(selected));
+                });
+                document.querySelectorAll('#mapMetaModelOptions [data-map-model]').forEach(button => {
+                    const selected = button.dataset.mapModel === this.mapMetaDraft.model;
+                    button.classList.toggle('active', selected);
+                    button.setAttribute('aria-pressed', String(selected));
+                    button.querySelector('.map-meta-recommendation').hidden = button.dataset.mapModel !== recommendedModel;
                 });
                 document.querySelectorAll('#mapMetaOverlay [data-map-method]').forEach(button => {
                     const selected = button.dataset.mapMethod === this.mapMetaDraft.method;
@@ -10917,23 +11403,27 @@
                     this.showMapMetaError(floorInput, '请输入楼层');
                     return;
                 }
-                if (this._mapMetaSceneSwitchPreview) {
-                    const previewScene = this._mapMetaSceneSwitchPreview === 'enter-parking' ? '室内停车场' : '酒店';
-                    if (this.mapMetaDraft.scene === previewScene) {
-                        this.showMapMetaSceneSwitchConfirmation();
-                        return;
-                    }
+                if (this.mapMetaDraft.scene === this._mapMetaSceneSwitchPreview?.targetScene) {
+                    this.showMapMetaSceneSwitchConfirmation();
+                    return;
                 }
                 this.state.mapScene = this.mapMetaDraft.scene;
+                this.state.mapModel = this.mapMetaDraft.model;
                 this.state.mapMethod = this.mapMetaDraft.method;
                 this.state.mapFloor = floor;
+                this.updateMapInfoDisplay(name);
+                if (listMapMetaMode) this._savedMap = this.captureMapChanges();
+                this.closeMapMetaEditor(true);
+                this.scheduleMapDraft();
+            }
+
+            updateMapInfoDisplay(name) {
                 document.getElementById('currentMapName').textContent = name;
                 const activeCard = document.querySelector('#mapCardGrid .map-card');
                 if (activeCard) {
                     activeCard.querySelector('.map-card-name').textContent = name;
-                    activeCard.querySelector('.map-card-type').textContent = this.state.mapMethod + ' · ' + floor;
+                    activeCard.querySelector('.map-card-type').textContent = this.state.mapMethod + ' · ' + this.state.mapFloor;
                 }
-                this.closeMapMetaEditor();
             }
 
             showMapEditor(options = {}) {
@@ -11169,10 +11659,23 @@
                 this.updateGlobalModeTip();
             }
 
+            syncMapLineLegend() {
+                const legend = document.getElementById('mappingTrackLegend');
+                if (!legend) return;
+                const showMapping = this.state.showPushTrack;
+                const showEdge = this.state.currentTool === 'clean'
+                    && this.state.elements.some(el => el.visible && el.type === 'clean' && el.properties?.pathGenerated !== false);
+                legend.hidden = !showMapping && !showEdge;
+                for (const row of legend.querySelectorAll('[data-legend]')) {
+                    row.hidden = row.dataset.legend === 'mapping' ? !showMapping : !showEdge;
+                }
+            }
+
             updateMapDisplay() {
                 const gridOverlay = document.getElementById('mapGridOverlay');
                 if (gridOverlay) gridOverlay.classList.toggle('hide-grid', !this.state.showGrid);
                 this.grid.classList.toggle('hide-push-track', !this.state.showPushTrack);
+                this.syncMapLineLegend();
                 this.grid.classList.toggle('hide-obstacles', !this.state.showObstacles);
                 this.grid.classList.toggle('hide-annotated-points', !this.state.showAnnotatedPoints);
                 this.grid.classList.toggle('hide-enhanced', !this.state.showEnhanced);
@@ -12413,11 +12916,33 @@
                 return hits[0] || null;
             }
 
+            canPickDuringDrawing() {
+                return !document.documentElement.classList.contains('web-embed')
+                    && !this.state.planCheckActive && !this.state.edgePathEditActive
+                    && !this.getActiveElevatorDraft() && !this.state.gateDraftId
+                    && this.state.layerEditId === null;
+            }
+
+            pickExistingMapElement(p) {
+                const hits = this.getPreferredHitElements(this.hitTestAll(p.x, p.y));
+                if (hits.length > 1) {
+                    this.showOverlapPicker(hits, p);
+                } else if (hits.length === 1) {
+                    this.closeOverlapPicker();
+                    this.select(hits[0].id);
+                }
+            }
+
+            matchesCurrentTool(el) {
+                return !!this.state.currentTool && (el.type === this.state.currentTool
+                    || (el.type === 'self-dump-wait-point' && this.state.currentTool === 'self-dump-station'));
+            }
+
             hitTestAll(x, y) {
                 const hits = [];
                 for (let i = this.state.elements.length - 1; i >= 0; i--) {
                     const e = this.state.elements[i];
-                    if (!e.visible || e.type !== this.state.currentTool) continue;
+                    if (!e.visible || !this.matchesCurrentTool(e)) continue;
                     if (e.type === 'virtual-wall') {
                         if (this.isElementStrokeHit(e, x, y)) hits.push(e);
                         continue;
@@ -14118,8 +14643,32 @@
                 return JSON.stringify(current) !== JSON.stringify(baseline.element);
             }
 
-            animateGeometryActions() {
+            keepConfirmedLayerChanges(previous, current) {
+                const baseline = this.state.editBaseline;
+                if (!previous || baseline?.id !== current.id
+                    || this.state.pendingGeometryId === current.id
+                    || document.documentElement.classList.contains('web-embed')) return;
+
+                // Carry the dialog's changes into the canvas cancel snapshot.
+                // Geometry already changed before opening the dialog stays pending.
+                const applyChanges = (target, before, after) => {
+                    for (const key of new Set([...Object.keys(before), ...Object.keys(after)])) {
+                        if (JSON.stringify(before[key]) === JSON.stringify(after[key])) continue;
+                        if (after[key] === undefined) delete target[key];
+                        else target[key] = structuredClone(after[key]);
+                    }
+                };
+                const { properties: beforeProperties = {}, ...beforeFields } = previous;
+                const { properties: afterProperties = {}, ...afterFields } = current;
+                applyChanges(baseline.element, beforeFields, afterFields);
+                if (JSON.stringify(beforeProperties) !== JSON.stringify(afterProperties)) {
+                    applyChanges(baseline.element.properties ||= {}, beforeProperties, afterProperties);
+                }
+            }
+
+            animateGeometryActions(includeConfirm = true) {
                 document.querySelectorAll('.geometry-cancel, .geometry-confirm, #pathActions .path-action-btn.cancel, #pathActions .path-action-btn.confirm').forEach(button => {
+                    if (!includeConfirm && button.matches('.geometry-confirm, .confirm')) return;
                     button.classList.remove('edit-attention');
                     void button.offsetWidth;
                     button.classList.add('edit-attention');
@@ -14184,6 +14733,13 @@
                     this.flashTopToast(exceptionMessage, 2200);
                     return;
                 }
+                if (action === 'save'
+                    && !document.documentElement.classList.contains('web-embed')
+                    && (this.state.isDrawing || this.getIncompleteDrawingTip())) {
+                    this.showTopToast('请先完成绘制，或点击“×”取消当前操作。', 2200);
+                    this.animateGeometryActions(false);
+                    return;
+                }
                 this.showTopToast('请先点击“✓”确认或点击“×”取消当前操作', 2200);
                 this.animateGeometryActions();
             }
@@ -14200,6 +14756,12 @@
 
             confirmSelectedEdit() {
                 const selected = this.state.elements.find(item => item.id === this.state.selectedId);
+                if (!document.documentElement.classList.contains('web-embed')
+                    && selected && this.state.editBaseline?.id === selected.id
+                    && !this.hasUnconfirmedEditChanges() && !this.state.cleanAreaOverlapReviewActive) {
+                    this.deselect();
+                    return;
+                }
                 if (selected?.type === 'comm-zone' && !this.checkCommStopRanges(selected)) return;
                 const confirmingOverlapAdjustment = this.state.cleanAreaOverlapReviewActive;
                 const validationMessage = this.getBlockingValidationMessage(selected);
@@ -14257,8 +14819,7 @@
                     return false;
                 }
                 const el = this.state.elements.find(e => e.id === id);
-                const compatibleSelfDumpPoint = el?.type === 'self-dump-wait-point' && this.state.currentTool === 'self-dump-station';
-                if (!el || (el.type !== this.state.currentTool && !compatibleSelfDumpPoint)) return false;
+                if (!el || !this.matchesCurrentTool(el)) return false;
                 const activeElevator = this.getActiveElevatorDraft();
                 const elevatorStep = activeElevator?.properties?.editorStep || 0;
                 const elevatorFocusId = elevatorStep === 1
@@ -14362,7 +14923,12 @@
                 this.updatePathActions();
             }
 
+            hasSelectedGeometryPart() {
+                return this.state.selectedAnchorIndex >= 0 || this.state.selectedSegmentIndex >= 0;
+            }
+
             syncSelectionActions() {
+                document.getElementById('elementGuideToggle').hidden = !this.getCurrentElementGuide();
                 const copyButton = document.getElementById('copyElementBtn');
                 const deleteButton = document.getElementById('deleteElementBtn');
                 const selectionActionsDivider = document.getElementById('selectionActionsDivider');
@@ -14372,7 +14938,6 @@
                 const hasBlockingValidation = !!invalidElement || !!this.state.pathPreviewInvalid;
                 const hasUnconfirmedEdit = this.hasUnconfirmedEditChanges();
                 const hasActiveDrawing = this.state.isPenDrawing || this.state.isLineDrawing || this.state.isCenterDrawing || !!this.state.pendingGeometryId;
-                const hasUnconfirmedOperation = this.hasUnconfirmedElementOperation();
                 const canEditSelection = this.state.mode === 'edit';
                 const elevatorDraft = this.getActiveElevatorDraft();
                 const elevatorStep = elevatorDraft?.properties?.editorStep || 0;
@@ -14428,15 +14993,12 @@
                 const panButton = document.querySelector('.mode-item[data-mode="pan"]');
                 if (panButton && hasBlockingValidation && !elevatorPointStepActive) panButton.disabled = false;
                 document.querySelectorAll('.save-action').forEach(button => {
-                    button.disabled = hasBlockingValidation;
+                    button.disabled = hasBlockingValidation && !button.classList.contains('save-btn');
                 });
                 const saveButton = document.querySelector('.save-action.save-btn');
-                if (saveButton && (hasBlockingValidation || hasUnconfirmedOperation)) {
-                    saveButton.disabled = false;
-                    saveButton.classList.add('drawing-switch-blocked');
-                } else {
-                    saveButton?.classList.remove('drawing-switch-blocked');
-                }
+                saveButton?.classList.toggle('drawing-switch-blocked',
+                    document.documentElement.classList.contains('web-embed')
+                    && (hasBlockingValidation || this.hasUnconfirmedElementOperation()));
                 this.syncHistoryActions();
                 this.syncDrawingSwitchLocks();
             }
@@ -14482,15 +15044,16 @@
                 const hasBlockingValidation = (!!selected && !!this.getBlockingValidationMessage(selected)) || !!this.state.pathPreviewInvalid;
                 const copyButton = document.getElementById('copyElementBtn');
                 const deleteButton = document.getElementById('deleteElementBtn');
+                const copyBlockedBySelection = this.hasSelectedGeometryPart();
                 copyButton?.classList.toggle('drawing-switch-blocked', locked || hasUnconfirmedEdit || hasBlockingValidation);
                 const deleteBlockReason = canEditSelection ? this.getDeleteBlockReason(selected) : '';
                 deleteButton?.classList.toggle('drawing-switch-blocked', locked || !!deleteBlockReason);
                 if (locked) {
                     // Keep these visually unavailable but clickable so the user gets a reason.
-                    if (copyButton) copyButton.disabled = this.isCopyUnsupportedElement(selected) || elevatorPointStepActive;
+                    if (copyButton) copyButton.disabled = copyBlockedBySelection || this.isCopyUnsupportedElement(selected) || elevatorPointStepActive;
                     if (deleteButton) deleteButton.disabled = elevatorPointStepActive ? !hasElevatorStepPoint : false;
                 } else {
-                    if (copyButton) copyButton.disabled = this.isCopyUnsupportedElement(selected) || elevatorPointStepActive || !canEditSelection || !selected || selected.type === 'self-dump-wait-point' || selected.properties?.parkingContainer || this.isPositionLockedElement(selected) || this.isPushPathLocked(selected);
+                    if (copyButton) copyButton.disabled = copyBlockedBySelection || this.isCopyUnsupportedElement(selected) || elevatorPointStepActive || !canEditSelection || !selected || selected.type === 'self-dump-wait-point' || selected.properties?.parkingContainer || this.isPositionLockedElement(selected) || this.isPushPathLocked(selected);
                     if (deleteButton) deleteButton.disabled = elevatorPointStepActive ? !hasElevatorStepPoint : !canEditSelection;
                 }
             }
@@ -14845,6 +15408,7 @@
             }
 
             copySelected() {
+                if (this.hasSelectedGeometryPart()) return;
                 if (this.blockUnconfirmedEditExit()) return;
                 if (this.state.isPenDrawing || this.state.isLineDrawing || this.state.isCenterDrawing || this.state.pendingGeometryId) {
                     this.promptBlockedGlobalAction('copy');
@@ -15339,6 +15903,11 @@
                     const current = this.state.elements.find(item => item.id === el.id && item.type === 'clean');
                     if (!current || current.properties?.cleanPath !== 'bow') return;
                     current.properties.pathGenerated = true;
+                    const baseline = this.state.editBaseline;
+                    if (!document.documentElement.classList.contains('web-embed')
+                        && baseline?.id === current.id && baseline.element.properties?.cleanPath === 'bow') {
+                        baseline.element.properties.pathGenerated = true;
+                    }
                     this.saveState();
                     this.render();
                     this.updateLayers();
@@ -16806,8 +17375,11 @@
                         const z = document.createElement('div');
                         const positionLocked = this.isPositionLockedElement(el);
                         const elevatorRidePoint = this.isElevatorRidePoint(el);
+                        const headingEditable = el.elevatorParentId
+                            ? this.isElevatorRideAngleEditable(el)
+                            : !positionLocked || el.properties?.headingEditable;
                         const waitPointError = el.type === 'self-dump-wait-point' ? this.getSelfDumpWaitPointValidation(el) : '';
-                        const compatibleTool = el.type === this.state.currentTool || (el.type === 'self-dump-wait-point' && this.state.currentTool === 'self-dump-station');
+                        const compatibleTool = this.matchesCurrentTool(el);
                         const isRotating = isSel && this.state.isRotatingPoint;
                         z.className = `point-marker ${isSel ? 'selected' : ''} ${isRotating ? 'rotating' : ''} ${!compatibleTool || workflowLocked ? 'element-locked' : ''} ${positionLocked ? 'device-station' : ''} ${el.type === 'self-dump-station' ? 'self-dump-marker' : ''} ${el.type === 'self-dump-wait-point' ? 'self-dump-wait-marker' : ''} ${waitPointError ? 'invalid' : ''} ${el.type === 'gate' ? 'gate-marker' : ''} ${DIRECTIONLESS_POINT_TYPES.has(el.type) ? 'directionless-point' : ''} ${el.elevatorParentId ? 'elevator-child' : ''} ${elevatorRidePoint ? 'elevator-ride-point' : ''}`;
                         z.style.zIndex = layerZ;
@@ -16826,7 +17398,7 @@
                             <div class="pm-body" style="background:${colorVar};color:${colorVar};transform:rotate(${rotation}deg) scale(${el.type === 'gate' ? Math.min(this.state.zoom, 1.2) : this.state.zoom});">${iconHtml}</div>
                             <div class="pm-label">${el.name}</div>
                             ${isRotating ? this.renderPointAngleGuide(el) : ''}
-                            ${isSel && this.state.mode === 'edit' && (!positionLocked || el.properties?.headingEditable) && (!el.elevatorParentId || this.isElevatorRideAngleEditable(el)) && !DIRECTIONLESS_POINT_TYPES.has(el.type) ? '<button class="point-rotate" title="旋转方向"><svg viewBox="0 0 1024 1024" ><path d="M148.361503 873.076215a33.27639 33.27639 0 0 1 0.204778-47.150084 33.583556 33.583556 0 0 1 47.354862 0.204778A444.316592 444.316592 0 0 0 511.944454 957.291078c104.436669 0 203.293143-35.938501 280.852728-99.317224l35.580139-32.81564a33.583556 33.583556 0 0 1 47.303668 1.791806 33.27639 33.27639 0 0 1-1.791806 47.09889l-37.064778 34.146695A511.176537 511.176537 0 0 1 511.944454 1023.99744a511.43251 511.43251 0 0 1-363.582951-150.921225z m863.49671-248.497838a33.481167 33.481167 0 0 1-65.426501-14.385639 443.139119 443.139119 0 0 0-299.129144-518.394954A33.327584 33.327584 0 1 1 667.575568 28.265477a509.58951 509.58951 0 0 1 344.180256 596.3129zM275.374922 138.640701a443.036731 443.036731 0 0 0-198.788032 467.456481 33.481167 33.481167 0 0 1-65.52889 13.771306A509.999065 509.999065 0 0 1 279.624061 59.596478C328.821923 31.439533 431.415591-4.191801 507.336954 0.620477c8.549472-1.689417 17.96925 0 25.597223 5.938555 6.4505 5.119445 9.982917 12.081889 11.109194 20.273001 0.255972 2.713306-0.409556 5.221833-1.023889 8.037528a22.832723 22.832723 0 0 1-7.781555 12.133083L341.262173 263.759926a28.208139 28.208139 0 0 1-29.999945 6.91125 30.204723 30.204723 0 0 1-20.836139-23.703028l-15.051167-108.378641z m-4.965861 785.322793c-2.969278-0.46075-7.269611 31.740556-34.402668 17.918056-48.225168-24.624528-138.225003-97.781391-174.93142-168.736892a31.331001 31.331001 0 0 1-8.037528-24.931695c1.023889-8.191111 5.221833-14.846389 11.62114-19.965834 2.201361-1.638222 4.658695-2.354944 7.423194-3.276444a22.832723 22.832723 0 0 1 14.385639 0.409555l285.7162 54.675668c10.392472 1.945389 18.839556 10.750834 21.399278 22.116a30.204723 30.204723 0 0 1-9.573361 30.102334l-113.651669 91.689252z m716.671041-436.688619c1.126278 2.815694 30.921445-10.085306 33.020417 20.273 3.737195 54.061334-12.542639 168.890475-54.522084 236.825504a31.331001 31.331001 0 0 1-17.201334 19.812251 29.999945 29.999945 0 0 1-23.139889 0.307167c-2.559722-1.023889-4.402722-2.815694-6.655278-4.709889a22.832723 22.832723 0 0 1-7.013639-12.54264l-100.341113-273.071171a28.208139 28.208139 0 0 1 7.986333-29.692779 30.204723 30.204723 0 0 1 30.716668-7.320805l137.149919 50.170556z" fill="currentColor" /></svg></button>' : ''}
+                            ${isSel && this.state.mode === 'edit' && headingEditable && !DIRECTIONLESS_POINT_TYPES.has(el.type) ? '<button class="point-rotate" title="旋转方向"><svg viewBox="0 0 1024 1024" ><path d="M148.361503 873.076215a33.27639 33.27639 0 0 1 0.204778-47.150084 33.583556 33.583556 0 0 1 47.354862 0.204778A444.316592 444.316592 0 0 0 511.944454 957.291078c104.436669 0 203.293143-35.938501 280.852728-99.317224l35.580139-32.81564a33.583556 33.583556 0 0 1 47.303668 1.791806 33.27639 33.27639 0 0 1-1.791806 47.09889l-37.064778 34.146695A511.176537 511.176537 0 0 1 511.944454 1023.99744a511.43251 511.43251 0 0 1-363.582951-150.921225z m863.49671-248.497838a33.481167 33.481167 0 0 1-65.426501-14.385639 443.139119 443.139119 0 0 0-299.129144-518.394954A33.327584 33.327584 0 1 1 667.575568 28.265477a509.58951 509.58951 0 0 1 344.180256 596.3129zM275.374922 138.640701a443.036731 443.036731 0 0 0-198.788032 467.456481 33.481167 33.481167 0 0 1-65.52889 13.771306A509.999065 509.999065 0 0 1 279.624061 59.596478C328.821923 31.439533 431.415591-4.191801 507.336954 0.620477c8.549472-1.689417 17.96925 0 25.597223 5.938555 6.4505 5.119445 9.982917 12.081889 11.109194 20.273001 0.255972 2.713306-0.409556 5.221833-1.023889 8.037528a22.832723 22.832723 0 0 1-7.781555 12.133083L341.262173 263.759926a28.208139 28.208139 0 0 1-29.999945 6.91125 30.204723 30.204723 0 0 1-20.836139-23.703028l-15.051167-108.378641z m-4.965861 785.322793c-2.969278-0.46075-7.269611 31.740556-34.402668 17.918056-48.225168-24.624528-138.225003-97.781391-174.93142-168.736892a31.331001 31.331001 0 0 1-8.037528-24.931695c1.023889-8.191111 5.221833-14.846389 11.62114-19.965834 2.201361-1.638222 4.658695-2.354944 7.423194-3.276444a22.832723 22.832723 0 0 1 14.385639 0.409555l285.7162 54.675668c10.392472 1.945389 18.839556 10.750834 21.399278 22.116a30.204723 30.204723 0 0 1-9.573361 30.102334l-113.651669 91.689252z m716.671041-436.688619c1.126278 2.815694 30.921445-10.085306 33.020417 20.273 3.737195 54.061334-12.542639 168.890475-54.522084 236.825504a31.331001 31.331001 0 0 1-17.201334 19.812251 29.999945 29.999945 0 0 1-23.139889 0.307167c-2.559722-1.023889-4.402722-2.815694-6.655278-4.709889a22.832723 22.832723 0 0 1-7.013639-12.54264l-100.341113-273.071171a28.208139 28.208139 0 0 1 7.986333-29.692779 30.204723 30.204723 0 0 1 30.716668-7.320805l137.149919 50.170556z" fill="currentColor" /></svg></button>' : ''}
                         `;
                         const rotateBtn = z.querySelector('.point-rotate');
                         if (rotateBtn) {
@@ -16834,7 +17406,7 @@
                                 e.stopPropagation();
                                 e.preventDefault();
                                 if (this.state.selectedId !== el.id && !this.select(el.id)) return;
-                                if (this.isElevatorRideAngleEditable(el)
+                                if (elevatorRidePoint && el.elevatorParentId !== this.state.elevatorDraftId
                                     && this.state.pendingGeometryId !== el.id
                                     && this.state.editBaseline?.id !== el.id) {
                                     this.state.editBaseline = { id:el.id, element:JSON.parse(JSON.stringify(el)) };
@@ -16843,7 +17415,7 @@
                                 const pointer = this.getPos(e);
                                 this.state.pointRotationPointerStart = this.normalizeHeading(Math.atan2(pointer.x - el.x, el.y - pointer.y) * 180 / Math.PI);
                                 this.state.isRotatingPoint = true;
-                                this.requestRender();
+                                this.requestRender({ updateGlobalTip: false });
                             };
                         }
                         z.onpointerdown = (e) => {
@@ -16864,9 +17436,8 @@
                             }
                             if (el.type === 'self-dump-wait-point') {
                                 e.preventDefault();
-                                this.state.currentTool = 'self-dump-station';
-                                this.state.selfDumpWaitPointParentId = el.selfDumpParentId;
                                 if (!this.select(el.id)) return;
+                                this.state.selfDumpWaitPointParentId = el.selfDumpParentId;
                                 this.state.isDraggingElement = true;
                                 const p = this.getPos(e);
                                 this.state.dragStart = { x:p.x, y:p.y };
@@ -17701,7 +18272,7 @@
                 this.renderAiReferences();
             }
 
-            ensurePlanCheckScenarioElements() {
+            ensurePlanCheckScenarioElements(includeOverlap = false) {
                 let added = false;
                 const scenarios = [
                     {
@@ -17739,6 +18310,14 @@
                         properties: { gateId: 'Gate-01', gateOpenMode: 'forward', gateWidth: 1, upStopDistance: 1, downStopDistance: 1, upSlowDistance: 2, downSlowDistance: 2, upSlowSpeed: 1, downSlowSpeed: 1, matched: true, pending: false, planCheckDemo: true }
                     }
                 ];
+                if (includeOverlap) {
+                    scenarios.push(
+                        { id: -9111, type: 'water-discharge', shape: 'rect', name: '清水排放区 1', visible: true,
+                            x: 990, y: 420, width: 110, height: 80, hiddenEdges: [], properties: { planCheckDemo: true } },
+                        { id: -9112, type: 'water-discharge', shape: 'rect', name: '清水排放区 2', visible: true,
+                            x: 1120, y: 465, width: 105, height: 90, hiddenEdges: [], properties: { planCheckDemo: true } }
+                    );
+                }
                 scenarios.forEach(item => {
                     const existing = this.state.elements.find(element => element.id === item.id);
                     if (!existing) {
@@ -17778,6 +18357,31 @@
                         ]
                     }
                 ];
+                const forbidden = this.state.elements.find(element => element.id === -9105);
+                if (forbidden?.shape === 'rect') {
+                    const overlaps = [];
+                    const forbiddenIssues = [];
+                    for (const area of this.state.elements.filter(element => [-9111, -9112].includes(element.id) && element.shape === 'rect')) {
+                        const left = Math.max(forbidden.x, area.x);
+                        const top = Math.max(forbidden.y, area.y);
+                        const right = Math.min(forbidden.x + forbidden.width, area.x + area.width);
+                        const bottom = Math.min(forbidden.y + forbidden.height, area.y + area.height);
+                        if (right <= left || bottom <= top) continue;
+                        forbiddenIssues.push({
+                            id: 'overlap-forbidden-' + area.id, category: 'element', severity: 'warning',
+                            label: '与「' + area.name + '」重叠',
+                            overlapPoints: [[left,top],[right,top],[right,bottom],[left,bottom]]
+                        });
+                        overlaps.push({
+                            id: 'overlap-discharge-' + area.id, elementId: area.id, name: area.name,
+                            issues: [{ id: 'overlap-issue-' + area.id, category: 'element', severity: 'warning',
+                                label: '与「' + forbidden.name + '」重叠' }]
+                        });
+                    }
+                    if (forbiddenIssues.length) {
+                        results.splice(1, 0, { id: 'overlap-forbidden', elementId: forbidden.id, name: forbidden.name, issues: forbiddenIssues }, ...overlaps);
+                    }
+                }
                 return results.filter(result => result.issues.length);
             }
 
@@ -17788,7 +18392,7 @@
             syncElementAnomalyCount() {
                 const badge = document.getElementById('elementAnomalyCount');
                 if (!badge) return;
-                const count = this.getPlanCheckIssueCount('element');
+                const count = this.state.planCheckResults.filter(result => result.issues.some(issue => issue.category === 'element')).length;
                 badge.textContent = count;
                 badge.hidden = count === 0;
                 document.getElementById('elementAnomalyBtn')?.classList.toggle('no-anomaly', count === 0);
@@ -17884,6 +18488,9 @@
                     const hasError = item.visibleIssues.some(issue => issue.severity === 'error');
                     const outlinePoints = this.getPlanCheckOutlinePoints(item);
                     if (outlinePoints.length < 3) return;
+                    for (const issue of item.visibleIssues) {
+                        if (issue.overlapPoints) svg.appendChild(makePolygon(issue.overlapPoints, 'plan-check-overlap-region'));
+                    }
                     const editingThisElement = this.state.layerEditId === item.elementId
                         || this.state.selectedId === item.elementId;
                     if (!editingThisElement) {
@@ -18660,16 +19267,21 @@
             renderPlanCheckPanel() {
                 if (!this.state.planCheckActive) return;
                 const visibleResults = this.getPlanCheckVisibleResults();
-                const items = visibleResults.flatMap(item => item.visibleIssues.map(issue => {
-                    const active = item.id === this.state.planCheckSelectedId && issue.id === this.state.planCheckSelectedIssueId;
-                    return '<div class="plan-check-item' + (active ? ' active' : '') + '" role="button" tabindex="0" onclick="app.openPlanCheckIssue(\'' + item.id + '\',\'' + issue.id + '\')">'
-                        + '<span class="plan-check-status' + (issue.severity === 'warning' ? ' warning' : '') + '">' + item.displayIndex + '</span>'
-                        + '<span class="plan-check-item-main"><span class="plan-check-item-name">' + item.name + '</span>'
-                        + '<span class="plan-check-item-detail"><span class="plan-check-issue-dot' + (issue.severity === 'warning' ? ' warning' : '') + '"></span>' + issue.label + '</span></span></div>';
-                })).join('');
+                const items = visibleResults.map(item => {
+                    const active = item.id === this.state.planCheckSelectedId;
+                    const warning = item.visibleIssues.every(issue => issue.severity === 'warning');
+                    const details = item.visibleIssues.map(issue =>
+                        '<span class="plan-check-item-detail"><span class="plan-check-issue-dot' + (issue.severity === 'warning' ? ' warning' : '') + '"></span>'
+                        + this.escapeHtml(issue.label) + '</span>'
+                    ).join('');
+                    return '<button type="button" class="plan-check-item' + (active ? ' active' : '') + '" onclick="app.openPlanCheckIssue(\'' + item.id + '\')">'
+                        + '<span class="plan-check-status' + (warning ? ' warning' : '') + '">' + item.displayIndex + '</span>'
+                        + '<span class="plan-check-item-main"><span class="plan-check-item-name">' + this.escapeHtml(item.name) + '</span>'
+                        + details + '</span></button>';
+                }).join('');
                 const title = document.getElementById('layerTitle');
                 if (title) title.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 3L2.8 20h18.4L12 3z"/><path d="M12 9v5M12 17h.01"/></svg>' + (this.state.cleanAreaOverlapReviewActive ? '元素重叠' : '元素异常');
-                document.getElementById('layerCount').textContent = this.getPlanCheckIssueCount('element');
+                document.getElementById('layerCount').textContent = visibleResults.length;
                 const summary = this.state.planCheckNeedsRerun
                     ? '<div class="plan-check-summary stale">当前为上次检查结果。完成调整后请重新检查地图。</div>'
                     : '';
@@ -18971,7 +19583,7 @@
                             }
                         } else if (el.type === 'map-switch') {
                             detailHtml = el.properties?.boundSwitchName
-                                ? '绑定切换点：' + this.escapeHtml(el.properties.boundSwitchName)
+                                ? '已绑定切换点：' + this.escapeHtml(el.properties.boundSwitchName)
                                 : '';
                         } else if (el.type === 'forbidden' || el.type === 'virtual-wall') {
                             if (el.type === 'virtual-wall') detailHtml = el.properties?.drawMethod === 'push' ? '手推' : '手绘';
@@ -19413,13 +20025,11 @@
                 }
                 const editing = this.state.elements.find(e => e.id === this.state.layerEditId);
                 const livePushTeachingRouteDraft = !!editing?.properties?.livePushPropertyDraft;
-                if (editing?.type === 'elevator' && editing.properties?.awaitingCabin) {
-                    this.state.elements = this.state.elements.filter(item => item.id !== editing.id);
-                    this.state.elevatorDraftId = null;
-                    this._layerEditElementsSnapshot = null;
-                }
                 if (this._layerEditElementsSnapshot) {
                     this.state.elements = JSON.parse(JSON.stringify(this._layerEditElementsSnapshot));
+                }
+                if (editing?.type === 'elevator' && editing.id === this.state.elevatorDraftId) {
+                    this.clearElevatorEditing();
                 }
                 this._layerEditElementsSnapshot = null;
                 this._layerEditorEntryContext = null;
@@ -19525,7 +20135,10 @@
                     : null;
                 return this.state.robotModel === 'BG1'
                     && this.isElevatorRidePoint(el)
-                    && parent?.properties?.pending === false;
+                    && (parent?.properties?.pending === false
+                        || (parent?.id === this.state.elevatorDraftId
+                            && parent?.properties?.editorStep === 3
+                            && parent.properties.ridePoint === el.id));
             }
 
             renderNumericResetButton(key, label) {
@@ -19538,6 +20151,12 @@
                 this._warningAudioPreview = null;
                 window.speechSynthesis.cancel();
                 this.syncWarningAudioPreviewButtons();
+            }
+
+            openWarningAudioImport() {
+                this.stopWarningAudioPreview();
+                const dialog = document.getElementById('warningAudioImportDialog');
+                if (!dialog.open) dialog.showModal();
             }
 
             syncWarningAudioPreviewButtons() {
@@ -19668,9 +20287,9 @@
                             + '<div class="lp-editor-label">创建方式</div>'
                             + '<div class="map-switch-mode-options">'
                             + '<button type="button" class="map-switch-mode-option ' + (mode === 'new' ? 'active' : '') + '" onclick="app.setMapSwitchMode(\'new\')"' + (bindingLocked ? ' disabled' : '') + '><strong>新建</strong><small>在当前地图创建切换点</small></button>'
-                            + '<button type="button" class="map-switch-mode-option ' + (mode === 'bind' ? 'active' : '') + '" onclick="app.setMapSwitchMode(\'bind\')"><strong>绑定切换点</strong><small>绑定其他地图的切换点，用于执行多地图任务</small></button>'
+                            + '<button type="button" class="map-switch-mode-option ' + (mode === 'bind' ? 'active' : '') + '" onclick="app.setMapSwitchMode(\'bind\')"><strong>绑定其他切换点</strong><small>绑定其他地图的切换点，用于执行多地图任务</small></button>'
                             + '</div>'
-                            + (mode === 'bind' ? '<div class="map-switch-offset-tip">绑定的切换点之间需满足：距离偏差不超过 0.8m，朝向偏差不超过 10°</div><div class="map-switch-candidates">'
+                            + (mode === 'bind' ? '<div class="map-switch-offset-tip">绑定的切换点之间需满足：距离偏差不超过 0.4 m，朝向偏差不超过 20°</div><div class="map-switch-candidates">'
                                 + candidates.map(candidate => '<button type="button" class="map-switch-candidate ' + (selectedBoundId === candidate.id ? 'active' : '') + '" onclick="app.selectMapSwitchCandidate(\'' + candidate.id + '\')"' + (bindingLocked && boundId !== candidate.id ? ' disabled' : '') + '><strong>' + this.escapeHtml(candidate.name) + '</strong><small>此处展示地图名称</small></button>').join('')
                                 + '</div>'
                                 + (webMapSwitch ? '<button type="button" class="dialog-btn primary map-switch-bind-action" onclick="app.bindSelectedMapSwitchCandidate()"' + (!this._webMapSwitchCandidateId ? ' disabled' : '') + '>绑定</button>' : '')
@@ -19815,7 +20434,7 @@
                                 + (audio === selectedAudio ? ' checked' : '') + '><span>' + this.escapeHtml(audio) + '</span></label>'
                                 + '<button type="button" class="numeric-reset-btn warning-audio-preview" data-warning-audio-preview="' + this.escapeHtml(audio) + '" onclick="app.previewWarningAudio(this)" aria-label="试听：' + this.escapeHtml(audio) + '" title="试听">'
                                 + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l12 7-12 7z"/></svg></button></div>').join('')
-                            + '<div class="lp-editor-help">如需使用其他音频，请前往「设置-语音与显示」扫码上传。</div></div>' : '')
+                            + '<div class="lp-editor-help">如需使用其他音频，请点击<button type="button" class="warning-audio-import-link" onclick="app.openWarningAudioImport()">导入音频</button>扫码上传。</div></div>' : '')
                         + '</div>';
                 } else if (el.type === 'waiting-zone') {
                     const waitTime = this.normalizeWaitTime(el.properties?.waitTime);
@@ -20286,6 +20905,10 @@
                 button.setAttribute('aria-expanded', String(show));
             }
 
+            getElevatorRideAngleTip() {
+                return '拖动旋转手柄调整角度，使机器人正面朝向轿厢内、屏幕面（背面）朝向电梯门。调整后点击“✓”确认。';
+            }
+
             getElevatorStepTip(el) {
                 if (!el || el.type !== 'elevator') return '';
                 const step = el.properties?.editorStep || 1;
@@ -20296,9 +20919,10 @@
                     return '请将机器人推至待梯位置后，点击下方定位按钮记录待梯点。确定后点击下一步';
                 }
                 if (step === 3) {
-                    return this.state.robotModel === 'BG1'
-                        ? '请将机器人推至轿厢内乘梯位置后，将机器人正面朝向电梯门，点击下方定位按钮记录乘梯点。确定后点击“✓”完成'
-                        : '请将机器人推至轿厢内乘梯位置后，点击下方定位按钮记录乘梯点。确定后点击“✓”完成';
+                    const ridePoint = this.state.elements.find(item => item.id === el.properties?.ridePoint);
+                    return this.isElevatorRideAngleEditable(ridePoint)
+                        ? this.getElevatorRideAngleTip()
+                        : '请将机器人推至轿厢内乘梯位置后，点击下方📍定位按钮记录乘梯点。确定后点击“✓”。';
                 }
                 return '';
             }
@@ -20812,17 +21436,33 @@
             }
 
             discardElevatorDraft() {
+                if (this.state.elevatorDraftId === null) return;
+                this.clearElevatorEditing();
+                this.hideTopToast();
+                this.saveState(); this.render(); this.updateLayers();
+            }
+
+            clearElevatorEditing() {
                 const id = this.state.elevatorDraftId;
-                if (!id) return;
-                const elevator = this.state.elements.find(e => e.id === id);
-                if (elevator?.properties?.pending) {
-                    this.state.elements = this.state.elements.filter(e => e.id !== id && e.elevatorParentId !== id);
+                if (id === null) return;
+                const belongsToElevator = item => item.id === id || item.elevatorParentId === id;
+                const pending = this.state.elements.find(item => item.id === this.state.pendingGeometryId);
+                if (pending && belongsToElevator(pending)) this.clearPendingGeometry();
+                const selected = this.state.elements.find(item => item.id === this.state.selectedId);
+                if (selected && belongsToElevator(selected)) this.state.selectedId = null;
+                if (this.state.editBaseline?.element && belongsToElevator(this.state.editBaseline.element)) {
+                    this.state.editBaseline = null;
                 }
+                const saved = JSON.parse(this._savedMap).elements;
+                const draft = this._lastDraftSnapshot ? JSON.parse(this._lastDraftSnapshot).elements : [];
+                this.state.elements = this.restoreCompletedElevators(this.state.elements, [draft, saved], id);
                 this.state.elevatorDraftId = null;
                 this.state.elevatorPointMode = null;
                 this.state.elevatorPointParentId = null;
-                this.hideTopToast();
-                this.saveState(); this.render(); this.updateLayers();
+                this.state.elevatorCriticalEditId = null;
+                this.closeElevatorDrawGuide();
+                this.updateElevatorMapStepbar();
+                this.updateElevatorStepActions();
             }
 
             selectParkingLane(id) {
@@ -20907,7 +21547,7 @@
                     this.saveState();
                     this.updateLayers();
                     this._mapSwitchBindingChanged = false;
-                    this.showTopToast('切换点绑定成功');
+                    this.showTopToast('多地图切换点绑定成功');
                 }
                 this.renderLayerEditor(el);
             }
@@ -20931,7 +21571,7 @@
                 this.saveState();
                 this.updateLayers();
                 this.renderLayerEditor(el);
-                this.showTopToast('切换点绑定成功');
+                this.showTopToast('多地图切换点绑定成功');
             }
 
             confirmWebMapSwitchMove(id) {
@@ -21312,12 +21952,30 @@
                 return this.getRealtimeValidationMessage(el);
             }
 
-            isElevatorConfigurationComplete(el) {
+            isElevatorConfigurationComplete(el, elements = this.state.elements) {
                 if (!el || el.type !== 'elevator' || el.elevatorParentId) return false;
-                const waitPoint = this.state.elements.find(item => item.id === el.properties?.waitPoint && item.elevatorParentId === el.id);
-                const ridePoint = this.state.elements.find(item => item.id === el.properties?.ridePoint && item.elevatorParentId === el.id);
+                const waitPoint = elements.find(item => item.id === el.properties?.waitPoint && item.elevatorParentId === el.id);
+                const ridePoint = elements.find(item => item.id === el.properties?.ridePoint && item.elevatorParentId === el.id);
                 const cabinReady = !el.properties?.awaitingCabin && Number(el.width) > 0 && Number(el.height) > 0;
                 return !!el.properties?.identified && cabinReady && !!waitPoint && !!ridePoint;
+            }
+
+            restoreCompletedElevators(elements, fallbackLists, onlyId = null) {
+                const incompleteIds = new Set(elements.filter(el => el.type === 'elevator' && !el.elevatorParentId
+                    && (onlyId === null || el.id === onlyId)
+                    && (el.properties?.pending || !this.isElevatorConfigurationComplete(el, elements)))
+                    .map(el => el.id));
+                if (!incompleteIds.size) return elements;
+                return elements.flatMap(el => {
+                    if (incompleteIds.has(el.elevatorParentId)) return [];
+                    if (!incompleteIds.has(el.id)) return [el];
+                    for (const list of fallbackLists) {
+                        const previous = list.find(item => item.id === el.id);
+                        if (previous?.properties?.pending || !this.isElevatorConfigurationComplete(previous, list)) continue;
+                        return [previous, ...list.filter(item => item.elevatorParentId === el.id)];
+                    }
+                    return [];
+                });
             }
 
             getBlockingValidationMessage(el) {
@@ -21370,8 +22028,10 @@
                         this.showLayerEditorToast('请输入停靠区名称');
                         return false;
                     }
+                    const previous = { ...el, properties: { ...el.properties, stopNames: el.properties.stopNames?.slice() } };
                     el.properties.stopNames ||= [];
                     el.properties.stopNames[this._layerEditorEntryContext.index] = name;
+                    this.keepConfirmedLayerChanges(previous, el);
                     this.state.layerEditId = null;
                     this._layerEditorEntryContext = null;
                     this.hideLayerEditorToast();
@@ -21411,7 +22071,10 @@
                     if (mode === 'bind') {
                         const candidate = this.getMapSwitchCandidates().find(item => item.id === el.properties?.boundSwitchId);
                         if (!candidate) {
-                            this.showLayerEditorTip('请选择要绑定的切换点');
+                            const firstOption = this.layerList.querySelector('.map-switch-candidate:not(:disabled)');
+                            firstOption?.scrollIntoView({ behavior:'smooth', block:'center', inline:'nearest' });
+                            firstOption?.focus({ preventScroll:true });
+                            this.showLayerEditorToast('请选择要绑定的切换点');
                             return false;
                         }
                         mapSwitchBindingSucceeded = !!this._mapSwitchBindingChanged;
@@ -21492,6 +22155,10 @@
                 const changedDuringPlanCheck = this.state.planCheckActive
                     && this._layerEditElementsSnapshot
                     && JSON.stringify(this.state.elements) !== JSON.stringify(this._layerEditElementsSnapshot);
+                if (this._layerEditorEntryContext?.kind === 'edit') {
+                    const previous = this._layerEditElementsSnapshot?.find(item => item.id === el.id);
+                    this.keepConfirmedLayerChanges(previous, el);
+                }
                 this.state.layerEditId = null;
                 this.hideLayerEditorToast();
                 this._layerEditElementsSnapshot = null;
@@ -21510,7 +22177,7 @@
                 this.updateGlobalModeTip();
                 if (mapSwitchBindingSucceeded) {
                     this._mapSwitchBindingChanged = false;
-                    this.showTopToast('切换点绑定成功');
+                    this.showTopToast('多地图切换点绑定成功');
                 }
                 const invalidElement = this.state.elements.find(item => this.getBlockingValidationMessage(item));
                 if (invalidElement) {
@@ -21537,11 +22204,137 @@
                 this.updateLayers();
             }
 
+            toggleMapMeasure() {
+                if (this._mapMeasurePoints) {
+                    this.closeMapMeasure();
+                    return;
+                }
+                if (this.hasUnconfirmedElementOperation()) {
+                    this.promptUnconfirmedEdit();
+                    return;
+                }
+                if (this.state.planCheckActive || this.state.aiGenerationActive || this.state.mapBuildActive) return;
+                this.closeAreaPopover();
+                this.closeNoiseAreaPopover();
+                this.closeLayerMenu();
+                this.finishWebFineAdjust();
+                this._mapMeasurePoints = [];
+                const root = this.canvas.closest('.app');
+                root.classList.add('measuring');
+                this._mapMeasureLocked = [...root.querySelectorAll('#layerPanel > *,#elevatorStepActions > *,#elevatorMapStepbar > *,.map-name-edit')]
+                    .filter(control => !control.inert);
+                this._mapMeasureLocked.forEach(control => { control.inert = true; });
+                document.getElementById('mapMeasureLayer').hidden = false;
+                document.getElementById('mapMeasureHint').hidden = false;
+                const button = document.getElementById('mapMeasureToggle');
+                button.classList.add('active');
+                button.setAttribute('aria-pressed','true');
+                this.updateWorkspaceChromeLayout();
+                this.updateMapMeasure();
+            }
+
+            closeMapMeasure() {
+                if (!this._mapMeasurePoints) return;
+                this.cancelMapMeasureGesture();
+                this._mapMeasurePoints = null;
+                this._mapMeasureLocked.forEach(control => { control.inert = false; });
+                this._mapMeasureLocked = [];
+                this.canvas.closest('.app').classList.remove('measuring');
+                document.getElementById('mapMeasureLayer').hidden = true;
+                document.getElementById('mapMeasureHint').hidden = true;
+                const button = document.getElementById('mapMeasureToggle');
+                button.classList.remove('active');
+                button.setAttribute('aria-pressed','false');
+                this.updateGlobalModeTip();
+            }
+
+            cancelMapMeasureGesture() {
+                this._mapMeasureGesture = null;
+                this.canvas.classList.remove('panning');
+                this.updateMapMeasureHover(null);
+            }
+
+            updateMapMeasureHover(pointer) {
+                const rect = this.canvas.getBoundingClientRect();
+                this._mapMeasureHover = pointer ? { x:pointer.cx - rect.left, y:pointer.cy - rect.top } : null;
+                this.updateMapMeasurePreview();
+            }
+
+            updateMapMeasurePreview() {
+                const layer = document.getElementById('mapMeasureLayer');
+                const cursor = document.getElementById('mapMeasureCrosshair');
+                const line = document.getElementById('mapMeasurePreviewLine');
+                const startDot = document.getElementById('mapMeasureStartDot');
+                const position = this._mapMeasureHover;
+                const visible = !!position && this._mapMeasurePoints.length < 2;
+                layer.classList.toggle('show-crosshair',visible);
+                cursor.setAttribute('visibility',visible ? 'visible' : 'hidden');
+                const start = {x:Number(startDot.getAttribute('cx')),y:Number(startDot.getAttribute('cy'))};
+                const showLine = visible && this._mapMeasurePoints.length === 1
+                    && Math.hypot(position.x - start.x, position.y - start.y) > 1;
+                line.setAttribute('visibility',showLine ? 'visible' : 'hidden');
+                if (this._mapMeasurePoints.length < 2) document.getElementById('mapMeasureDistance').hidden = !showLine;
+                if (!visible) return;
+                cursor.setAttribute('transform',`translate(${position.x} ${position.y})`);
+                if (!showLine) return;
+                line.setAttribute('x1',start.x);
+                line.setAttribute('y1',start.y);
+                line.setAttribute('x2',position.x);
+                line.setAttribute('y2',position.y);
+                const meters = Math.hypot(position.x - start.x, position.y - start.y) / this.state.zoom / 48;
+                this.showMapMeasureDistance(start,position,meters,true);
+            }
+
+            showMapMeasureDistance(a,b,meters,preview = false) {
+                const distance = document.getElementById('mapMeasureDistance');
+                distance.hidden = false;
+                distance.classList.toggle('preview',preview);
+                distance.style.left = (a.x + b.x) / 2 + 'px';
+                distance.style.top = (a.y + b.y) / 2 + 'px';
+                const reading = meters < 1 ? Math.round(meters * 100) + ' cm' : meters.toFixed(2) + ' m';
+                distance.textContent = reading;
+                return reading;
+            }
+
+            updateMapMeasure() {
+                if (!this._mapMeasurePoints) return;
+                const [start,end] = this._mapMeasurePoints;
+                const angle = (this.state.mapRotation || 0) * Math.PI / 180;
+                const cx = this.canvas.clientWidth / 2, cy = this.canvas.clientHeight / 2;
+                const project = point => {
+                    const dx = point.x * this.state.zoom + this.state.panX - cx;
+                    const dy = point.y * this.state.zoom + this.state.panY - cy;
+                    return { x:cx + dx * Math.cos(angle) - dy * Math.sin(angle), y:cy + dx * Math.sin(angle) + dy * Math.cos(angle) };
+                };
+                const a = start ? project(start) : null, b = end ? project(end) : null;
+                const line = document.getElementById('mapMeasureLine');
+                const copy = document.getElementById('mapMeasureCopy');
+                if (!end) copy.textContent = start ? '点击选择终点' : '点击选择起点';
+                for (const [name,point] of [['Start',a],['End',b]]) {
+                    const dot = document.getElementById('mapMeasure' + name + 'Dot');
+                    dot.setAttribute('visibility',point ? 'visible' : 'hidden');
+                    if (!point) continue;
+                    dot.setAttribute('cx',point.x);
+                    dot.setAttribute('cy',point.y);
+                }
+                this.updateMapMeasurePreview();
+                line.setAttribute('visibility',b ? 'visible' : 'hidden');
+                if (!b) return;
+                line.setAttribute('x1',a.x);
+                line.setAttribute('y1',a.y);
+                line.setAttribute('x2',b.x);
+                line.setAttribute('y2',b.y);
+                const meters = Math.hypot(end.x - start.x, end.y - start.y) / 48;
+                const reading = this.showMapMeasureDistance(a,b,meters);
+                copy.textContent = '距离 ' + reading + ' · 点击开始下一次测量';
+            }
+
             updateTransform() {
                 this.grid.style.transform = `translate(${this.state.panX}px,${this.state.panY}px) scale(${this.state.zoom})`;
                 this.mapLayer.style.transform = `rotate(${this.state.mapRotation || 0}deg)`;
                 this.syncRobotMarkerRotation();
                 this.updateGridScale();
+                this.updateMapMeasure();
                 this.requestRender({ updateGlobalTip: false });
                 this.refreshActivePathPreview();
             }
@@ -21671,6 +22464,10 @@
                 this.showGlobalView();
             }
             resetReviewState() {
+                document.getElementById('warningAudioImportDialog').close();
+                this.closeMapMeasure();
+                this.closeFallRiskDrawGuide();
+                this.clearElevatorEditing();
                 if (this.state.aiGenerationActive) this.cancelAiGeneration();
                 if (this._mapMetaSceneSwitchPreview) this.closeMapMetaEditor();
                 this.closeReachabilityPreview(false);
@@ -21778,6 +22575,7 @@
             }
 
             saveState() {
+                this.scheduleMapDraft();
                 const s = JSON.stringify({ elements: this.state.elements });
                 if (this.state.historyIndex < this.state.history.length - 1) this.state.history = this.state.history.slice(0, this.state.historyIndex + 1);
                 if (this.state.history[this.state.historyIndex] === s) {
@@ -21843,11 +22641,238 @@
                 this.updateLayers();
                 this.updatePathActions();
                 this.updateGlobalModeTip();
+                this.scheduleMapDraft();
             }
 
             _confirmCb = null;
+            openMapDraftContext(name, settings, mapId, previewDraftRecovery = false) {
+                const dialog = document.getElementById('mapDraftRecoveryDialog');
+                if (previewDraftRecovery) {
+                    this.suppressOnboardingGuide();
+                    this._draftMapId = null;
+                    this._mapDraftRecoveryPreview = true;
+                    this._savedMap = this._initialMap;
+                    this.setMapNameFromContext(name, settings, true);
+                    const snapshot = JSON.parse(this._savedMap);
+                    snapshot.elements.push({
+                        id: -9201, type: 'clean', shape: 'rect', name: '清洁区域 1', visible: true,
+                        x: 480, y: 315, width: 220, height: 145,
+                        properties: { cleanPath: 'loop', edgePath: 'zero', pathGenerated: false }
+                    });
+                    const time = new Date().setHours(17, 0, 0, 0);
+                    this.setMapDraftTime(null);
+                    this.applyMapDraftSnapshot(this._savedMap);
+                    this.showMapDraftRecovery({ snapshot: JSON.stringify(snapshot), time });
+                    return;
+                }
+                if (!mapId) {
+                    this._draftMapId = null;
+                    this._mapDraftRecovery = null;
+                    dialog.close();
+                    this.setMapDraftTime(null);
+                    if (this._mapDraftRecoveryPreview) {
+                        this._mapDraftRecoveryPreview = false;
+                        this._savedMap = this._initialMap;
+                        this.setMapNameFromContext(name, settings, true);
+                        this.applyMapDraftSnapshot(this._savedMap);
+                    } else this.setMapNameFromContext(name, settings);
+                    return;
+                }
+                if (this._draftMapId === mapId) return;
+                this._mapDraftRecoveryPreview = false;
+                this._mapDraftRecovery = null;
+                dialog.close();
+                this._draftMapId = mapId;
+                this._savedMap = this._initialMap;
+                this.setMapNameFromContext(name, settings, true);
+                let record;
+                try {
+                    record = JSON.parse(localStorage.getItem('cr-map2-editor:' + mapId));
+                } catch {}
+                this._mapSaveRecord = record || {};
+                if (typeof record?.saved?.snapshot === 'string') this._savedMap = record.saved.snapshot;
+                const draft = record?.draft;
+                const hasDraft = draft?.time && typeof draft.snapshot === 'string' && draft.snapshot !== this._savedMap;
+                // Normal prototype entry resumes the local draft. The exception route above opens the dialog.
+                this._lastDraftSnapshot = null;
+                if (hasDraft) {
+                    const snapshot = JSON.parse(draft.snapshot);
+                    const elements = this.restoreCompletedElevators(snapshot.elements, [JSON.parse(this._savedMap).elements]);
+                    this._lastDraftSnapshot = elements === snapshot.elements ? draft.snapshot : JSON.stringify({ ...snapshot, elements });
+                    if (this._lastDraftSnapshot === this._savedMap) this._lastDraftSnapshot = null;
+                }
+                this.setMapDraftTime(this._lastDraftSnapshot ? draft.time : record?.saved?.time);
+                this.applyMapDraftSnapshot(this._lastDraftSnapshot ?? this._savedMap);
+            }
+
+            showMapDraftRecovery(draft) {
+                this._mapDraftRecovery = draft;
+                const savedAt = new Date(draft.time);
+                const day = savedAt.toDateString() === new Date().toDateString()
+                    ? '今天'
+                    : savedAt.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' });
+                document.getElementById('mapDraftRecoveryTime').textContent = day + ' ' + this.formatMapDraftTime(draft.time);
+                document.getElementById('mapDraftRecoveryError').hidden = true;
+                const dialog = document.getElementById('mapDraftRecoveryDialog');
+                if (!dialog.open) dialog.showModal();
+            }
+
+            resolveMapDraftRecovery(restore) {
+                const draft = this._mapDraftRecovery;
+                if (!draft) return;
+                if (!restore && this._draftMapId && !this.writeMapSaveRecord({ ...this._mapSaveRecord, draft: null })) {
+                    document.getElementById('mapDraftRecoveryError').hidden = false;
+                    return;
+                }
+                this._mapDraftRecovery = null;
+                this._lastDraftSnapshot = restore ? draft.snapshot : null;
+                if (restore) {
+                    this.applyMapDraftSnapshot(draft.snapshot);
+                    this.setMapDraftTime(draft.time);
+                }
+                document.getElementById('mapDraftRecoveryDialog').close();
+            }
+
+            formatMapDraftTime(time) {
+                return new Date(time).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+            }
+
+            setMapDraftTime(time) {
+                const status = document.getElementById('editorDraftTime');
+                status.hidden = !time;
+                status.textContent = time ? '保存于 ' + this.formatMapDraftTime(time) : '';
+            }
+
+            applyMapDraftSnapshot(snapshot) {
+                const { name, ...fields } = JSON.parse(snapshot);
+                this.resetReviewState();
+                Object.assign(this.state, fields);
+                this.state.parkingIntersectionJobs = {};
+                this.state.selectedId = null;
+                this.state.layerEditId = null;
+                this.updateMapInfoDisplay(name);
+                this.state.history = [JSON.stringify({ elements: this.state.elements })];
+                this.state.historyIndex = 0;
+                this.updateMapDisplay();
+                this.syncNoiseDots();
+                this.syncHistoryActions();
+            }
+
+            writeMapSaveRecord(record) {
+                try {
+                    localStorage.setItem('cr-map2-editor:' + this._draftMapId, JSON.stringify(record));
+                    this._mapSaveRecord = record;
+                    return true;
+                } catch {
+                    return false;
+                }
+            }
+
+            scheduleMapDraft() {
+                if (!this._draftMapId || this._draftScheduled || this._mapDraftRecovery) return;
+                const mapId = this._draftMapId;
+                this._draftScheduled = true;
+                queueMicrotask(() => {
+                    this._draftScheduled = false;
+                    if (this._draftMapId !== mapId || this._mapDraftRecovery || this.hasUnconfirmedElementOperation() || this.state.edgePathEditActive || this.state.aiReferenceEditing) return;
+                    if (this.state.elevatorDraftId !== null) return;
+                    const snapshot = this.captureMapChanges();
+                    const draft = snapshot === this._savedMap ? null : snapshot;
+                    if (draft === this._lastDraftSnapshot) return;
+                    const time = Date.now();
+                    if (!this.writeMapSaveRecord({ ...this._mapSaveRecord, draft: draft && { snapshot, time } })) return;
+                    this._lastDraftSnapshot = draft;
+                    this.setMapDraftTime(draft ? time : this._mapSaveRecord.saved?.time);
+                });
+            }
+
+            captureMapChanges() {
+                const { elements, noiseErasedIndices, mapScene, mapModel, mapMethod, mapFloor,
+                    aiReferenceItems, aiRemovedBaseCarIds, aiRetainedBaseCarMarks, aiAppliedReferences } = this.state;
+                return JSON.stringify({
+                    name: document.getElementById('currentMapName').textContent.trim(),
+                    elements, noiseErasedIndices, mapScene, mapModel, mapMethod, mapFloor,
+                    aiReferenceItems, aiRemovedBaseCarIds, aiRetainedBaseCarMarks, aiAppliedReferences
+                });
+            }
+
+            setMapNameFromContext(name, settings, refresh = false) {
+                const settingsId = settings?.id ?? null;
+                const rawFloor = String(settings?.floor ?? '1F');
+                const floor = /^-?\d+$/.test(rawFloor)
+                    ? (Number(rawFloor) < 0 ? 'B' + Math.abs(Number(rawFloor)) : rawFloor + 'F')
+                    : rawFloor;
+                const saved = JSON.parse(this._savedMap);
+                const metadataChanged = Boolean(
+                    (settings?.scene && settings.scene !== saved.mapScene)
+                    || (settings?.model && settings.model !== saved.mapModel)
+                    || (settings?.floor != null && floor !== saved.mapFloor)
+                    || (settings?.method && settings.method !== saved.mapMethod)
+                );
+                if (!refresh && !metadataChanged && this._contextMapName === name && this._contextMapSettingsId === settingsId) return;
+                this._mapSettingsByName ||= new Map();
+                if (this._contextMapName) {
+                    this._mapSettingsByName.set(this._contextMapName, { scene: saved.mapScene, model: saved.mapModel, floor: saved.mapFloor, method: saved.mapMethod });
+                }
+                const previous = this._mapSettingsByName.get(name);
+                const config = settings || previous;
+                this._contextMapName = name;
+                this._contextMapSettingsId = settingsId;
+                document.getElementById('currentMapName').textContent = name;
+                saved.name = name;
+                if (MAP_META_SCENES.some(scene => scene.name === config?.scene)) {
+                    this.state.mapScene = saved.mapScene = config.scene;
+                } else {
+                    this.state.mapScene = saved.mapScene = MAP_META_SCENES[0].name;
+                }
+                if (Object.hasOwn(MAP_META_MODELS, config?.model) && !MAP_META_MODELS[config.model].upcoming) {
+                    this.state.mapModel = saved.mapModel = config.model;
+                } else {
+                    this.state.mapModel = saved.mapModel = MAP_META_SCENES[0].model;
+                }
+                this.state.mapFloor = saved.mapFloor = settings?.floor == null ? (config?.floor || floor) : floor;
+                this.state.mapMethod = saved.mapMethod = config?.method || '3D 激光 + VSLAM + Marker';
+                this._savedMap = JSON.stringify(saved);
+            }
+
             confirmBack() {
-                this.showConfirm('返回', '确定要返回吗？未保存的修改将丢失。', () => console.log('返回'));
+                if (this.hasUnconfirmedElementOperation() || this.captureMapChanges() !== this._savedMap) {
+                    document.getElementById('unsavedMapDialog').showModal();
+                    return;
+                }
+                this.showMapList();
+            }
+
+            discardMapChanges() {
+                document.getElementById('unsavedMapDialog').close();
+                if (this.state.edgePathEditActive) this.cancelEdgePathEdit();
+                if (this.state.aiReferenceEditing) this.cancelAiReferenceEdit();
+                if (this.state.layerEditId !== null) this.cancelLayerEditor();
+                this.cancelActivePath();
+                this.clearPendingGeometry();
+                this.state.editBaseline = null;
+                this.state.isDrawing = false;
+                const { name, ...saved } = JSON.parse(this._savedMap);
+                Object.assign(this.state, saved);
+                this.state.parkingIntersectionJobs = {};
+                this.updateMapInfoDisplay(name);
+                this.state.history = [];
+                this.state.historyIndex = -1;
+                this.resetReviewState();
+                this.updateMapDisplay();
+                this.syncNoiseDots();
+                this.updatePathActions();
+                if (this._draftMapId && this.writeMapSaveRecord({ ...this._mapSaveRecord, draft: null })) {
+                    this._lastDraftSnapshot = null;
+                    this.setMapDraftTime(this._mapSaveRecord.saved?.time);
+                }
+                this.saveState();
+                this.showMapList();
+            }
+
+            saveAndExitMap() {
+                document.getElementById('unsavedMapDialog').close();
+                this.save();
             }
             getMissingRequiredMapElements() {
                 const requirements = [
@@ -21895,19 +22920,9 @@
                     }
                     return;
                 }
-                const missingRequired = document.documentElement.classList.contains('web-embed') ? [] : this.getMissingRequiredMapElements();
+                const missingRequired = this.getMissingRequiredMapElements();
                 if (missingRequired.length) {
                     this.showTopToast('请先添加必选元素：' + missingRequired.map(item => item.label).join('、'), 3200);
-                    return;
-                }
-                if (this.ensurePlanCheckScenarioElements()) this.saveState();
-                const results = this.getMockPlanCheckResults();
-                if (results.some(result => result.issues.some(issue => issue.category === 'element'))) {
-                    this.openElementAnomalies(true, results);
-                    return;
-                }
-                if (results.some(result => result.issues.some(issue => issue.category === 'reachability'))) {
-                    this.showReachabilityPreview();
                     return;
                 }
                 this.completeMapSave();
@@ -21925,7 +22940,7 @@
                     this.zoomReachabilityPreview(Math.exp(-delta * .006), event.clientX - rect.left, event.clientY - rect.top);
                 }, { passive:false });
                 preview.addEventListener('pointerdown', event => {
-                    if (event.target.closest('.map-element-legend,.reachability-legend')) return;
+                    if (event.target.closest('.map-element-legend')) return;
                     if (!this._reachabilityView) return;
                     preview.setPointerCapture(event.pointerId);
                     this._reachabilityPointers.set(event.pointerId, { x:event.clientX, y:event.clientY });
@@ -21982,7 +22997,7 @@
                 const view = this._reachabilityView;
                 if (!view) return;
                 const minScale = view.fitScale * .5;
-                const maxScale = view.fitScale * 2;
+                const maxScale = view.fitScale * 5;
                 nextScale = Math.max(minScale, Math.min(maxScale, nextScale));
                 const worldX = (anchorX - view.panX) / view.scale;
                 const worldY = (anchorY - view.panY) / view.scale;
@@ -21994,11 +23009,59 @@
             zoomReachabilityPreview(factor, anchorX, anchorY) {
                 if (this._reachabilityView) this.setReachabilityPreviewScale(this._reachabilityView.scale * factor, anchorX, anchorY);
             }
-            showReachabilityPreview(notifyParent = true) {
+            getReachabilityOverview(preview, clone) {
+                const scale = Math.min(preview.clientWidth / clone.clientWidth, preview.clientHeight / clone.clientHeight);
+                return {
+                    fitScale:scale,
+                    scale,
+                    panX:(preview.clientWidth - clone.clientWidth * scale) / 2,
+                    panY:(preview.clientHeight - clone.clientHeight * scale) / 2,
+                    selectedRegion:null
+                };
+            }
+
+            focusReachabilityRegion(index) {
+                const area = this._reachabilityRegions?.[index];
+                const view = this._reachabilityView;
+                if (!area || !view) return;
+                const preview = document.getElementById('reachabilityPreview');
+                const clone = preview.querySelector('.reachability-map-clone');
+                if (view.selectedRegion === index) {
+                    Object.assign(view, this.getReachabilityOverview(preview, clone));
+                } else {
+                    const cloneBounds = clone.getBoundingClientRect();
+                    const bounds = area.polygon.getBoundingClientRect();
+                    const ratio = clone.clientWidth / cloneBounds.width;
+                    const centerX = (bounds.left + bounds.width / 2 - cloneBounds.left) * ratio;
+                    const centerY = (bounds.top + bounds.height / 2 - cloneBounds.top) * ratio;
+                    const elementLegend = preview.querySelector('.map-element-legend');
+                    const statusLegend = preview.querySelector('.reachability-legend');
+                    const left = preview.clientWidth > elementLegend.offsetWidth + 300 ? elementLegend.offsetLeft + elementLegend.offsetWidth + 20 : 24;
+                    const rightInset = statusLegend.offsetWidth + 32;
+                    const keepBesideLegend = preview.clientWidth - left - rightInset >= 220;
+                    const top = keepBesideLegend ? 24 : statusLegend.offsetTop + statusLegend.offsetHeight + 16;
+                    const width = Math.max(1, preview.clientWidth - left - (keepBesideLegend ? rightInset : 24));
+                    const height = Math.max(1, preview.clientHeight - top - 24);
+                    view.scale = Math.min(view.fitScale * 5,
+                        width / Math.max(1, bounds.width * ratio * 1.5),
+                        height / Math.max(1, bounds.height * ratio * 1.5));
+                    view.panX = left + width / 2 - centerX * view.scale;
+                    view.panY = top + height / 2 - centerY * view.scale;
+                    view.selectedRegion = index;
+                }
+                this._reachabilityRegions.forEach((region, regionIndex) => {
+                    const selected = regionIndex === view.selectedRegion;
+                    region.polygon.classList.toggle('active', selected);
+                    region.option.setAttribute('aria-pressed', String(selected));
+                });
+                this.updateReachabilityPreviewTransform();
+            }
+
+            showReachabilityPreview(notifyParent = true, results = this.state.planCheckResults) {
                 this.state.reachabilityStatus = 'unreachable';
                 this.state.planCheckActive = false;
                 this.state.planCheckNeedsRerun = false;
-                this.state.planCheckResults = this.state.planCheckResults
+                this.state.planCheckResults = results
                     .map(result => ({ ...result, issues: result.issues.filter(issue => issue.category === 'reachability') }))
                     .filter(result => result.issues.length);
                 this.state.layerEditId = null;
@@ -22013,7 +23076,11 @@
                 this.updateGlobalModeTip();
                 const overlay = document.getElementById('reachabilityOverlay');
                 const preview = document.getElementById('reachabilityPreview');
-                if (!overlay || !preview) return;
+                const regionList = document.getElementById('reachabilityRegionList');
+                if (!overlay || !preview || !regionList) return;
+                this._reachabilityView = null;
+                this._reachabilityRegions = [];
+                regionList.replaceChildren();
                 preview.querySelector('.reachability-map-clone')?.remove();
                 const clone = this.canvas.cloneNode(true);
                 clone.removeAttribute('id');
@@ -22036,37 +23103,98 @@
                     polygon.setAttribute('stroke', stroke);
                     polygon.setAttribute('stroke-width', '2');
                     layer.appendChild(polygon);
+                    return polygon;
                 };
                 addPolygon([[260,250],[1035,250],[1035,760],[820,760],[790,655],[620,655],[590,760],[260,760]], 'rgba(35,184,91,.22)', 'rgba(28,160,79,.52)');
-                addPolygon([[690,300],[955,300],[955,520],[690,520]], 'url(#reachability-preview-hatch)', 'rgba(229,72,77,.72)');
-                addPolygon([[750,560],[1010,560],[1010,725],[750,725]], 'url(#reachability-preview-hatch)', 'rgba(229,72,77,.72)');
-                clone.appendChild(layer);
+                for (const result of this.state.planCheckResults) {
+                    for (const issue of result.issues) {
+                        const points = issue.points?.length >= 3 ? issue.points : result.points;
+                        if (!points || points.length < 3) continue;
+                        const index = this._reachabilityRegions.length;
+                        const number = String(index + 1);
+                        const polygon = addPolygon(points, 'url(#reachability-preview-hatch)', 'rgba(229,72,77,.72)');
+                        polygon.classList.add('reachability-region');
+                        const xs = points.map(point => point[0]);
+                        const ys = points.map(point => point[1]);
+                        const center = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
+                        const { x, y } = toScreen(center);
+                        const badge = document.createElementNS(layer.namespaceURI, 'circle');
+                        badge.setAttribute('class', 'reachability-region-badge');
+                        badge.setAttribute('cx', x);
+                        badge.setAttribute('cy', y);
+                        badge.setAttribute('r', 12);
+                        const label = document.createElementNS(layer.namespaceURI, 'text');
+                        label.setAttribute('class', 'reachability-region-label');
+                        label.setAttribute('x', x);
+                        label.setAttribute('y', y);
+                        label.setAttribute('transform', `rotate(${-(this.state.mapRotation || 0)} ${x} ${y})`);
+                        label.textContent = number;
+                        layer.append(badge, label);
+                        const option = document.createElement('button');
+                        option.type = 'button';
+                        option.className = 'reachability-region-option';
+                        option.setAttribute('aria-pressed', 'false');
+                        option.innerHTML = '<span class="reachability-region-number" aria-hidden="true">' + number + '</span>'
+                            + '<span>不可达区域 ' + number + (result.name ? '<small>' + this.escapeHtml(result.name) + '</small>' : '') + '</span>';
+                        option.addEventListener('click', () => this.focusReachabilityRegion(index));
+                        regionList.appendChild(option);
+                        this._reachabilityRegions.push({ center, polygon, option });
+                    }
+                }
+                (clone.querySelector('.map-rotation-layer') || clone).appendChild(layer);
                 preview.insertBefore(clone, preview.firstChild);
                 overlay.classList.add('show');
                 if (notifyParent) window.parent.postMessage({ type: 'map2-editor-scene', scene: 'map2-reachability-preview' }, '*');
                 requestAnimationFrame(() => {
-                    const scale = Math.min(preview.clientWidth / sourceWidth, preview.clientHeight / sourceHeight);
-                    this._reachabilityView = {
-                        fitScale:scale,
-                        scale,
-                        panX:(preview.clientWidth - sourceWidth * scale) / 2,
-                        panY:(preview.clientHeight - sourceHeight * scale) / 2
-                    };
+                    if (!overlay.classList.contains('show') || !clone.isConnected) return;
+                    this._reachabilityView = this.getReachabilityOverview(preview, clone);
                     this.updateReachabilityPreviewTransform();
                 });
             }
             closeReachabilityPreview(notifyParent = true) {
                 document.getElementById('reachabilityOverlay')?.classList.remove('show');
+                this._reachabilityView = null;
+                this._reachabilityRegions = [];
                 if (notifyParent) window.parent.postMessage({ type: 'map2-editor-scene', scene: 'map2-elements' }, '*');
+            }
+            continueEditingReachability() {
+                const view = this._reachabilityView;
+                const selected = this._reachabilityRegions?.[view?.selectedRegion];
+                if (selected) {
+                    this.state.zoom = Math.max(.3, Math.min(16, this.state.zoom * view.scale));
+                    this.state.panX = this.canvas.clientWidth / 2 - selected.center[0] * this.state.zoom;
+                    this.state.panY = this.canvas.clientHeight / 2 - selected.center[1] * this.state.zoom;
+                    this.state.viewPerspective = 'custom';
+                    this.updateTransform();
+                }
+                this.closeReachabilityPreview();
             }
             confirmReachabilitySave() {
                 this.closeReachabilityPreview();
                 this.completeMapSave();
             }
             completeMapSave() {
-                window.parent.postMessage({ type: 'map2-editor-save-success' }, '*');
+                const snapshot = this.captureMapChanges();
+                const time = Date.now();
+                if (this._draftMapId) {
+                    if (!this.writeMapSaveRecord({ saved: { snapshot, time }, draft: null })) {
+                        this.showTopToast('保存失败，请重试', 2400);
+                        return;
+                    }
+                    this._lastDraftSnapshot = null;
+                    this.setMapDraftTime(time);
+                }
+                this._savedMap = snapshot;
+                const mapName = document.getElementById('currentMapName').textContent.trim();
+                this._contextMapName = mapName;
+                if (window.parent === window) {
+                    this.showMapList();
+                    return;
+                }
+                const mapSettings = { scene: this.state.mapScene, model: this.state.mapModel, floor: this.state.mapFloor, method: this.state.mapMethod };
+                window.parent.postMessage({ type: 'map2-editor-save-success', mapName, mapSettings, mapId: this._draftMapId, revision: time }, '*');
             }
-            openElementAnomalies(notifyParent = true, preparedResults = null) {
+            openElementAnomalies(notifyParent = true, preparedResults = null, includeOverlapDemo = false) {
                 if (this.state.edgePathEditActive) {
                     this.showTopToast('请先点击“✓”确认或点击“×”取消当前操作', 2400);
                     return;
@@ -22078,7 +23206,7 @@
                     this.focusBlockingElement(invalidElement);
                     return;
                 }
-                if (this.ensurePlanCheckScenarioElements()) this.saveState();
+                if (this.ensurePlanCheckScenarioElements(includeOverlapDemo)) this.saveState();
                 this.state.suppressGlobalTipAfterPlanCheck = false;
                 this.state.planCheckActive = true;
                 this.state.planCheckResults = preparedResults || this.getMockPlanCheckResults();

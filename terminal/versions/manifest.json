@@ -13,7 +13,8 @@
           "id": "map2",
           "name": "建图2.0",
           "endpoints": {
-            "machine": "../robot-ui-prototype.html#/auto-mapping/map-list?view=requirement&requirement=map2"
+            "machine": "../robot-ui-prototype.html#/auto-mapping/map-list?view=requirement&requirement=map2",
+            "pc": "../robot-web-prototype.html#/remote-map/editor?view=requirement&requirement=remote-map-web"
           }
         }
       ]
