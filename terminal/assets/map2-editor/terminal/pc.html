@@ -1213,6 +1213,18 @@
         .elevator-step-action.finish { min-width:72px; background:var(--success); }
         .elevator-step-action.finish svg { width:28px; height:28px; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
         .elevator-step-action.is-disabled { background:rgba(255,255,255,.08); color:rgba(255,255,255,.34); }
+        .parking-space-layer { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:1; }
+        body:has(#pathActions.show, .segment-actions) #parkingStepActions { display:none; }
+        #parkingStepActions button[hidden], #noiseReviewActions button[hidden] { display:none; }
+        #parkingNextStep .parking-intersection-spinner { display:inline-block; vertical-align:middle; margin-right:6px; border-color:currentColor transparent currentColor currentColor; }
+        #parkingLaneGuide .elevator-guide-grid { width:min(560px,100%); }
+        #parkingLaneGuide .elevator-guide-item { display:grid; gap:12px; }
+        #parkingLaneGuide .elevator-guide-item p { min-height:0; }
+        #parkingLaneGuide :is(.parking-draw-guide-warning, .elevator-guide-visual) { margin:0; }
+        .zone.slate.parking-lane-selected { border:4px solid var(--primary); }
+        .base-map-car:has(.parking-vehicle-candidate) { z-index:1002; opacity:1; }
+        .parking-vehicle-candidate { position:absolute; inset:0; }
+        .base-map-car .parking-vehicle-candidate svg { stroke:#d82020; stroke-width:3; }
         .parking-intersection {
             position:absolute; z-index:1200; box-sizing:border-box; pointer-events:none;
             color:#9a6500; display:flex; align-items:center; justify-content:center;
@@ -1638,6 +1650,10 @@
         }
         .zone-circle.clean { background: rgba(0,170,68,0.12); border: 2.5px solid var(--success); color: #006622; }
         .zone-circle.forbidden { background: rgba(221,34,34,0.12); border: 2.5px solid var(--danger); color: #991111; }
+        .zone-circle.forbidden-polygon, .draw-preview-circle.forbidden-polygon {
+            border: 0; border-radius: 0; background: transparent; box-shadow: none;
+        }
+        .forbidden-polygon > svg { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
         .zone-circle.virtual-wall { background: transparent; border: 3px solid var(--danger); color: var(--danger); }
         .zone-circle.warning { background: rgba(238,136,0,0.12); border: 2.5px solid var(--warning); color: #995500; }
         .zone-circle.purple { background: rgba(136,85,204,0.12); border: 2.5px solid var(--purple); color: #553388; }
@@ -1858,6 +1874,17 @@
             transform-origin: 50% 50%;
             opacity: 0.6;
         }
+        .robot-point-footprint {
+            position:absolute; top:50%; left:50%; border:1.5px solid currentColor; border-radius:4px;
+            background:color-mix(in srgb, currentColor 23%, transparent); transform-origin:center;
+            pointer-events:none;
+        }
+        .robot-point-footprint.directed::after {
+            content:''; position:absolute; top:0; left:50%; border-inline:4px solid transparent;
+            border-bottom:5px solid currentColor; transform:translate(-50%,-70%);
+        }
+        .canvas .point-marker.point-placement-invalid .pm-label { color:var(--danger); }
+        .point-marker.selected .robot-point-footprint { box-shadow:0 0 0 2px #fff, 0 0 0 4px var(--primary); }
         .point-marker .pm-body::after {
             content: ''; position: absolute; right: -17px; top: 50%;
             width: 0; height: 0; transform: translateY(-50%);
@@ -1952,22 +1979,17 @@
             transform: translateX(-50%); box-shadow: var(--shadow-md);
             cursor: grab; touch-action: none; z-index: 4;
         }
+        .canvas .point-marker.selected .point-rotate { pointer-events: auto !important; }
         .point-rotate:active { cursor: grabbing; transform: translateX(-50%) scale(0.94); }
         .point-rotate svg { width: 28px; height: 28px; fill: currentColor; stroke: none; }
         .point-marker.rotating:active { transform: translate(-50%, -50%); }
-        .point-angle-guide { position:absolute; z-index:1; left:50%; top:50%; width:220px; height:220px; transform:translate(-50%,-50%); pointer-events:none; }
-        .point-angle-guide svg { display:block; width:100%; height:100%; overflow:visible; }
-        .point-angle-guide .guide-ring { fill:none; stroke:rgba(91,106,125,.2); stroke-width:1; }
-        .point-angle-guide .guide-tick { stroke:rgba(66,82,101,.38); stroke-width:1; }
-        .point-angle-guide .guide-tick.major { stroke:rgba(45,60,78,.66); stroke-width:1.8; }
-        .point-angle-guide .guide-arc { fill:none; stroke:#0A84FF; stroke-width:6; stroke-linecap:round; opacity:.2; }
-        .point-angle-guide .guide-start { stroke:rgba(55,65,81,.56); stroke-width:2; stroke-linecap:round; }
-        .point-angle-guide .guide-start-dot { fill:#fff; stroke:rgba(55,65,81,.68); stroke-width:2; }
-        .point-angle-guide .guide-start-label { fill:#4B5563; stroke:rgba(255,255,255,.95); stroke-width:4px; paint-order:stroke fill; font-size:10px; font-weight:700; text-anchor:middle; }
-        .point-angle-guide .guide-current { stroke:#0A84FF; stroke-width:3; stroke-linecap:round; }
-        .point-angle-guide .guide-dot { fill:#0A84FF; stroke:#fff; stroke-width:2.5; filter:drop-shadow(0 1px 3px rgba(10,132,255,.42)); }
-        .point-angle-readout { position:absolute; z-index:6; left:50%; top:-118px; transform:translateX(-50%); min-width:62px; padding:7px 12px; border:1px solid rgba(255,255,255,.72); border-radius:999px; background:rgba(246,249,252,.82); color:#0A84FF; text-align:center; white-space:nowrap; box-shadow:0 4px 14px rgba(15,23,42,.14),inset 0 0 0 .5px rgba(55,65,81,.08); backdrop-filter:blur(12px) saturate(1.2); }
-        .point-angle-readout strong { display:block; font-size:16px; line-height:1; font-weight:750; font-variant-numeric:tabular-nums; }
+        .point-angle-guide { position:absolute; z-index:1; left:50%; top:50%; width:0; height:0; pointer-events:none; }
+        .point-angle-guide::after {
+            content:''; position:absolute; left:0; bottom:var(--point-heading-offset); width:34px; height:24px;
+            background:linear-gradient(to bottom, transparent, color-mix(in srgb, currentColor 72%, transparent));
+            clip-path:polygon(0 0, 100% 0, 50% 100%);
+            transform:translateX(-50%) rotate(180deg);
+        }
 
         .draw-preview {
             position: absolute; border: 2.5px dashed var(--primary); background: rgba(0,102,204,0.06);
@@ -1987,9 +2009,9 @@
             position: absolute; pointer-events: none; z-index: 30;
         }
         .draw-preview-pen svg { overflow: visible; }
-        .draw-preview-pen path { fill: none; stroke: var(--primary); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 6 4; }
-        .draw-preview-pen path.pen-committed-path { stroke-dasharray: none; }
-        .draw-preview-pen .pen-cursor-preview { stroke: #0A84FF; stroke-dasharray: 11 7; opacity: .9; }
+        .draw-preview-pen path:where(:not(.pc-teaching-band,.teaching-route-arrow)) { fill: none; stroke: var(--primary); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 6 4; }
+        .draw-preview-pen path.pen-committed-path { stroke: var(--pen-preview-color, var(--primary)); stroke-dasharray: none; }
+        .draw-preview-pen .pen-cursor-preview { stroke: var(--pen-preview-color, #0A84FF); stroke-dasharray: 11 7; opacity: .9; }
         .draw-preview-pen .pen-fitted-closure { stroke: #9AA4B2; stroke-dasharray: 11 7; opacity: .58; }
         .draw-preview-pen path.pen-area-preview-fill { fill: var(--primary); fill-opacity: .14; stroke: none; stroke-dasharray: none; }
 
@@ -4275,6 +4297,7 @@
         .onboarding-action-group { display:flex; gap:10px; }
         .onboarding-btn { min-width:92px; height:44px; padding:0 18px; border-radius:9px; border:1px solid var(--border); background:#fff; color:var(--text); font-size:17px; font-weight:600; cursor:pointer; }
         .onboarding-btn.primary { border-color:var(--primary); background:var(--primary); color:#fff; }
+        #confirmOverlay.parking-exit-confirm { z-index: 13510; }
         .parking-draw-guide { position:fixed; left:96px; top:64px; right:0; bottom:0; z-index:13500; display:none; background:rgba(12,17,24,.56); pointer-events:auto; }
         .parking-draw-guide.show { display:block; }
         body:has(.parking-draw-guide.show, .elevator-draw-guide.show)
@@ -4283,7 +4306,7 @@
         .parking-draw-guide-title { margin:0; color:var(--text); font-size:24px; line-height:1.35; text-align:center; }
         .parking-draw-guide-copy { margin:14px 0 0; color:var(--text-sub); font-size:18px; line-height:1.55; }
         .parking-draw-guide-copy strong { display:block; color:var(--text); font-weight:600; }
-        #parkingDrawGuide .parking-draw-guide-card { width:min(800px,calc(100% - 48px)); max-height:calc(100% - 30px); overflow-y:auto; }
+        #parkingLaneGuide .parking-draw-guide-card { width:min(800px,calc(100% - 48px)); max-height:calc(100% - 30px); overflow-y:auto; }
         .parking-draw-guide-warning {
             display:flex;align-items:flex-start;gap:9px;margin:16px 0;padding:10px 13px;border-radius:10px;
             background:#fff4e2;color:#8a470d;font-size:16px;font-weight:600;line-height:1.5;
@@ -4347,9 +4370,9 @@
             --guide-width: 512px;
             --guide-image-height: clamp(76px, calc((100dvh - 370px) / 2), 136px);
         }
-        html.web-embed #parkingDrawGuide { --guide-width: 672px; }
+        html.web-embed #parkingLaneGuide { --guide-width: 672px; }
         html.web-embed #fallRiskDrawGuide { --guide-width: 640px; }
-        html.web-embed :is(#parkingDrawGuide,#fallRiskDrawGuide,#gateDeployGuide,#elevatorDrawGuide)
+        html.web-embed :is(#parkingLaneGuide,#fallRiskDrawGuide,#gateDeployGuide,#elevatorDrawGuide)
         :is(.parking-draw-guide-card,.elevator-draw-guide-card) {
             width:min(var(--guide-width),calc(100% - 32px)); max-height:calc(100% - 24px);
             overflow:auto; padding:18px 22px 16px; border-radius:12px; background:#fff;
@@ -4745,7 +4768,13 @@
         </div>
         <div class="workspace-tip-stack" id="workspaceTipStack">
             <div class="global-mode-tip" id="globalModeTip">框选区域，自动识别障碍物并生成禁区</div>
-            <div class="elevator-map-stepbar" id="elevatorMapStepbar"><button type="button" data-elevator-map-step="1" onclick="app.gotoElevatorMapStep(1)"><b>1</b>轿厢</button><i></i><button type="button" data-elevator-map-step="2" onclick="app.gotoElevatorMapStep(2)"><b>2</b>待梯点</button><i></i><button type="button" data-elevator-map-step="3" onclick="app.gotoElevatorMapStep(3)"><b>3</b>乘梯点</button></div>
+            <div class="elevator-map-stepbar" id="parkingMapStepbar" aria-label="停车场创建步骤">
+            <button type="button" disabled><b>1</b>添加车道</button><i></i>
+            <button type="button" disabled><b>2</b>生成路口</button><i></i>
+            <button type="button" disabled><b>3</b>擦除车辆</button><i></i>
+            <button type="button" disabled><b>4</b>预览车位区</button>
+        </div>
+        <div class="elevator-map-stepbar" id="elevatorMapStepbar"><button type="button" data-elevator-map-step="1" onclick="app.gotoElevatorMapStep(1)"><b>1</b>轿厢</button><i></i><button type="button" data-elevator-map-step="2" onclick="app.gotoElevatorMapStep(2)"><b>2</b>待梯点</button><i></i><button type="button" data-elevator-map-step="3" onclick="app.gotoElevatorMapStep(3)"><b>3</b>乘梯点</button></div>
         </div>
         <div class="global-mode-tip show" id="mapMeasureHint" hidden>
             <strong>测距模式中</strong>
@@ -5396,6 +5425,11 @@
                 <svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>
             </button>
         </div>
+        <div class="elevator-step-actions" id="parkingStepActions">
+            <button type="button" class="elevator-step-action" id="parkingCancelStep" onclick="app.cancelParkingWorkflow()">取消</button>
+            <button type="button" class="elevator-step-action" id="parkingPreviousStep" onclick="app.previousParkingStep()">上一步</button>
+            <button type="button" class="elevator-step-action primary" id="parkingNextStep" onclick="app.advanceParkingStep()">下一步</button>
+        </div>
         <div class="elevator-step-actions" id="elevatorStepActions">
             <button type="button" class="elevator-step-action" onclick="app.elevatorPreviousStep()">上一步</button>
             <button type="button" class="elevator-step-action primary" id="elevatorNextStepBtn" onclick="app.elevatorNextStep()">下一步</button>
@@ -5431,6 +5465,7 @@
             </div>
         </div>
         <div class="path-actions noise-review-actions" id="noiseReviewActions">
+            <button type="button" class="elevator-step-action" data-parking-review hidden onclick="app.previousParkingStep()">上一步</button>
             <button class="path-action-btn cancel" onclick="app.cancelNoiseAutoReview()" title="取消自动擦除">
                 <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
             </button>
@@ -5447,6 +5482,7 @@
             <button class="path-action-btn curve" data-noise-review-shape="rect" onclick="app.setNoiseReviewShape('rect')" title="框选保留">
                 <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/></svg>
             </button>
+            <button type="button" class="elevator-step-action primary" data-parking-review hidden onclick="app.advanceParkingStep()">下一步</button>
             <button class="path-action-btn confirm" onclick="app.confirmNoiseAutoReview()" title="确认擦除">
                 <svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>
             </button>
@@ -5472,11 +5508,9 @@
                     <div id="mapMetaModelOptions" class="map-meta-choice-row" role="group" aria-labelledby="mapMetaModelLabel" aria-describedby="mapMetaModelWarning"></div>
                     <p class="map-meta-model-warning" id="mapMetaModelWarning">修改模型可能影响机器人运行和垃圾识别效果，请在技术支持指导下调整。</p>
                 </div>
-                <div><div class="form-label" id="mapMetaMethodLabel">建图类型</div>
-                    <div class="map-meta-choice-row" role="group" aria-labelledby="mapMetaMethodLabel">
-                        <button type="button" class="map-meta-scene" data-map-method="3D 激光 + Marker" onclick="app.setMapMetaMethod(this.dataset.mapMethod)">3D 激光 + Marker <span class="map-meta-recommendation" hidden>推荐</span></button>
-                        <button type="button" class="map-meta-scene" data-map-method="3D 激光 + VSLAM + Marker" onclick="app.setMapMetaMethod(this.dataset.mapMethod)">3D 激光 + VSLAM + Marker <span class="map-meta-recommendation" hidden>推荐</span></button>
-                    </div>
+                <div role="group" aria-labelledby="mapMetaMethodLabel">
+                    <div class="form-label" id="mapMetaMethodLabel">建图类型</div>
+                    <div id="mapMetaMethodValue"></div>
                 </div>
                 <div>
                     <label for="mapMetaName" class="form-label">地图名称</label>
@@ -5576,12 +5610,13 @@
         </div>
     </div>
 
-    <dialog class="map-draft-dialog" id="unsavedMapDialog" aria-labelledby="unsavedMapTitle" aria-describedby="unsavedMapBody">
+    <dialog class="map-draft-dialog" id="unsavedMapDialog" aria-labelledby="unsavedMapTitle" aria-describedby="unsavedMapBody unsavedMapTaskNote">
         <button class="unsaved-map-close" type="button" aria-label="关闭弹窗，继续编辑" onclick="this.closest('dialog').close()">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
-        <h2 class="dialog-title" id="unsavedMapTitle" tabindex="-1" autofocus><span class="unsaved-map-icon" aria-hidden="true">!</span>有未保存的修改</h2>
-        <p class="dialog-body" id="unsavedMapBody">直接退出将丢失本次未保存的修改。</p>
+        <h2 class="dialog-title" id="unsavedMapTitle" tabindex="-1" autofocus><span class="unsaved-map-icon" aria-hidden="true">!</span>你有未保存的修改</h2>
+        <p class="dialog-body" id="unsavedMapBody">直接退出将不保存本次修改。</p>
+        <p class="dialog-body" id="unsavedMapTaskNote">如果已有任务使用该地图，保存后请前往「任务管理」检查并调整相关任务。</p>
         <div class="dialog-actions">
             <button class="dialog-btn secondary" type="button" onclick="app.discardMapChanges()">直接退出</button>
             <button class="dialog-btn primary" type="button" onclick="app.saveAndExitMap()">保存并退出</button>
@@ -5726,35 +5761,28 @@
     <div class="pc-deploy-tooltip" id="pcDeployTooltip" role="tooltip" hidden>仅支持在机器端部署。在机器端下载地图后，将自动同步为机器端最新数据</div>
     <div class="pc-tool-tooltip" id="pcToolTooltip" aria-hidden="true" hidden></div>
 
-    <div class="parking-draw-guide" id="parkingDrawGuide" role="dialog" aria-modal="true" aria-labelledby="parkingDrawGuideTitle">
-        <section class="parking-draw-guide-card">
-            <h2 class="parking-draw-guide-title" id="parkingDrawGuideTitle">车道绘制说明</h2>
-            <p class="parking-draw-guide-copy">请根据停车场的实际路况，在地图上拖动框选车道。</p>
-            <div class="parking-draw-demo" id="parkingDrawDemo" aria-label="实际十字路口的车道重叠绘制示意">
-                <div class="parking-demo-steps">
-                    <button class="parking-demo-step" type="button" aria-pressed="false" onclick="app.selectParkingGuideStep(1)"><strong>1　框选车道 1</strong></button>
-                    <button class="parking-demo-step" type="button" aria-pressed="false" onclick="app.selectParkingGuideStep(2)"><strong>2　框选车道 2</strong><small>在路口处与车道 1 重叠</small></button>
-                    <button class="parking-demo-step" type="button" aria-pressed="false" onclick="app.selectParkingGuideStep(3)"><strong>3　自动生成路口</strong><small>重叠区域超过 10㎡ 时自动生成</small></button>
-                </div>
-                <p class="parking-draw-guide-warning">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 20h19L12 3zM12 9v4.5m0 3.5h.01"/></svg>
-                    <span>路口属于危险区域，请确保车道正确相交，帮助机器人准确识别路口并采用相应的通行策略。</span>
-                </p>
-                <svg class="parking-crossroad-demo" viewBox="0 0 560 220" role="img" aria-label="横向车道与纵向车道在十字路口按实际范围重叠后自动生成路口">
-                    <rect class="corner" x="0" y="0" width="224" height="72" rx="8"/><rect class="corner" x="336" y="0" width="224" height="72" rx="8"/>
-                    <rect class="corner" x="0" y="148" width="224" height="72" rx="8"/><rect class="corner" x="336" y="148" width="224" height="72" rx="8"/>
-                    <rect class="road" x="0" y="72" width="560" height="76"/><rect class="road" x="224" y="0" width="112" height="220"/>
-                    <path class="road-edge" d="M0 72H224V0M336 0V72H560M0 148H224V220M336 220V148H560"/>
-                    <path class="road-center" d="M0 110H224M336 110H560M280 0V72M280 148V220"/>
-                    <rect class="lane-selection horizontal" x="22" y="82" width="516" height="56" rx="5"/>
-                    <text class="demo-label" x="58" y="104">车道 1</text>
-                    <rect class="lane-selection vertical" x="238" y="12" width="84" height="196" rx="5"/>
-                    <text class="demo-label lane-two-label" x="330" y="36">车道 2</text>
-                    <rect class="intersection" x="238" y="82" width="84" height="56" rx="4"/>
-                    <text class="demo-label intersection-label" x="280" y="116" text-anchor="middle">自动生成路口</text>
-                </svg>
+    <div class="elevator-draw-guide" id="parkingLaneGuide" role="dialog" aria-modal="true" aria-labelledby="parkingLaneGuideTitle">
+        <section class="elevator-draw-guide-card">
+            <h2 class="elevator-draw-guide-title" id="parkingLaneGuideTitle">车道绘制说明</h2>
+            <div class="elevator-guide-grid">
+                <article class="elevator-guide-item">
+                    <p>请根据实际路况绘制车道，相交车道需在路口处重叠。</p>
+                    <div class="parking-draw-guide-warning">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 20h19L12 3zM12 9v4.5m0 3.5h.01"/></svg>
+                        <span>路口属于危险区域，请确保车道正确相交，帮助机器人准确识别路口并采用相应的通行策略。</span>
+                    </div>
+                    <svg class="elevator-guide-visual" viewBox="0 0 220 82" role="img" aria-label="两条车道在黄色路口处交叠">
+            <rect width="220" height="82" rx="8" fill="#E7EDF3"/>
+            <rect x="12" y="27" width="196" height="28" rx="4" fill="#1d609b" stroke="#8ec5ff" stroke-width="2"/>
+            <rect x="92" y="5" width="36" height="72" rx="4" fill="#1d609b" stroke="#8ec5ff" stroke-width="2"/>
+            <rect x="92" y="27" width="36" height="28" fill="#f6bd52"/>
+            <text x="48" y="45" text-anchor="middle" fill="#fff" font-size="12">车道 1</text>
+            <text x="110" y="16" text-anchor="middle" dominant-baseline="central" fill="#fff" font-size="10">车道 2</text>
+            <text x="110" y="45" text-anchor="middle" fill="#573500" font-size="12" font-weight="700">路口</text>
+        </svg>
+                </article>
             </div>
-            <div class="parking-draw-guide-actions"><button class="dialog-btn primary" type="button" onclick="app.closeParkingDrawGuide()">我知道了</button></div>
+            <div class="elevator-draw-guide-actions"><button class="dialog-btn primary" type="button" onclick="app.closeParkingLaneGuide()">我知道了</button></div>
         </section>
     </div>
 
@@ -5827,9 +5855,9 @@
             <div class="elevator-guide-grid">
                 <article class="elevator-guide-item" id="elevatorWaitGuideItem">
                     <p>待梯点为机器人进入电梯前，呼梯并等待电梯开门的位置，通常设置在电梯门外不影响通行的位置。</p>
-                    <svg class="elevator-guide-visual" viewBox="0 0 300 150" role="img" aria-label="待梯点位于电梯门外侧边的示意图">
+                    <svg class="elevator-guide-visual" viewBox="0 0 300 150" role="img" aria-label="待梯点位于电梯门外正中的示意图">
                         <rect x="72" y="15" width="156" height="58" rx="4" fill="#C7D1DB" stroke="#60758A" stroke-width="3"/><path d="M150 16v56" stroke="#60758A" stroke-width="3"/><text x="150" y="49" text-anchor="middle" fill="#35465A" font-size="16" font-weight="700">电梯门</text>
-                        <path d="M150 75v58" stroke="#AAB7C4" stroke-width="2" stroke-dasharray="6 5"/><circle cx="82" cy="111" r="18" fill="#fff" stroke="#1677FF" stroke-width="4"/><circle cx="82" cy="111" r="8" fill="#60758A"/><text x="108" y="117" fill="#1677FF" font-size="16" font-weight="700">待梯点</text>
+                        <path d="M150 75v58" stroke="#AAB7C4" stroke-width="2" stroke-dasharray="6 5"/><circle cx="150" cy="111" r="18" fill="#fff" stroke="#1677FF" stroke-width="4"/><circle cx="150" cy="111" r="8" fill="#60758A"/><text x="176" y="117" fill="#1677FF" font-size="16" font-weight="700">待梯点</text>
                     </svg>
                 </article>
                 <article class="elevator-guide-item" id="elevatorRideGuideItem" hidden>
@@ -5896,6 +5924,11 @@
             webToolRack?.style.setProperty('--rack-width', '176px');
             webToolRack?.classList.add('wide');
         }
+        const PC_ROBOT_MODELS = {
+            cc1: { length:0.629, width:0.552 },
+            mt1: { length:0.840, width:0.600 },
+            bg1: { length:0.680, width:0.600 }
+        };
         const listMapMetaMode = new URLSearchParams(location.search).has('list-map-meta');
         if (listMapMetaMode) document.documentElement.classList.add('list-map-meta');
 
@@ -5977,7 +6010,7 @@
             'return-point': { name: '返航点', color: 'warning', css: 'warning', isPoint: true },
             'fall-risk': { name: '跌落风险区', color: 'slate', css: 'slate', isPoint: false },
             'noise-erase': { name: '擦除噪点', color: 'slate', css: 'slate', isPoint: false },
-            'parking-lot': { name: '车道', color: 'slate', css: 'slate', isPoint: false },
+            'parking-lot': { name: '停车场', color: 'slate', css: 'slate', isPoint: false },
             'teaching-route': { name: '示教路径', color: 'slate', css: 'slate', isPoint: false },
             'water-end': { name: '收水结束点', color: 'slate', css: 'slate', isPoint: true },
             'maintenance-point': { name: '维护点', color: 'slate', css: 'slate', isPoint: true },
@@ -6003,7 +6036,7 @@
             'water-discharge': { name: '清水排放区', color: 'slate', css: 'slate', isPoint: false },
         };
         if (document.documentElement.classList.contains('web-embed')) {
-            TOOL_TYPES['parking-lot'].name = '车道';
+            TOOL_TYPES['parking-lot'].name = '停车场';
         }
         const DIRECTIONLESS_POINT_TYPES = new Set(['water-end', 'maintenance-point', 'self-dump-wait-point']);
 
@@ -6069,6 +6102,14 @@
         ]);
         const CLEAN_AREA_LIMITS = { min: 2500, max: 180000 };
         const PARKING_INTERSECTION_MIN_AREA = 10 * 48 * 48;
+
+        const FORBIDDEN_POLYGON_ICON = (() => {
+            const points = radius => Array.from({ length: 16 }, (_, index) => {
+                const angle = index * Math.PI / 8;
+                return `${(12 + radius * Math.cos(angle)).toFixed(2)},${(12 + radius * Math.sin(angle)).toFixed(2)}`;
+            }).join(' ');
+            return `<g class="material-shape-icon"><polygon class="shape-metal-shell" points="${points(10)}"/><polygon class="shape-metal-core" points="${points(7.25)}"/><path class="shape-metal-highlight" d="M5.3 9.2L6.9 6.9L9.2 5.3L12 4.75L14.8 5.3"/></g>`;
+        })();
 
         const SHAPE_NAMES = {
             rect: '矩形',
@@ -6178,7 +6219,7 @@
             'vehicle-speed-bump': '标记地图中的减速带位置。',
             'barrier-zone': '标记围挡或施工隔离区域。',
             'emergency-stop-zone': '当机器人监测到高温、水浸、火灾警报或无法避免的碰撞风险等环境异常时，会前往应急停靠区临时停靠。请将应急停靠区设置在地面平整、避雨、遮阳且无碰撞风险的区域，面积需大于 9 m²。',
-            'sensor-exempt': '设置机器人在特定区域内忽略容易误判的识别结果。',
+            'sensor-exempt': '适用于经现场确认可安全通行，但机器人容易因检测或识别结果而停止或绕行的位置，比如电梯门槛、垂帘门等。机器人进入该区域后，将按配置关闭指定的检测或识别功能，减少不必要的停止或绕行。',
             'map-switch': '设置机器人切换楼层或地图的位置。',
             rgbd: '设置 RGBD 传感器的限制区域。',
             'comm-zone': '适用于窄通道中机器人与叉车、AGV 等无法通信对象相遇的场景。',
@@ -6260,7 +6301,7 @@
                     if (key === 'restriction' && restriction) body.appendChild(restriction);
                     else if (TERMINAL_TOOL_GROUPS[key]) body.appendChild(makeGroupEntry(key, TERMINAL_TOOL_GROUPS[key]));
                     else if (items[key]) {
-                        if (key === 'parking-lot') items[key].querySelector('.ri-label').textContent = isWebEmbed ? '车道' : '停车场';
+                        if (key === 'parking-lot') items[key].querySelector('.ri-label').textContent = '停车场';
                         body.appendChild(items[key]);
                     }
                 }
@@ -6424,6 +6465,11 @@
                     gateCriticalEditId: null,
                     gateCriticalOriginalId: null,
                     parkingDraftId: null,
+                    parkingSpacePreviewId: null,
+                    selectedParkingSpaceId: null,
+                    parkingWorkflowActive: false,
+                    parkingStep: 1,
+                    parkingVehicleReview: null,
                     parkingLaneShape: 'rect',
                     parkingIntersectionJobs: {},
                     elevatorPointMode: null,
@@ -6596,6 +6642,17 @@
                         this._rackPickerFrame = requestAnimationFrame(() => this.syncRackFloatingPickers());
                     }, { passive:true });
                 }
+                // The rotation handle sits outside the point's map hit area.
+                // Give its visible bounds priority over the pending-geometry guard.
+                this.canvas.addEventListener('pointerdown', e => {
+                    if (e.button !== 0 || e.target.closest('button:not(.point-rotate), input, .bottom-toolbar, .edit-anchor, .comm-stop-anchor')) return;
+                    const handle = this.canvas.querySelector('.point-marker.selected .point-rotate');
+                    if (!handle) return;
+                    const box = handle.getBoundingClientRect();
+                    if (e.clientX < box.left - 4 || e.clientX > box.right + 4
+                        || e.clientY < box.top - 4 || e.clientY > box.bottom + 4) return;
+                    handle.onpointerdown(e);
+                }, true);
                 this.canvas.addEventListener('mousedown', e => this.onStart(e));
                 this.canvas.addEventListener('mousemove', e => this.onMove(e));
                 this.canvas.addEventListener('mouseup', e => this.onEnd(e));
@@ -6609,6 +6666,13 @@
                 this.canvas.addEventListener('touchstart', e => this.onStart(e), { passive: false });
                 this.canvas.addEventListener('touchmove', e => this.onMove(e), { passive: false });
                 this.canvas.addEventListener('touchend', e => this.onEnd(e));
+                const endPointRotation = e => {
+                    if (this.state.isRotatingPoint && e.pointerId === this.state.pointRotationPointerId) this.onEnd(e);
+                };
+                this.canvas.addEventListener('pointercancel', endPointRotation);
+                this.canvas.addEventListener('lostpointercapture', e => {
+                    if (e.target === this.canvas) endPointRotation(e);
+                });
                 document.addEventListener('pointermove', e => {
                     if (this.isDocumentDragActive()) {
                         e.preventDefault();
@@ -6675,10 +6739,16 @@
                         } else if (this.state.pendingGeometryId) {
                             e.preventDefault();
                             this.attemptFinishActivePath(true);
+                        } else if (this.state.currentTool === 'parking-lot' && this.hasUnconfirmedEditChanges()) {
+                            e.preventDefault();
+                            this.confirmSelectedEdit();
                         }
                     } else if (e.key === 'Escape') {
                         this.finishWebFineAdjust();
-                        if (this._pcElementEdit) this.cancelPcElement();
+                        if (['parking-finish', 'parking-rule'].includes(this._layerEditorEntryContext?.kind)) this.cancelLayerEditor();
+                        else if (this._pcElementEdit) this.cancelPcElement();
+                        else if (this.state.currentTool === 'parking-lot' && !this.state.pendingGeometryId
+                            && this.hasUnconfirmedEditChanges()) this.cancelSelectedEdit();
                         else this.cancelActivePath();
                     }
                 });
@@ -7173,6 +7243,11 @@
             }
 
             onStart(e) {
+                if (this.state.isRotatingPoint || this.state.isDraggingAnchor || this.state.isDraggingCircleScale
+                    || this.state.isDraggingCurveControl || e.target?.closest?.('.point-rotate, .edit-anchor, .add-anchor, .comm-stop-anchor')) {
+                    if (e.cancelable) e.preventDefault();
+                    return;
+                }
                 if (e.button && e.button !== 0) return;
                 if (!e.target.closest || !e.target.closest('.display-control')) this.closeDisplayPanel();
                 if (e.touches) {
@@ -7234,12 +7309,12 @@
                 } else if (this.state.mode === 'draw') {
                     if (!this.state.currentTool) return;
                     if (document.documentElement.classList.contains('web-embed') && PC_TERMINAL_ONLY_PLACEMENT.has(this.state.currentTool)) return;
-                    const noiseShape = this.state.noiseReviewActive ? this.state.noiseReviewShape : this.state.currentShape;
-                    if (this.state.currentTool === 'noise-erase' && noiseShape === 'brush') {
+                    const noiseShape = this.getActiveDrawShape();
+                    if ((this.state.currentTool === 'noise-erase' || this.isParkingVehicleReview()) && noiseShape === 'brush') {
                         this.state.isNoiseBrushing = true;
                         this.updateNoiseBrushPreview(p, true);
                         this.applyNoiseBrush(p);
-                    } else if (this.state.currentShape === 'center-pen' || this.state.currentShape === 'push-wall') {
+                    } else if (noiseShape === 'center-pen' || noiseShape === 'push-wall') {
                         this.startCenterPenPath();
                         this.state.isPanning = true;
                         this.state.panStart = { x: p.cx, y: p.cy, px: this.state.panX, py: this.state.panY };
@@ -7252,7 +7327,7 @@
                         // Auto-switch to edit mode for the new point
                         const newEl = this.state.elements[this.state.elements.length - 1];
                         if (newEl) this.afterCreateElement(newEl);
-                    } else if (this.state.currentShape === 'pen' || this.state.currentShape === 'curve' || this.state.currentShape === 'line') {
+                    } else if (['pen', 'curve', 'line'].includes(noiseShape)) {
                         const penAnchorIndex = (this.state.isPenDrawing && ['pen', 'curve'].includes(this.state.currentShape))
                             ? this.findActivePenAnchorIndex(p)
                             : -1;
@@ -7329,6 +7404,7 @@
             }
 
             onMove(e) {
+                if (this.state.isRotatingPoint && e.pointerId !== this.state.pointRotationPointerId) return;
                 if (this.state.isPinching && e.touches && e.touches.length === 2) {
                     e.preventDefault();
                     this.updatePinch(e);
@@ -7376,14 +7452,15 @@
                     const el = this.state.elements.find(e => e.id === this.state.selectedId);
                     if (el && el.shape === 'point') {
                         const usesRobotHeading = el.type === 'return-point' || this.isElevatorRidePoint(el);
-                        const pointerHeading = this.normalizeHeading(Math.atan2(p.x - el.x, el.y - p.y) * 180 / Math.PI);
+                        const center = this.state.pointRotationCenter;
+                        const pointerHeading = this.normalizeHeading(Math.atan2(e.clientX - center.x, center.y - e.clientY) * 180 / Math.PI);
                         let pointerDelta = pointerHeading - (this.state.pointRotationPointerStart ?? pointerHeading);
                         if (pointerDelta > 180) pointerDelta -= 360;
                         if (pointerDelta < -180) pointerDelta += 360;
                         const visualHeading = this.normalizeHeading((this.state.pointRotationStart ?? 0) + pointerDelta);
                         const snappedHeading = this.normalizeHeading(Math.round(visualHeading / 5) * 5);
                         el.rotation = usesRobotHeading ? snappedHeading : snappedHeading - 90;
-                        this.requestRender({ updateGlobalTip: false });
+                        this.requestRender();
                     }
                     return;
                 }
@@ -7564,6 +7641,7 @@
             }
 
             onEnd(e) {
+                if (this.state.isRotatingPoint && e.pointerId !== this.state.pointRotationPointerId) return;
                 if (e.changedTouches) this.state.lastTouchTime = Date.now();
                 if (this.state.isPinching && (!e.touches || e.touches.length < 2)) {
                     this.state.isPinching = false;
@@ -7725,6 +7803,9 @@
                     this.state.isRotatingPoint = false;
                     this.state.pointRotationStart = null;
                     this.state.pointRotationPointerStart = null;
+                    this.state.pointRotationPointerId = null;
+                    const selected = this.state.elements.find(item => item.id === this.state.selectedId);
+                    if (this.isRobotPlacedPoint(selected)) this.state.editBaseline = null;
                     this.saveState();
                     this.requestRender({ updateGlobalTip: false });
                 }
@@ -7740,9 +7821,7 @@
                 }
                 else if (this.state.isDrawing) {
                     const p = this.getPos(e.changedTouches ? e.changedTouches[0] : e);
-                    const shape = this.state.currentTool === 'noise-erase' && this.state.noiseReviewActive
-                        ? this.state.noiseReviewShape
-                        : this.state.currentShape;
+                    const shape = this.getActiveDrawShape();
                     const start = this.state.drawStart;
                     if (['rect', 'circle'].includes(shape) && this.state.currentTool !== 'noise-erase'
                         && !start.moved && Math.hypot(p.cx - start.cx, p.cy - start.cy) <= 6
@@ -7756,7 +7835,7 @@
                     let created = false;
                     let newEl = null;
 
-                    if (this.state.currentTool === 'noise-erase' && (shape === 'rect' || shape === 'circle')) {
+                    if ((this.state.currentTool === 'noise-erase' || this.isParkingVehicleReview()) && ['rect', 'circle'].includes(shape)) {
                         this.applyNoiseSelection(shape, this.state.drawStart, p);
                     } else if (shape === 'auto-forbidden') {
                         const x = Math.min(p.x, this.state.drawStart.x);
@@ -7772,6 +7851,12 @@
                         const h = Math.abs(p.y - this.state.drawStart.y);
                         if (w > 20 && h > 20) {
                             newEl = this.addElement(this.state.currentTool, 'rect', Math.min(p.x, this.state.drawStart.x), Math.min(p.y, this.state.drawStart.y), w, h);
+                            created = true;
+                        }
+                    } else if (shape === 'circle' && this.state.currentTool === 'forbidden') {
+                        const { x, y, diameter } = this.getCenteredPolygonBounds(start.x, start.y, p.x, p.y);
+                        if (diameter > 20) {
+                            newEl = this.addElement('forbidden', 'circle', x, y, diameter, diameter);
                             created = true;
                         }
                     } else if (shape === 'circle') {
@@ -7819,6 +7904,7 @@
 
             selectForbiddenWallTool(el, event) {
                 event?.stopPropagation();
+                if (this.blockParkingStepExit()) return;
                 this.openRestrictionTypePicker(el);
             }
 
@@ -7894,6 +7980,7 @@
 
             openGroupedToolPicker(anchor, event) {
                 event?.stopPropagation();
+                if (this.blockParkingStepExit()) return;
                 const key = anchor?.dataset.toolGroup;
                 const options = window.TERMINAL_TOOL_GROUP_OPTIONS?.[key] || [];
                 const picker = document.getElementById('groupedToolPicker');
@@ -8233,6 +8320,7 @@
             }
 
             selectTool(el, type = el.dataset.type) {
+                if (this.blockParkingStepExit()) return;
                 if (document.documentElement.classList.contains('web-embed') && PC_TERMINAL_ONLY_PLACEMENT.has(type)) return;
                 if (this.isAiCarpetEmptyResult()) this.cancelAiGeneration();
                 if (this.blockUnconfirmedEditExit()) return;
@@ -8268,7 +8356,7 @@
                     if (type === this.state.currentTool && !document.documentElement.classList.contains('web-embed')) return;
                     this.closeMapMeasure();
                 }
-                if (type !== 'parking-lot') this.closeParkingDrawGuide();
+
                 if (type !== 'fall-risk') this.closeFallRiskDrawGuide();
                 if (type !== 'elevator') this.closeElevatorDrawGuide();
                 if (type !== 'gate') this.closeGateDeployGuide();
@@ -8299,7 +8387,9 @@
                     this.state.restrictionToolType = type;
                     this.syncRestrictionToolDisplay();
                 }
+                const previousTool = this.state.currentTool;
                 this.state.currentTool = type;
+                if (type !== 'parking-lot') this.clearParkingWorkflowUi(previousTool);
                 this.syncToolSelectionUi();
                 if (this.state.elevatorDraftId && this.state.currentTool !== 'elevator') this.discardElevatorDraft();
                 if (this.state.currentTool === 'noise-erase') this.state.noiseRecoveryMode = false;
@@ -8321,20 +8411,12 @@
                         this.state.currentShape = supported[0] || 'rect';
                     }
                 }
-                if (this.state.currentTool === 'parking-lot') {
-                    const existingParking = this.state.elements.find(item => item.type === 'parking-lot' && !item.parkingParentId);
-                    if (existingParking) {
-                        this.state.parkingDraftId = existingParking.id;
-                        this.state.currentShape = 'rect';
-                        this.state.selectedId = null;
-                        this.setMode('draw');
-                        this.updateShapeSelector();
-                        this.updateCanvasCursor();
-                        this.render();
-                        this.updateLayers();
-                        this.maybeShowParkingDrawGuide();
-                        return;
-                    }
+                if (type === 'parking-lot' && this.state.elements.some(item => item.type === 'parking-lot' && !item.parkingParentId)) {
+                    this.state.selectedId = null;
+                    this.setMode('edit');
+                    this.updateShapeSelector();
+                    this.updateLayers();
+                    return;
                 }
                 const defaultsToEdit = DEVICE_STATION_TYPES.has(this.state.currentTool)
                     || this.state.currentTool === 'elevator'
@@ -8347,14 +8429,15 @@
                 this.render();
                 this.updateLayers();
                 this.updateGlobalModeTip();
-                this.maybeShowParkingDrawGuide();
+                
                 if (this.state.currentTool === 'fall-risk') this.showFallRiskDrawGuide();
                 this.maybeShowGateDeployGuide();
             }
 
             getCurrentElementGuide() {
                 const tool = this.state.currentTool;
-                if (['parking-lot', 'fall-risk', 'gate'].includes(tool)) return tool;
+                if (tool === 'parking-lot') return this.state.parkingWorkflowActive && this.state.parkingStep === 1 ? tool : null;
+                if (['fall-risk', 'gate'].includes(tool)) return tool;
                 if (tool !== 'elevator') return null;
                 const draft = this.getActiveElevatorDraft();
                 const point = this.state.elements.find(el => el.id === this.state.selectedId && el.elevatorParentId);
@@ -8367,7 +8450,7 @@
 
             openElementGuide() {
                 switch (this.getCurrentElementGuide()) {
-                    case 'parking-lot': this.maybeShowParkingDrawGuide(true); break;
+                    case 'parking-lot': this.showParkingLaneGuide(); break;
                     case 'fall-risk': this.showFallRiskDrawGuide(true); break;
                     case 'gate': this.maybeShowGateDeployGuide(true); break;
                     case 'elevator-wait': this.maybeShowElevatorDrawGuide(2, true); break;
@@ -8389,37 +8472,17 @@
                 document.getElementById('fallRiskDrawGuide')?.classList.remove('show');
             }
 
-            maybeShowParkingDrawGuide(preview = false) {
-                if (!preview && (this.state.currentTool !== 'parking-lot' || this.state.mode !== 'draw'
-                    || this.state.elements.some(item => item.type === 'parking-lot' && !!item.parkingParentId))) return;
-                const guide = document.getElementById('parkingDrawGuide');
-                const rack = document.getElementById('toolRack');
-                const canvasRect = this.canvas?.getBoundingClientRect();
-                const rackRect = rack?.getBoundingClientRect();
-                if (guide && canvasRect) {
-                    guide.style.left = Math.max(canvasRect.left, rackRect?.right || canvasRect.left) + 'px';
-                    guide.style.top = canvasRect.top + 'px';
-                    const demo = document.getElementById('parkingDrawDemo');
-                    demo?.classList.remove('manual-step', 'manual-step-1', 'manual-step-2', 'manual-step-3');
-                    demo?.querySelectorAll('.parking-demo-step').forEach(button => button.setAttribute('aria-pressed', 'false'));
-                    guide.classList.add('show');
-                }
+            showParkingLaneGuide() {
+                const guide = document.getElementById('parkingLaneGuide');
+                const canvas = this.canvas.getBoundingClientRect();
+                const rack = document.getElementById('toolRack')?.getBoundingClientRect();
+                guide.style.left = Math.max(canvas.left, rack?.right || canvas.left) + 'px';
+                guide.style.top = canvas.top + 'px';
+                guide.classList.add('show');
             }
 
-            selectParkingGuideStep(step) {
-                if (![1, 2, 3].includes(step)) return;
-                const demo = document.getElementById('parkingDrawDemo');
-                if (!demo) return;
-                demo.classList.remove('manual-step-1', 'manual-step-2', 'manual-step-3');
-                demo.classList.add('manual-step', 'manual-step-' + step);
-                demo.querySelectorAll('.parking-demo-step').forEach((button, index) => {
-                    button.setAttribute('aria-pressed', String(index + 1 === step));
-                });
-            }
-
-            closeParkingDrawGuide() {
-                document.getElementById('parkingDrawGuide')?.classList.remove('show');
-                this.updateCanvasCursor();
+            closeParkingLaneGuide() {
+                document.getElementById('parkingLaneGuide')?.classList.remove('show');
             }
 
             maybeShowGateDeployGuide(preview = false) {
@@ -8726,6 +8789,7 @@
             }
 
             setMode(mode) {
+                if (mode === 'draw' && this.isWaitingForParkingLaneSelection()) return;
                 this.state.toolEntryPromptActive = false;
                 const preservingPenForPan = this.state.isPenDrawing
                     && ['pen', 'curve'].includes(this.state.currentShape)
@@ -8766,6 +8830,9 @@
                     this.cancelActivePath();
                 }
                 this.state.mode = mode;
+                const newParking = mode === 'draw' && this.state.currentTool === 'parking-lot'
+                    && !this.state.parkingWorkflowActive && !this.state.elements.some(el => el.parkingParentId);
+                if (mode === 'draw' && this.state.currentTool === 'parking-lot') this.beginParkingWorkflow();
                 this.syncModeButtons();
                 // When switching to edit/pan, deactivate all shape buttons
                 if (mode === 'edit' || mode === 'pan') {
@@ -8796,6 +8863,7 @@
                 // contextual actions so terminal-only fine adjustment never leaks into pan,
                 // drawing, or noise-erasing modes.
                 this.syncSelectionActions();
+                if (newParking) this.showParkingLaneGuide();
                 if (this._modeSwitchCreatedId) {
                     const createdId = this._modeSwitchCreatedId;
                     this._modeSwitchCreatedId = null;
@@ -8821,6 +8889,8 @@
             }
 
             requestMode(mode) {
+                if (this.state.currentTool === 'parking-lot'
+                    && (this.state.parkingStep > 1 || (mode === 'pan' && this.state.parkingWorkflowActive))) return;
                 if (mode === 'draw' && document.documentElement.classList.contains('web-embed')
                     && PC_TERMINAL_ONLY_PLACEMENT.has(this.state.currentTool)) return;
                 if (mode === 'pan' && this.blockUnconfirmedEditExit()) return;
@@ -8853,6 +8923,7 @@
             }
 
             setShape(shape) {
+                if (this.state.currentTool === 'parking-lot' && (this.state.parkingStep > 1 || this.isWaitingForParkingLaneSelection())) return;
                 if (['push-wall','center-pen'].includes(shape)) return;
                 if (this.blockUnconfirmedEditExit()) return;
                 if (shape === 'auto-forbidden' && !this._bypassAutoForbiddenSetup) {
@@ -8933,14 +9004,16 @@
                 this.updateGlobalModeTip();
                 this.closeAreaPopover();
                 // Update area dropdown icon and label (only for rect/circle/line)
-                const iconSvg = AREA_SHAPE_ICONS[shape];
+                const forbiddenPolygon = this.state.currentTool === 'forbidden' && shape === 'circle';
+                const iconSvg = forbiddenPolygon ? FORBIDDEN_POLYGON_ICON : AREA_SHAPE_ICONS[shape];
                 const areaIcon = document.getElementById('areaDropdownIcon');
                 const areaLabel = document.getElementById('areaMainLabel');
                 if (shape !== 'pen' && iconSvg && areaIcon) {
                     areaIcon.innerHTML = iconSvg;
                 }
                 if (shape !== 'pen' && areaLabel && SHAPE_NAMES[shape]) {
-                    areaLabel.textContent = SHAPE_NAMES[shape];
+                    areaLabel.textContent = forbiddenPolygon ? '16 边形' : SHAPE_NAMES[shape];
+                    if (forbiddenPolygon) areaIcon?.closest('button')?.setAttribute('aria-label', areaLabel.textContent);
                 }
             }
 
@@ -8967,6 +9040,7 @@
                         : name;
                     return lineName ? `请在地图上依次点击设置${lineName}的起点和终点` : '';
                 }
+                if (tool === 'forbidden' && shape === 'circle') return '请在地图上拖动绘制禁区';
                 if (shape === 'rect' || shape === 'circle') return '请在地图上拖动绘制区域';
                 if (shape === 'pen') {
                     const openPath = tool === 'virtual-wall' || tool === 'teaching-route';
@@ -8983,6 +9057,23 @@
                     try {
                     // 模态弹窗显示期间冻结蒙层下的提示，关闭弹窗后再统一刷新。
                     if (this.isModalBackgroundFrozen()) return;
+                    const drawingTeachingRoute = (this.state.isPenDrawing || this.state.isCenterDrawing)
+                        && (this.state.activePathTool || this.state.currentTool) === 'teaching-route';
+                    if (drawingTeachingRoute && this._teachingRoutePreviewError) {
+                        tip.textContent = this._teachingRoutePreviewError;
+                        tip.hidden = false;
+                        tip.classList.add('show');
+                        return;
+                    }
+                    const selectedPoint = this.state.elements.find(el => el.id === this.state.selectedId);
+                    const placementError = this.getPointPlacementValidation(selectedPoint)
+                        || (selectedPoint?.type === 'teaching-route' ? this.getTeachingRouteValidation(this.getTeachingRoutePoints(selectedPoint)) : '');
+                    if (placementError) {
+                        tip.textContent = placementError;
+                        tip.hidden = false;
+                        tip.classList.add('show');
+                        return;
+                    }
                     if (!this.state.planCheckActive && this.state.suppressGlobalTipAfterPlanCheck) {
                         tip.hidden = true;
                         tip.classList.remove('show');
@@ -9108,9 +9199,34 @@
                         tip.classList.add('show');
                         return;
                     }
-                    const drawingParking = this.state.mode === 'draw' && this.state.currentTool === 'parking-lot';
+                    if (this.state.currentTool === 'parking-lot' && this.state.parkingSpacePreviewId === this.getParkingWorkflowParent()?.id && this.state.parkingSpacePreviewId) {
+                        tip.textContent = '请检查车位区范围，确认无误后点击完成';
+                        tip.hidden = false;
+                        tip.classList.add('show');
+                        return;
+                    }
+                    if (this.state.currentTool === 'parking-lot' && [2, 3].includes(this.state.parkingStep)) {
+                        if (this.isParkingVehicleReview()) {
+                            tip.textContent = Object.keys(this.state.parkingVehicleReview.marks).length
+                                ? '标红的车辆轮廓将在完成后擦除。如需保留，请涂抹或框选对应区域'
+                                : '未识别到车辆轮廓，点击下一步预览车位区';
+                        } else {
+                            tip.textContent = '重叠超过 10㎡ 的车道自动生成路口，确定后点击下一步';
+                        }
+                        tip.hidden = false;
+                        tip.classList.add('show');
+                        return;
+                    }
+                    const drawingParking = this.state.currentTool === 'parking-lot'
+                        && this.state.parkingWorkflowActive;
                     if (drawingParking) {
-                        tip.textContent = '请根据实际路况，在地图上拖动框选车道。\n路口处需重叠绘制车道，重叠区域超过 10㎡ 时将自动生成路口';
+                        const confirmingLane = this.state.pendingGeometryId || this.hasUnconfirmedEditChanges();
+                        const copy = confirmingLane
+                            ? '请根据实际路况调整车道，调整完成后点击“✓”确认'
+                            : this.state.mode === 'edit'
+                                ? '请根据实际路况调整车道。调整完成后点击下一步'
+                                : '在地图上拖动框选车道，相交车道需在路口处重叠。\n全部车道绘制完成后点击下一步';
+                        if (tip.textContent !== copy) tip.textContent = copy;
                         tip.classList.add('parking-help');
                         tip.hidden = false;
                         tip.classList.add('show');
@@ -9978,7 +10094,7 @@
             selectAiGenerationType(mode, event) {
                 event?.stopPropagation();
                 if (!['elements', 'reference'].includes(mode)) return;
-                this.closeParkingDrawGuide();
+                this.closeParkingLaneGuide();
                 if (this.state.aiReferenceEditing && mode !== this.state.aiGenerationMode) this.finishAiReferenceEdit(true);
                 if (!this.state.aiGenerationActive) {
                     this.state.aiGenerationMode = mode;
@@ -11497,7 +11613,7 @@
             }
 
             openMapMetaEditor() {
-                if (document.querySelector('#elevatorDrawGuide.show, #parkingDrawGuide.show, #gateDeployGuide.show')) return;
+                if (document.querySelector('#elevatorDrawGuide.show, #parkingLaneGuide.show, #gateDeployGuide.show')) return;
                 if (this.blockUnconfirmedEditExit()) return;
                 if (this.state.isPenDrawing || this.state.isLineDrawing || this.state.isCenterDrawing || this.state.pendingGeometryId) {
                     this.promptUnconfirmedDrawing();
@@ -11537,7 +11653,8 @@
                     }
                 }
                 this.setMapMetaFloor(isPreset ? floor : '');
-                this.mapMetaDraft = { scene, model: this.state.mapModel, method: this.state.mapMethod };
+                this.mapMetaDraft = { scene, model: this.state.mapModel };
+                document.getElementById('mapMetaMethodValue').textContent = this.state.mapMethod;
                 const sceneOptions = document.getElementById('mapMetaSceneOptions');
                 if (!sceneOptions.children.length) {
                     for (const scene of MAP_META_SCENES) {
@@ -11709,11 +11826,6 @@
                 document.getElementById('mapMetaScenePicker').focus();
             }
 
-            setMapMetaMethod(method) {
-                this.mapMetaDraft.method = method;
-                this.updateMapMetaChoices();
-            }
-
             updateMapMetaChoices() {
                 const scene = MAP_META_SCENES.find(item => item.name === this.mapMetaDraft.scene);
                 document.getElementById('mapMetaSceneIcon').textContent = scene.icon;
@@ -11729,12 +11841,6 @@
                     button.classList.toggle('active', selected);
                     button.setAttribute('aria-pressed', String(selected));
                     button.querySelector('.map-meta-recommendation').hidden = button.dataset.mapModel !== recommendedModel;
-                });
-                document.querySelectorAll('#mapMetaOverlay [data-map-method]').forEach(button => {
-                    const selected = button.dataset.mapMethod === this.mapMetaDraft.method;
-                    button.classList.toggle('active', selected);
-                    button.setAttribute('aria-pressed', String(selected));
-                    button.querySelector('.map-meta-recommendation').hidden = button.dataset.mapMethod !== scene.recommendedMethod;
                 });
             }
 
@@ -11809,7 +11915,6 @@
             applyMapMetaDraft(name, floor) {
                 this.state.mapScene = this.mapMetaDraft.scene;
                 this.state.mapModel = this.mapMetaDraft.model;
-                this.state.mapMethod = this.mapMetaDraft.method;
                 this.state.mapFloor = floor;
                 this.updateMapInfoDisplay(name);
                 if (listMapMetaMode) this._savedMap = this.captureMapChanges();
@@ -12160,6 +12265,11 @@
             updateShapeSelector() {
                 if (this.isModalBackgroundFrozen()) return;
                 const shapeArea = document.getElementById('shapeArea');
+                if (this.state.currentTool === 'parking-lot' && this.state.parkingStep > 1) {
+                    shapeArea.innerHTML = this.isParkingVehicleReview()
+                        ? '<span class="point-tool-btn noise-tool-btn active"><span class="auto-mark">Auto</span></span>' : '';
+                    return;
+                }
                 const web = document.documentElement.classList.contains('web-embed');
                 const isPoint = this.isPointTool();
                 const drawing = this.state.mode === 'draw';
@@ -12324,8 +12434,8 @@
                 } else if (this.state.currentTool === 'forbidden' || this.state.currentTool === 'virtual-wall') {
                     const isForbidden = this.state.currentTool === 'forbidden';
                     const areaShape = ['rect', 'circle'].includes(this.state.currentShape) ? this.state.currentShape : 'rect';
-                    const areaIcon = AREA_SHAPE_ICONS[areaShape];
-                    const areaLabel = areaShape === 'circle' ? '圆形' : '矩形';
+                    const areaIcon = areaShape === 'circle' ? FORBIDDEN_POLYGON_ICON : AREA_SHAPE_ICONS.rect;
+                    const areaLabel = areaShape === 'circle' ? '16 边形' : '矩形';
                     shapeArea.innerHTML = `
                         <div class="shape-group" id="forbiddenWallShapeGroup">
                             ${isForbidden ? `<div class="area-dropdown-wrap" id="areaDropdownWrap">
@@ -12340,8 +12450,8 @@
                                     <button class="shape-item ${drawing && !choosingPushSide && !this.state.autoForbiddenSetupOpen && this.state.currentShape === 'rect' ? 'active' : ''}" data-shape="rect" onclick="app.setForbiddenWallShape('rect')">
                                         <svg viewBox="0 0 24 24">${AREA_SHAPE_ICONS.rect}</svg><span class="mi-label">矩形</span>
                                     </button>
-                                    <button class="shape-item ${drawing && !choosingPushSide && !this.state.autoForbiddenSetupOpen && this.state.currentShape === 'circle' ? 'active' : ''}" data-shape="circle" onclick="app.setForbiddenWallShape('circle')">
-                                        <svg viewBox="0 0 24 24">${AREA_SHAPE_ICONS.circle}</svg><span class="mi-label">圆形</span>
+                                    <button class="shape-item ${drawing && !choosingPushSide && !this.state.autoForbiddenSetupOpen && this.state.currentShape === 'circle' ? 'active' : ''}" data-shape="circle" onclick="app.setForbiddenWallShape('circle')" aria-label="16 边形">
+                                        <svg viewBox="0 0 24 24">${FORBIDDEN_POLYGON_ICON}</svg><span class="mi-label">16 边形</span>
                                     </button>
                                 </div>
                             </div>` : ''}
@@ -12534,7 +12644,7 @@
             }
 
             getActiveDrawShape() {
-                return this.state.currentTool === 'noise-erase' && this.state.noiseReviewActive
+                return this.isParkingVehicleReview() || (this.state.currentTool === 'noise-erase' && this.state.noiseReviewActive)
                     ? this.state.noiseReviewShape
                     : this.state.currentShape;
             }
@@ -12553,7 +12663,7 @@
                 const preview = document.getElementById('noiseBrushPreview');
                 if (!preview) return;
                 preview.classList.toggle('show', !!visible);
-                preview.classList.toggle('recovery', !!this.state.noiseRecoveryMode);
+                preview.classList.toggle('recovery', !!this.state.noiseRecoveryMode || this.isParkingVehicleReview());
                 if (!visible || !point) return;
                 preview.style.width = this.state.noiseBrushSize + 'px';
                 preview.style.height = this.state.noiseBrushSize + 'px';
@@ -12564,6 +12674,10 @@
 
             applyNoiseBrush(point) {
                 const radius = (this.state.noiseBrushSize / 2) / this.state.zoom;
+                if (this.isParkingVehicleReview()) {
+                    this.retainParkingVehicleContours({ x:point.x, y:point.y, rx:radius, ry:radius });
+                    return;
+                }
                 this.getNoiseDots().forEach((dot, index) => {
                     const { x, y } = this.getNoiseDotWorldPosition(dot);
                     if (Math.hypot(point.x - x, point.y - y) <= radius) {
@@ -12578,6 +12692,10 @@
                 const minY = Math.min(start.y, end.y);
                 const maxX = Math.max(start.x, end.x);
                 const maxY = Math.max(start.y, end.y);
+                if (this.isParkingVehicleReview()) {
+                    this.retainParkingVehicleContours({ shape:'rect', x:minX, y:minY, width:maxX-minX, height:maxY-minY });
+                    return;
+                }
                 const diameter = Math.max(Math.abs(end.x - start.x), Math.abs(end.y - start.y));
                 const circleX = end.x < start.x ? start.x - diameter : start.x;
                 const circleY = end.y < start.y ? start.y - diameter : start.y;
@@ -12611,16 +12729,22 @@
             }
 
             setNoiseReviewShape(shape) {
-                if (!this.state.noiseReviewActive) return;
+                if (!this.state.noiseReviewActive && !this.isParkingVehicleReview()) return;
                 this.state.noiseReviewShape = ['rect', 'circle'].includes(shape) ? shape : 'brush';
                 this.updateNoiseReviewUI();
             }
 
             updateNoiseReviewUI() {
-                const active = this.state.currentTool === 'noise-erase' && this.state.noiseReviewActive;
+                const parking = this.isParkingVehicleReview();
+                const noise = this.state.currentTool === 'noise-erase' && this.state.noiseReviewActive;
+                const active = parking || noise;
                 const actions = document.getElementById('noiseReviewActions');
-                if (actions) actions.classList.toggle('show', active);
-                if (this.grid) this.grid.classList.toggle('noise-review', active);
+                if (actions) {
+                    actions.classList.toggle('show', active);
+                    actions.querySelectorAll('[data-parking-review]').forEach(button => button.hidden = !parking);
+                    actions.querySelectorAll('.cancel, .confirm').forEach(button => button.hidden = parking);
+                }
+                if (this.grid) this.grid.classList.toggle('noise-review', noise);
                 document.querySelectorAll('[data-noise-review-shape]').forEach(button => {
                     button.classList.toggle('active', button.dataset.noiseReviewShape === this.state.noiseReviewShape);
                 });
@@ -12909,7 +13033,7 @@
                     return awaitingElevatorCabin;
                 }
                 let parkingParent = type === 'parking-lot'
-                    ? this.state.elements.find(e => e.id === this.state.parkingDraftId && e.type === 'parking-lot' && !e.parkingParentId)
+                    ? this.getParkingWorkflowParent() || this.state.elements.find(e => e.type === 'parking-lot' && !e.parkingParentId)
                     : null;
                 const count = this.state.elements.filter(e => e.type === type && !e.parkingParentId).length + 1;
                 const el = {
@@ -12951,7 +13075,7 @@
                         parkingParent = {
                             id: Date.now() + Math.random(), type:'parking-lot', shape:'parking-group',
                             name:`车道组 ${parkingCount}`, visible:true,
-                            properties:{ parkingContainer:true, laneIds:[], pending:true, trafficRule:'right', firstLanePropertiesConfirmed:false }
+                            properties:{ parkingContainer:true, laneIds:[], pending:true, trafficRule:'right', firstLanePropertiesConfirmed:false, parkingSpaceConfirmed:false }
                         };
                         this.state.elements.push(parkingParent);
                         this.state.parkingDraftId = parkingParent.id;
@@ -13053,6 +13177,13 @@
                     this._modeSwitchCreatedId = el.id;
                     return;
                 }
+                if (el.parkingParentId) {
+                    this.setMode('edit');
+                    this.beginPendingGeometry(el.id);
+                    this.select(el.id);
+                    this.updatePathActions();
+                    return;
+                }
                 if (el.type === 'elevator' || el.elevatorParentId || DEVICE_STATION_TYPES.has(el.type)) {
                     this.setMode('edit');
                     if (DEVICE_STATION_TYPES.has(el.type)) {
@@ -13103,24 +13234,6 @@
                     return;
                 }
                 this.setLayerOpen(true);
-                if (el.type === 'parking-lot') {
-                    const parent = this.getParkingParent(el);
-                    if (parent) {
-                        this.state.parkingDraftId = parent.id;
-                        if (el.properties?.laneNumber === 1 && !parent.properties.firstLanePropertiesConfirmed) {
-                            this.openLayerEditor(parent.id);
-                        }
-                        this.state.currentTool = 'parking-lot';
-                        this.state.currentShape = ['rect', 'pen'].includes(this.state.parkingLaneShape) ? this.state.parkingLaneShape : 'rect';
-                        this.state.selectedId = null;
-                        this.setMode('draw');
-                        this.updateShapeSelector();
-                        this.updateCanvasCursor();
-                        this.render();
-                        this.updateLayers();
-                        return;
-                    }
-                }
                 this.setMode('edit');
                 this.openLayerEditor(el.id);
             }
@@ -13287,7 +13400,7 @@
             }
 
             startParkingIntersectionGeneration(parent) {
-                if (!parent) return;
+                if (!parent || (this.state.parkingWorkflowActive && this.state.parkingStep === 1)) return;
                 const intersections = this.getParkingIntersections(parent);
                 const jobs = this.state.parkingIntersectionJobs || (this.state.parkingIntersectionJobs = {});
                 const regenerateAll = !!parent.properties?.parkingIntersectionsDirty;
@@ -13350,7 +13463,8 @@
                 const hits = [];
                 for (let i = this.state.elements.length - 1; i >= 0; i--) {
                     const e = this.state.elements[i];
-                    if (!e.visible || (!includeOtherTools && e.type !== this.state.currentTool)) continue;
+                    if (!e.visible || (!includeOtherTools && e.type !== this.state.currentTool)
+                        || (e.parkingParentId && this.getParkingParent(e)?.properties?.parkingLanesHidden)) continue;
                     if (e.type === 'virtual-wall') {
                         if (this.isElementStrokeHit(e, x, y)) hits.push(e);
                         continue;
@@ -13361,6 +13475,8 @@
                         if (Math.sqrt(dx*dx + dy*dy) <= 20) hits.push(e);
                     } else if (e.shape === 'rect') {
                         if (x >= e.x && x <= e.x + e.width && y >= e.y && y <= e.y + e.height) hits.push(e);
+                    } else if (e.shape === 'circle' && e.type === 'forbidden') {
+                        if (this.pointInPolygon(x, y, this.getForbiddenPolygonPoints(e))) hits.push(e);
                     } else if (e.shape === 'circle') {
                         const cx = e.x + e.width / 2;
                         const cy = e.y + e.height / 2;
@@ -14022,19 +14138,19 @@
                     this._autoClosedPushPathId = null;
                     this.hideTopToast();
                 }
+                // Geometry errors stay in map editing. An undersized clean area
+                // shows the toast and must never continue into the property dialog.
+                const validationMessage = this.getPendingGeometryValidationMessage(el);
+                if (validationMessage) {
+                    this.flashTopToast(validationMessage, 2200);
+                    return;
+                }
                 if (el.type === 'map-switch' && this._mapSwitchMoveSnapshot?.id === el.id) {
                     this.clearPendingGeometry();
                     this._mapSwitchMoveSnapshot = null;
                     this.updatePathActions();
                     this.saveState();
                     this.showTopToast('切换点重新绑定成功');
-                    return;
-                }
-                // Geometry errors stay in map editing. An undersized clean area
-                // shows the toast and must never continue into the property dialog.
-                const validationMessage = this.getPendingGeometryValidationMessage(el);
-                if (validationMessage) {
-                    this.flashTopToast(validationMessage, 2200);
                     return;
                 }
                 if (el.type === 'clean') {
@@ -14069,17 +14185,6 @@
                     if (parent) {
                         parent.properties.pending = !this.isParkingConfigurationComplete(parent);
                         this.state.parkingDraftId = parent.id;
-                        if (el.properties?.laneNumber === 1 && !parent.properties.firstLanePropertiesConfirmed) {
-                            this.state.selectedId = null;
-                            this.state.selectedSegmentIndex = -1;
-                            this.state.selectedAnchorIndex = -1;
-                            this.state.selectedAnchorType = null;
-                            this.state.editBaseline = null;
-                            this.saveState();
-                            this.openLayerEditor(parent.id, false, { kind:'new', geometryId:id });
-                            this.clearPostCreateSelection();
-                            return;
-                        }
                     }
                     this.state.selectedId = null;
                     this.state.selectedSegmentIndex = -1;
@@ -14087,7 +14192,7 @@
                     this.state.selectedAnchorType = null;
                     this.state.editBaseline = null;
                     this.saveState();
-                    this.setMode('edit');
+                    this.setMode(this.state.parkingWorkflowActive ? 'draw' : 'edit');
                     this.updateShapeSelector();
                     this.render();
                     this.updateLayers();
@@ -14259,6 +14364,10 @@
             findActivePenAnchorIndex(point) {
                 if (!this.state.isPenDrawing || !point || !this.state.penAnchors.length) return -1;
                 const hitRadius = 22 / this.state.zoom;
+                const start = this.state.penAnchors[0];
+                if ((this.state.activePathTool || this.state.currentTool) === 'teaching-route'
+                    && this.state.penAnchors.length >= 3
+                    && Math.hypot(point.x - start.x, point.y - start.y) <= hitRadius) return 0;
                 let nearestIndex = -1;
                 let nearestDistance = hitRadius;
                 this.state.penAnchors.forEach((anchor, index) => {
@@ -14350,6 +14459,15 @@
                 const shouldClose = closed || CLOSED_AREA_TOOLS.has(pathTool);
                 if (anchors.length < (shouldClose ? 3 : 2)) return;
                 const useCurvedPath = document.documentElement.classList.contains('web-embed') && this.state.pathCurved;
+                if (pathTool === 'teaching-route' && !options.waitForGeometryConfirm) {
+                    const points = shouldClose ? [...anchors, anchors[0]] : anchors;
+                    const tracked = useCurvedPath ? this.sampleCurvePath(points, this.defaultCurveControls(points), 12) : points;
+                    const error = this.getTeachingRouteValidation(tracked);
+                    if (error) {
+                        this.flashTopToast(error, 2200);
+                        return;
+                    }
+                }
                 const completionInvalid = useCurvedPath
                     ? (() => {
                         const curveAnchors = shouldClose ? anchors.concat(anchors[0]) : anchors;
@@ -14713,6 +14831,13 @@
                             ? anchors
                             : this.getPushSideOffsetPath(anchors);
                         const renderedPath = this.erasePushPathLoops(recordedPath);
+                        if (pathTool === 'teaching-route') {
+                            const error = this.getTeachingRouteValidation(renderedPath);
+                            if (error) {
+                                this.flashTopToast(error, 2200);
+                                return;
+                            }
+                        }
                         newEl = this.addElement(pathTool, 'line', renderedPath[0].x, renderedPath[0].y, renderedPath[renderedPath.length - 1].x, renderedPath[renderedPath.length - 1].y, renderedPath);
                     } else {
                         const closesWithinHalfMeter = forceClosed || (first && anchors.length >= 3 && Math.hypot(anchors[anchors.length - 1].x - first.x, anchors[anchors.length - 1].y - first.y) <= 24);
@@ -14957,7 +15082,9 @@
                 if (cursorPx > maxX) maxX = cursorPx;
                 if (cursorPy > maxY) maxY = cursorPy;
 
-                const padding = 20;
+                const teachingRoute = (this.state.activePathTool || this.state.currentTool) === 'teaching-route';
+                const modelWidth = teachingRoute ? this.getPcRobotMapSize().width : 0;
+                const padding = Math.max(20, modelWidth / 2 + 4);
                 minX -= padding; minY -= padding; maxX += padding; maxY += padding;
 
                 p.style.left = minX + 'px';
@@ -15011,8 +15138,26 @@
                     this.updateGlobalModeTip();
                 }
                 const previewColor = 'var(--primary)';
-
-                let html = '';
+                let collisionOverlay = '';
+                let draftDirection = '';
+                if (teachingRoute) {
+                    const routeAnchors = cursorDuplicatesLastAnchor ? anchors : [...anchors, {x:cursorX,y:cursorY}];
+                    const controls = isCurved ? this.defaultCurveControls(anchors) : [];
+                    const worldPoints = isCurved && routeAnchors.length >= 2
+                        ? this.sampleCurvePath(routeAnchors, controls, 12) : routeAnchors;
+                    if (this.updateTeachingRoutePreview(worldPoints)) {
+                        collisionOverlay = this.renderTeachingRouteConflicts(routeAnchors, minX, minY, controls);
+                    }
+                    const localRoute = worldPoints.map(({x,y}) => ({
+                        x:x * this.state.zoom + this.state.panX - minX,
+                        y:y * this.state.zoom + this.state.panY - minY
+                    }));
+                    draftDirection = window.CR_MAP_META.renderTeachingRouteDirection(localRoute, previewColor, false);
+                }
+                p.style.setProperty('--pen-preview-color', previewColor);
+                const cursorSegment = cursorDuplicatesLastAnchor ? '' : ` L${previewX},${previewY}`;
+                const bandPath = (pathD || `M${lastAnchor.x},${lastAnchor.y}`) + cursorSegment;
+                let html = teachingRoute ? this.getPcTeachingBand(bandPath, previewColor, modelWidth) : '';
                 if (previewsClosedArea && !previewInvalid) {
                     const fillPoints = canClose ? transformedAnchors : previewPoints;
                     const fillPathD = isCurved
@@ -15038,7 +15183,7 @@
                     const closingStart = canClose ? lastAnchor : { x: previewX, y: previewY };
                     html += `<line class="pen-fitted-closure" x1="${closingStart.x}" y1="${closingStart.y}" x2="${firstAnchor.x}" y2="${firstAnchor.y}" stroke-width="2"/>`;
                 }
-                svg.innerHTML = html;
+                svg.innerHTML = html + collisionOverlay + draftDirection;
             }
 
             getEditBaselineElement() {
@@ -15149,6 +15294,13 @@
                 const selected = this.state.elements.find(item => item.id === this.state.selectedId);
                 if (selected?.type === 'comm-zone' && !this.checkCommStopRanges(selected)) return;
                 const confirmingOverlapAdjustment = this.state.cleanAreaOverlapReviewActive;
+                if (selected?.type === 'teaching-route') {
+                    const error = this.getTeachingRouteValidation(this.getTeachingRoutePoints(selected));
+                    if (error) {
+                        this.flashTopToast(error, 2200);
+                        return;
+                    }
+                }
                 const validationMessage = this.getBlockingValidationMessage(selected);
                 const cleanException = selected?.type === 'clean' ? this.getActiveCleanGeometryExceptionMessage() : '';
                 if (cleanException) {
@@ -15191,6 +15343,7 @@
             }
 
             select(id) {
+                if (this.state.currentTool === 'parking-lot' && this.state.parkingStep > 1) return false;
                 if (this._webFineAdjustActive && this.state.selectedId !== id) this.finishWebFineAdjust();
                 if (this.state.selectedId !== id && this.blockUnconfirmedEditExit()) return false;
                 const pendingGeometry = this.state.elements.find(item => item.id === this.state.pendingGeometryId);
@@ -15198,7 +15351,8 @@
                 const pendingElevatorChild = pendingGeometry?.type === 'elevator'
                     && !pendingGeometry.elevatorParentId
                     && targetElement?.elevatorParentId === pendingGeometry.id;
-                if (this.state.pendingGeometryId && id !== this.state.pendingGeometryId && !pendingElevatorChild && !document.documentElement.classList.contains('web-embed')) {
+                if (this.state.pendingGeometryId && id !== this.state.pendingGeometryId && !pendingElevatorChild
+                    && (pendingGeometry?.parkingParentId || !document.documentElement.classList.contains('web-embed'))) {
                     this.restorePendingGeometrySelection();
                     this.promptUnconfirmedEdit();
                     return false;
@@ -15227,6 +15381,11 @@
                     this.setMode('edit');
                 }
                 if (!this.canSelectElements()) return false;
+                if (el.parkingParentId) {
+                    this.state.parkingDraftId = el.parkingParentId;
+                    this.beginParkingWorkflow();
+                }
+                this.state.selectedParkingSpaceId = null;
                 if (this.state.layerMenuId !== id) this.state.layerMenuId = null;
                 const enteringElementEdit = this.state.selectedId !== id;
                 if (enteringElementEdit) {
@@ -15243,7 +15402,7 @@
                 if ((enteringElementEdit || this.state.editBaseline?.id !== el.id)
                     && !DEVICE_STATION_TYPES.has(el.type)
                     && !this.state.pendingGeometryId
-                    && !document.documentElement.classList.contains('web-embed')) {
+                    && (el.parkingParentId || !document.documentElement.classList.contains('web-embed'))) {
                     this.state.editBaseline = { id: el.id, element: JSON.parse(JSON.stringify(el)) };
                 } else if (DEVICE_STATION_TYPES.has(el.type)) {
                     this.state.editBaseline = null;
@@ -15276,6 +15435,7 @@
                 return true;
             }
             deselect() {
+                this.state.selectedParkingSpaceId = null;
                 this.finishWebFineAdjust();
                 if (this.blockUnconfirmedEditExit()) return;
                 if (this.state.pendingGeometryId && !document.documentElement.classList.contains('web-embed')) {
@@ -15322,6 +15482,7 @@
                 const selectionActionsDivider = document.getElementById('selectionActionsDivider');
                 const fineAdjustButton = document.getElementById('fineAdjustBtn');
                 const selected = this.state.elements.find(el => el.id === this.state.selectedId);
+                const parkingLocked = this.state.currentTool === 'parking-lot' && this.state.parkingStep > 1;
                 const invalidElement = this.state.elements.find(el => this.getBlockingValidationMessage(el));
                 const hasBlockingValidation = !!invalidElement || !!this.state.pathPreviewInvalid;
                 const hasUnconfirmedEdit = this.hasUnconfirmedEditChanges();
@@ -15376,10 +15537,14 @@
                 });
                 document.querySelectorAll('.mode-item').forEach(button => {
                     if (elevatorPointStepActive) button.classList.remove('active', 'drawing-switch-blocked');
-                    button.disabled = elevatorPointStepActive || (hasBlockingValidation && button.dataset.mode !== 'edit');
+                    button.disabled = elevatorPointStepActive || parkingLocked || (hasBlockingValidation && button.dataset.mode !== 'edit');
+                    if (parkingLocked) button.classList.remove('active');
                 });
                 const panButton = document.querySelector('.mode-item[data-mode="pan"]');
-                if (panButton && hasBlockingValidation && !elevatorPointStepActive) panButton.disabled = false;
+                if (panButton && this.state.currentTool === 'parking-lot' && this.state.parkingWorkflowActive) {
+                    panButton.disabled = true;
+                    panButton.classList.remove('active');
+                } else if (panButton && hasBlockingValidation && !elevatorPointStepActive && !parkingLocked) panButton.disabled = false;
                 document.querySelectorAll('.save-action').forEach(button => {
                     button.disabled = hasBlockingValidation && !button.classList.contains('save-btn');
                 });
@@ -15389,6 +15554,13 @@
                     && (hasBlockingValidation || this.hasUnconfirmedElementOperation()));
                 this.syncHistoryActions();
                 this.syncDrawingSwitchLocks();
+                if (parkingLocked) {
+                    if (copyButton) copyButton.disabled = true;
+                    if (deleteButton) deleteButton.disabled = true;
+                } else if (deleteButton && this.state.selectedParkingSpaceId) {
+                    deleteButton.disabled = false;
+                    deleteButton.classList.add('drawing-switch-blocked');
+                }
             }
 
             syncDrawingSwitchLocks() {
@@ -15695,8 +15867,12 @@
                 this.promptUnconfirmedDrawing(action);
             }
 
+            isRobotPlacedPoint(el) {
+                return el?.shape === 'point' && el.properties?.placedAtRobot === true;
+            }
+
             isPositionLockedElement(el) {
-                return !!el && (POSITION_LOCKED_DEVICE_TYPES.has(el.type) || !!el.properties?.positionLocked);
+                return !!el && (this.isRobotPlacedPoint(el) || POSITION_LOCKED_DEVICE_TYPES.has(el.type) || !!el.properties?.positionLocked);
             }
 
             canFineAdjustElement(el) {
@@ -15901,6 +16077,10 @@
             }
 
             deleteSelected() {
+                if (this.state.selectedParkingSpaceId) {
+                    this.flashTopToast('车位区基于车道自动生成，无法单独删除', 2600);
+                    return;
+                }
                 const selected = this.state.elements.find(item => item.id === this.state.selectedId);
                 if (this.state.isPenDrawing || this.state.isLineDrawing || this.state.isCenterDrawing || this.state.pendingGeometryId) {
                     this.promptBlockedGlobalAction('delete');
@@ -16192,9 +16372,6 @@
             }
 
             deleteElement(id) {
-                if (this._pcElementEdit && (this._pcElementEdit.id === id || this.state.layerEditId === id)) {
-                    this.clearPcElementPanel();
-                }
                 const target = this.state.elements.find(e => e.id === id);
                 const parentId = target?.elevatorParentId || (target?.type === 'elevator' ? target.id : null);
                 const parkingParentId = target?.parkingParentId || (target?.type === 'parking-lot' ? target.id : null);
@@ -16217,8 +16394,24 @@
                         }
                     }
                 }
-                if (parkingParentId && this.state.parkingDraftId === parkingParentId && !this.state.elements.some(e => e.id === parkingParentId)) {
-                    this.state.parkingDraftId = null;
+                if (parkingParentId && !this.state.elements.some(e => e.id === parkingParentId)) {
+                    for (const [key, job] of Object.entries(this.state.parkingIntersectionJobs || {})) {
+                        if (job.parentId === parkingParentId) delete this.state.parkingIntersectionJobs[key];
+                    }
+                    if (this.state.parkingDraftId === parkingParentId) {
+                        this.state.parkingDraftId = null;
+                        this.state.parkingWorkflowActive = false;
+                        this._parkingWorkflowBaseline = null;
+                        this.state.parkingStep = 1;
+                        this.state.parkingSpacePreviewId = null;
+                        this.state.parkingVehicleReview = null;
+                        clearTimeout(this._parkingStepLoading);
+                        this._parkingStepLoading = null;
+                        this.closeParkingLaneGuide();
+                        this.updateNoiseReviewUI();
+                        this.updateShapeSelector();
+                        this.updateGlobalModeTip();
+                    }
                 }
                 if (this.state.selectedId === id) this.state.selectedId = null;
                 if (this.state.layerMenuId === id) this.state.layerMenuId = null;
@@ -16392,7 +16585,28 @@
                 this.updateLayers();
             }
 
+            getCenteredPolygonBounds(centerX, centerY, x, y) {
+                const radius = Math.hypot(x - centerX, y - centerY);
+                return { x: centerX - radius, y: centerY - radius, diameter: 2 * radius };
+            }
+
+            getForbiddenPolygonPoints({ x = 0, y = 0, width, height }) {
+                return Array.from({ length: 16 }, (_, index) => {
+                    const angle = index * Math.PI / 8;
+                    return {
+                        x: x + width * (1 + Math.cos(angle)) / 2,
+                        y: y + height * (1 + Math.sin(angle)) / 2
+                    };
+                });
+            }
+
+            renderForbiddenPolygon(color, fillOpacity, dashed = false) {
+                const points = this.getForbiddenPolygonPoints({ width: 100, height: 100 });
+                return `<svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="${points.map(({x, y}) => `${x},${y}`).join(' ')}" fill="${color}" fill-opacity="${fillOpacity}" stroke="${color}" stroke-width="2.5" vector-effect="non-scaling-stroke" ${dashed ? 'stroke-dasharray="6 4"' : ''}/></svg>`;
+            }
+
             showPreview(x, y) {
+                if (this.state.parkingWorkflowActive && this.state.parkingStep === 1) this.updateParkingMapStepbar();
                 const shape = this.getActiveDrawShape();
                 const p = document.createElement('div');
                 p.id = 'dp';
@@ -16401,6 +16615,10 @@
                     p.style.left = x+'px'; p.style.top = y+'px';
                 } else if (shape === 'circle') {
                     p.className = 'draw-preview-circle';
+                    if (this.state.currentTool === 'forbidden') {
+                        p.classList.add('forbidden-polygon');
+                        p.innerHTML = this.renderForbiddenPolygon('var(--primary)', 0.06, true);
+                    }
                     p.style.left = x+'px'; p.style.top = y+'px';
                 } else if (shape === 'line') {
                     p.className = 'draw-preview-line' + (this.state.currentTool === 'vehicle-speed-bump' ? ' speed-bump-preview' : '');
@@ -16437,6 +16655,12 @@
                 if (shape === 'rect' || shape === 'auto-forbidden') {
                     p.style.left = Math.min(sx, x)+'px'; p.style.top = Math.min(sy, y)+'px';
                     p.style.width = Math.abs(x-sx)+'px'; p.style.height = Math.abs(y-sy)+'px';
+                } else if (shape === 'circle' && this.state.currentTool === 'forbidden') {
+                    const bounds = this.getCenteredPolygonBounds(sx, sy, x, y);
+                    p.style.left = bounds.x + 'px';
+                    p.style.top = bounds.y + 'px';
+                    p.style.width = bounds.diameter + 'px';
+                    p.style.height = bounds.diameter + 'px';
                 } else if (shape === 'circle') {
                     const d = Math.max(Math.abs(x-sx), Math.abs(y-sy));
                     p.style.left = (x < sx ? sx - d : sx)+'px';
@@ -16470,7 +16694,10 @@
                 }
             }
 
-            hidePreview() { const p = document.getElementById('dp'); if (p) p.remove(); }
+            hidePreview() {
+                document.getElementById('dp')?.remove();
+                if (this.state.parkingWorkflowActive && this.state.parkingStep === 1) this.updateParkingMapStepbar();
+            }
 
             recalculatePathBounds(el) {
                 if (!el) return;
@@ -16999,7 +17226,24 @@
             }
 
             renderSegmentActions(el, index) {
-                if (!el || this._pcElementEdit?.id !== el.id || !['point', 'rect', 'line', 'pen', 'curve', 'circle'].includes(el.shape)) return;
+                const propertyOnlyRobotPoint = this.isRobotPlacedPoint(el);
+                if (!el || (!propertyOnlyRobotPoint && !el.parkingParentId && this._pcElementEdit?.id !== el.id) || !['point', 'rect', 'line', 'pen', 'curve', 'circle'].includes(el.shape)) return;
+                if (propertyOnlyRobotPoint) {
+                    const wrap = document.createElement('div');
+                    wrap.className = 'segment-actions';
+                    const property = document.createElement('button');
+                    property.type = 'button';
+                    property.className = 'segment-action-btn geometry-properties';
+                    property.title = '编辑属性';
+                    property.setAttribute('aria-label', '编辑属性');
+                    property.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>';
+                    property.addEventListener('click', () => this.openLayerEditor(el.id));
+                    wrap.append(property);
+                    document.querySelector('.app').appendChild(wrap);
+                    const rect = this.canvas.getBoundingClientRect();
+                    wrap.style.left = (rect.left + rect.width / 2) + 'px';
+                    return;
+                }
                 const pendingGeometry = this.state.pendingGeometryId === el.id;
                 const segmentCount = this.getPathSegmentCount(el);
                 if (pendingGeometry
@@ -17046,8 +17290,10 @@
                 if (showToolbarAdd) {
                     bind(addBtn, () => this.insertAnchorAfter(el, index));
                 }
-                bind(cancelBtn, () => this.cancelPcElement());
-                bind(confirmBtn, () => this.confirmPcElement());
+                bind(cancelBtn, () => el.parkingParentId
+                    ? (pendingGeometry ? this.cancelPendingGeometry() : this.cancelSelectedEdit()) : this.cancelPcElement());
+                bind(confirmBtn, () => el.parkingParentId
+                    ? (pendingGeometry ? this.confirmPendingGeometry() : this.confirmSelectedEdit()) : this.confirmPcElement());
                 cancelBtn.title = '取消编辑（Esc）';
                 cancelBtn.setAttribute('aria-label', '取消编辑');
                 confirmBtn.title = '确认元素（Enter）';
@@ -17170,7 +17416,7 @@
                     const mapLeft = map.offsetLeft - 362 * assetScale;
                     const mapTop = map.offsetTop - 271.5 * assetScale;
                     const mapClip = 'comm-stop-map-boundary';
-                    const mapOutline = '24,67 57,67 57,74 671,74 671,59 703.5,59 703.5,253 668,253 668,354 683.5,368 683.5,377 666,377 666,446 586,446 586,381.5 573,381.5 573,393 161.5,393 161.5,384.5 144.5,384.5 144.5,355.5 133,355.5 133,348.5 123,348.5 123,360.5 64,360.5 64,342.5 57,342.5 57,348 47.5,348 47.5,355.5 41,355.5 41,163 24,163';
+                    const mapOutline = window.CR_MAP_META.presetMapOutline;
                     const mapPoints = mapOutline.split(' ').map(pair => {
                         const [x, y] = pair.split(',').map(Number);
                         return { x:mapLeft + x * assetScale, y:mapTop + y * assetScale };
@@ -17578,17 +17824,368 @@
                 container.appendChild(preview);
             }
 
+            getParkingWorkflowParent() {
+                return this.state.elements.find(item => item.id === this.state.parkingDraftId && item.type === 'parking-lot' && !item.parkingParentId);
+            }
+
+            isWaitingForParkingLaneSelection() {
+                return this.state.currentTool === 'parking-lot' && !this.state.parkingWorkflowActive
+
+                    && this.state.elements.some(el => el.type === 'parking-lot' && !el.parkingParentId);
+            }
+
+            beginParkingWorkflow() {
+                if (!this.state.parkingWorkflowActive) {
+                    this._parkingWorkflowBaseline = this.state.elements.flatMap((element, index) =>
+                        element.type === 'parking-lot' ? [{ index, element:JSON.parse(JSON.stringify(element)) }] : []);
+                }
+                this.state.parkingWorkflowActive = true;
+            }
+
+            clearParkingWorkflowUi(previousTool) {
+                if (previousTool !== 'parking-lot' && !this.state.parkingWorkflowActive) return;
+                this.state.parkingWorkflowActive = false;
+                this.state.parkingStep = 1;
+                this.state.parkingDraftId = null;
+                this.state.parkingSpacePreviewId = null;
+                this.state.parkingVehicleReview = null;
+                this._parkingWorkflowBaseline = null;
+                clearTimeout(this._parkingStepLoading);
+                this._parkingStepLoading = null;
+                this.closeParkingLaneGuide();
+                this._modalDeferredToast = null;
+                // The tool switch refreshes the background itself once the dialog is closed.
+                if (!document.querySelector('.overlay.show, [aria-modal="true"].show')) {
+                    clearTimeout(this._modalBackgroundReleaseTimer);
+                    this._modalBackgroundReleaseTimer = null;
+                    this._modalBackgroundFrozen = false;
+                    this._modalBackgroundRenderQueued = false;
+                    this._modalBackgroundLayersQueued = false;
+                }
+                this.hideTopToast();
+                const tip = document.getElementById('globalModeTip');
+                tip?.classList.remove('parking-help', 'tip-collapsible', 'tip-collapsed', 'tip-flash');
+                tip?.replaceChildren();
+                this.updateNoiseReviewUI();
+                this.updateParkingMapStepbar();
+            }
+
+            cancelParkingWorkflow() {
+                if (!this.state.parkingWorkflowActive || this.state.parkingStep !== 1
+                    || this.hasUnconfirmedElementOperation() || this.state.layerEditId !== null
+                    || !this._parkingWorkflowBaseline) return;
+                const elements = this.state.elements.filter(element => element.type !== 'parking-lot');
+                for (const { index, element } of this._parkingWorkflowBaseline) elements.splice(index, 0, element);
+                this.state.elements = elements;
+                this._parkingWorkflowBaseline = null;
+                this.state.parkingWorkflowActive = false;
+                this.state.parkingDraftId = null;
+                this.state.parkingSpacePreviewId = null;
+                this.state.parkingVehicleReview = null;
+                this.state.parkingIntersectionJobs = {};
+                this.closeParkingLaneGuide();
+                this.setMode('edit');
+                this.clearPostCreateSelection();
+                this.updateShapeSelector();
+                this.saveState();
+            }
+
+            isParkingVehicleReview() {
+                return this.state.currentTool === 'parking-lot' && this.state.parkingStep === 3;
+            }
+
+            blockParkingStepExit() {
+                if (this.state.currentTool !== 'parking-lot' || !this.state.parkingWorkflowActive) return false;
+                const parent = this.getParkingWorkflowParent();
+                const creatingWithConfirmedLane = parent && !parent.properties?.parkingSpaceConfirmed
+                    && this.getParkingLanes(parent).some(lane => lane.id !== this.state.pendingGeometryId);
+                if (this.state.parkingStep <= 1 && !creatingWithConfirmedLane) return false;
+                this.showTopToast('请先完成停车场配置', 2200);
+                return true;
+            }
+
+            getParkingVehicleCandidates(parent) {
+                // The prototype supplies pre-identified contours from its sample base map.
+                const laneTriangles = this.getParkingSpaceLanePolygons(parent).flatMap(points => this.triangulatePolygon(points));
+                const removed = new Set(this.state.aiRemovedBaseCarIds || []);
+                return this.getAiBaseCarSpecs().filter(car => {
+                    if (removed.has(car.sourceId)) return false;
+                    const contour = [
+                        { x:car.x, y:car.y }, { x:car.x + car.width, y:car.y },
+                        { x:car.x + car.width, y:car.y + car.height }, { x:car.x, y:car.y + car.height }
+                    ];
+                    return !laneTriangles.some(triangle => this.intersectConvexPolygons(contour, triangle).length >= 3);
+                });
+            }
+
+            retainParkingVehicleContours(mark) {
+                const review = this.state.parkingVehicleReview;
+                const rect = mark.shape === 'rect';
+                const left = rect ? mark.x : mark.x - mark.rx;
+                const top = rect ? mark.y : mark.y - mark.ry;
+                const right = rect ? mark.x + mark.width : mark.x + mark.rx;
+                const bottom = rect ? mark.y + mark.height : mark.y + mark.ry;
+                let changed = false;
+                for (const car of this.getAiBaseCarSpecs()) {
+                    const marks = review.marks[car.sourceId];
+                    if (!marks || right <= car.x || bottom <= car.y || left >= car.x + car.width || top >= car.y + car.height) continue;
+                    const sx = 44 / car.width, sy = 100 / car.height;
+                    marks.push({
+                        shape:mark.shape, x:(mark.x - car.x) * sx, y:(mark.y - car.y) * sy,
+                        ...(rect ? { width:mark.width * sx, height:mark.height * sy } : { rx:mark.rx * sx, ry:mark.ry * sy })
+                    });
+                    changed = true;
+                }
+                if (changed) this.requestRender({ updateGlobalTip:false });
+            }
+
+            parkingIntersectionsGenerating(parent) {
+                return !!this._parkingStepLoading || Object.values(this.state.parkingIntersectionJobs || {}).some(job =>
+                    job.parentId === parent?.id && job.status === 'generating');
+            }
+
+            updateParkingMapStepbar() {
+                const bar = document.getElementById('parkingMapStepbar');
+                const actions = document.getElementById('parkingStepActions');
+                const parent = this.getParkingWorkflowParent();
+                const step = this.state.parkingStep;
+                const loading = step === 2 && this.parkingIntersectionsGenerating(parent);
+                const show = this.state.currentTool === 'parking-lot'
+                    && this.state.parkingWorkflowActive && !this.state.planCheckActive;
+                const canAdvance = !!parent && this.isParkingConfigurationComplete(parent)
+                    && !this.hasUnconfirmedElementOperation() && this.state.layerEditId === null
+                    && !loading;
+                bar.classList.toggle('show', show);
+                actions.classList.toggle('show', show && step !== 3 && this.state.layerEditId === null
+                    && (step !== 1 || !this.hasUnconfirmedElementOperation()));
+                bar.querySelectorAll('button').forEach((button, index) => {
+                    button.classList.toggle('active', index + 1 === step);
+                    if (index + 1 === step) button.setAttribute('aria-current', 'step');
+                    else button.removeAttribute('aria-current');
+                });
+                const next = document.getElementById('parkingNextStep');
+                const cancel = document.getElementById('parkingCancelStep');
+                cancel.hidden = step !== 1;
+                next.innerHTML = loading
+                    ? '<span class="parking-intersection-spinner" aria-hidden="true"></span>正在生成路口…'
+                    : step === 4 ? '完成' : '下一步';
+                next.title = loading ? '正在生成路口' : step === 4 ? '完成' : '下一步';
+                next.setAttribute('aria-busy', String(loading));
+                next.setAttribute('aria-label', next.title);
+                next.setAttribute('aria-disabled', String(!canAdvance));
+                next.classList.toggle('is-disabled', !canAdvance);
+                document.getElementById('parkingPreviousStep').hidden = step === 1;
+            }
+
+            setParkingStep(step) {
+                const parent = this.getParkingWorkflowParent();
+                if (!parent) return;
+                this.closeParkingLaneGuide();
+                clearTimeout(this._parkingStepLoading);
+                this._parkingStepLoading = null;
+                if (step === 2 && this.state.parkingStep === 1) {
+                    this.state.parkingLaneStepMode = this.state.mode === 'edit' ? 'edit' : 'draw';
+                    this._parkingStepLoading = setTimeout(() => {
+                        this._parkingStepLoading = null;
+                        this.updateParkingMapStepbar();
+                    }, 350);
+                }
+                if (step === 3) {
+                    const laneGeometry = JSON.stringify(this.getParkingSpaceLanePolygons(parent));
+                    if (this.state.parkingVehicleReview?.parentId !== parent.id
+                        || this.state.parkingVehicleReview.laneGeometry !== laneGeometry) {
+                        const confirmed = JSON.stringify(parent.properties.confirmedParkingLanePolygons) === laneGeometry;
+                        const marks = confirmed && parent.properties.parkingVehicleMarks
+                            ? JSON.parse(JSON.stringify(parent.properties.parkingVehicleMarks))
+                            : Object.fromEntries(this.getParkingVehicleCandidates(parent).map(car => [car.sourceId, []]));
+                        this.state.parkingVehicleReview = { parentId:parent.id, laneGeometry, marks };
+                        this.state.noiseReviewShape = 'brush';
+                    }
+                }
+                this.beginParkingWorkflow();
+                this.state.parkingStep = step;
+                this.state.parkingSpacePreviewId = step === 4 ? parent.id : null;
+                this.setMode(step === 1 ? this.state.parkingLaneStepMode || 'draw' : step === 3 ? 'draw' : 'edit');
+                this.updateNoiseReviewUI();
+                this.updateShapeSelector();
+                this.clearPostCreateSelection();
+                if (step === 2 && (parent.properties.parkingIntersectionsDirty
+                    || this.getParkingIntersections(parent).some(intersection =>
+                        !this.state.parkingIntersectionJobs?.[this.getParkingIntersectionKey(parent, intersection)]))) {
+                    this.startParkingIntersectionGeneration(parent);
+                }
+            }
+
+            previousParkingStep() {
+                if (this.state.parkingStep > 1 && !this.state.isNoiseBrushing && !this.state.isDrawing) {
+                    this.setParkingStep(this.state.parkingStep - 1);
+                }
+            }
+
+            advanceParkingStep() {
+                if (this.state.isNoiseBrushing || this.hasUnconfirmedElementOperation()) {
+                    this.promptUnconfirmedDrawing();
+                    return;
+                }
+                const parent = this.getParkingWorkflowParent();
+                if (!parent || !this.isParkingConfigurationComplete(parent)) {
+                    this.showTopToast('请先添加车道', 2200);
+                    return;
+                }
+                if (this.state.layerEditId !== null) return;
+                const step = this.state.parkingStep;
+                if (step === 2 && this.parkingIntersectionsGenerating(parent)) {
+                    this.showTopToast('正在生成路口，请稍候', 1800);
+                    return;
+                }
+                if (step < 4) {
+                    this.setParkingStep(step + 1);
+                    return;
+                }
+                if (!parent.properties.parkingSpaceConfirmed) {
+                    this.openLayerEditor(parent.id, false, { kind:'parking-finish' });
+                    return;
+                }
+                this.commitParkingPreview(parent);
+                this.saveState();
+                this.updateShapeSelector();
+                this.render();
+                this.updateLayers();
+            }
+
+            commitParkingPreview(parent) {
+                parent.properties.parkingSpaceConfirmed = true;
+                parent.properties.confirmedParkingLanePolygons = this.getParkingSpaceLanePolygons(parent);
+                parent.properties.parkingVehicleMarks = this.state.parkingVehicleReview.marks;
+                this.state.parkingWorkflowActive = false;
+                this._parkingWorkflowBaseline = null;
+                this.state.parkingStep = 1;
+                this.state.parkingVehicleReview = null;
+                this.state.parkingSpacePreviewId = null;
+            }
+
+            getParkingSpaceLanePolygons(parent) {
+                return this.getParkingLanes(parent)
+                    .filter(lane => lane.id !== this.state.pendingGeometryId)
+                    .map(lane => this.getParkingLanePolygon(lane))
+                    .filter(points => points.length >= 3);
+            }
+
+            renderParkingSpaces() {
+                const map = this.grid.querySelector('.supermarket-map');
+                if (!map) return;
+                const assetScale = Math.min(map.offsetWidth / 724, map.offsetHeight / 543);
+                const left = map.offsetLeft - 362 * assetScale;
+                const top = map.offsetTop - 271.5 * assetScale;
+                const { zoom, panX, panY, parkingSpacePreviewId } = this.state;
+                const toScreen = ({x, y}) => `${x * zoom + panX},${y * zoom + panY}`;
+                const outline = window.CR_MAP_META.presetMapOutline.split(' ').map(pair => {
+                    const [x,y] = pair.split(',').map(Number);
+                    return toScreen({ x:left + x * assetScale, y:top + y * assetScale });
+                }).join(' ');
+                for (const parent of this.state.elements) {
+                    if (parent.type !== 'parking-lot' || parent.parkingParentId) continue;
+                    // Older maps store the confirmation flag without the confirmed geometry.
+                    if (parent.properties?.parkingSpaceConfirmed) {
+                        parent.properties.confirmedParkingLanePolygons ??= this.getParkingSpaceLanePolygons(parent);
+                    }
+                    if (!parent.visible) continue;
+                    const preview = parent.id === parkingSpacePreviewId;
+                    const selected = parent.id === this.state.selectedParkingSpaceId;
+                    if (!preview && (!parent.properties?.parkingSpaceConfirmed || parent.properties.parkingSpacesHidden)) continue;
+                    const lanePolygons = preview
+                        ? this.getParkingSpaceLanePolygons(parent)
+                        : parent.properties.confirmedParkingLanePolygons;
+                    const lanes = lanePolygons.map(points => points.map(toScreen).join(' '));
+                    if (!lanes.length) continue;
+                    const exclusions = lanes.map(points => `<polygon points="${points}" fill="black"/>`).join('');
+                    const maskId = 'parking-spaces-' + parent.id;
+                    const selectionOutline = selected
+                        ? `<g fill="none" stroke="#07646c" stroke-width="8" stroke-linejoin="round" mask="url(#${maskId})">${[outline, ...lanes].map(points => `<polygon points="${points}"/>`).join('')}</g>`
+                        : '';
+                    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                    svg.setAttribute('class', 'parking-space-layer');
+                    svg.setAttribute('aria-hidden', 'true');
+                    svg.innerHTML = `<defs><mask id="${maskId}" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%"><polygon points="${outline}" fill="white"/>${exclusions}</mask></defs><rect width="100%" height="100%" fill="#168f99" opacity="${selected ? 0.52 : preview ? 0.42 : 0.28}" mask="url(#${maskId})"/>${selectionOutline}`;
+                    this.canvas.appendChild(svg);
+                }
+            }
+
+            renderParkingLayerRows(parent) {
+                const layers = [{
+                    key:'lanes', label:'车道', color:'var(--slate)',
+                    visible:parent.visible && !parent.properties?.parkingLanesHidden
+                }];
+                if (parent.properties?.parkingSpaceConfirmed) {
+                    layers.push({ key:'spaces', label:'车位区', color:'#168f99', visible:parent.visible && !parent.properties.parkingSpacesHidden });
+                }
+                const laneCount = this.getParkingLanes(parent).length;
+                const intersections = this.getParkingIntersections(parent).length;
+                const trafficRule = parent.properties?.trafficRule === 'left' ? '靠左通行' : '靠右通行';
+                return layers.map(({key, label, color, visible}) => {
+                    const isLane = key === 'lanes';
+                    const select = isLane ? ` onclick="app.selectLayerElement(${parent.id}, true)"`
+                        : ` onclick="app.selectParkingSpaceLayer(${parent.id})"`;
+                    const selected = isLane ? this.state.selectedId === parent.id : this.state.selectedParkingSpaceId === parent.id;
+                    return `<div class="lp-row-wrap"><div class="lp-item ${selected ? 'selected' : ''}"${select}>
+                        <button type="button" class="lp-eye ${visible ? 'on' : ''}" aria-label="${visible ? '隐藏' : '显示'}${label}" onclick="event.stopPropagation(); app.toggleParkingLayer(${parent.id}, '${key}')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                        <div class="lp-color" style="background:${color}"></div>
+                        <div class="lp-info">
+                            <div class="lp-name">${label}</div>
+                            <div class="lp-detail">${isLane ? `${laneCount} 条车道 · ${intersections} 个路口 · ${trafficRule}` : '基于车道自动生成'}</div>
+                        </div>
+                        ${isLane ? `<div class="lp-actions"><button type="button" class="lp-act" aria-label="编辑车道" onclick="event.stopPropagation(); app.openLayerEditor(${parent.id}, true)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l4 4M4 20l4-1L20 7l-4-4L4 15z"/></svg></button></div>` : ''}
+                    </div></div>`;
+                }).join('');
+            }
+
+            selectParkingSpaceLayer(parentId) {
+                if (this.state.currentTool === 'parking-lot' && this.state.parkingStep > 1) return;
+                const parent = this.state.elements.find(item => item.id === parentId && item.type === 'parking-lot' && !item.parkingParentId);
+                if (!parent?.properties?.parkingSpaceConfirmed || this.blockUnconfirmedEditExit()
+                    || this.hasUnconfirmedElementOperation() || !this.commitLayerEditor()) return;
+                if (!parent.visible || parent.properties.parkingSpacesHidden) this.toggleParkingLayer(parentId, 'spaces');
+                this.deselect();
+                this.state.selectedParkingSpaceId = parentId;
+                this.syncSelectionActions();
+                this.render();
+                this.updateLayers();
+            }
+
+            toggleParkingLayer(parentId, layer) {
+                const parent = this.state.elements.find(item => item.id === parentId && item.type === 'parking-lot' && !item.parkingParentId);
+                if (!parent || (layer === 'spaces' && !parent.properties?.parkingSpaceConfirmed)) return;
+                parent.properties ||= {};
+                const key = layer === 'lanes' ? 'parkingLanesHidden' : 'parkingSpacesHidden';
+                if (!parent.visible) {
+                    parent.visible = true;
+                    parent.properties.parkingLanesHidden = layer !== 'lanes';
+                    parent.properties.parkingSpacesHidden = layer !== 'spaces';
+                    this.getParkingLanes(parent).forEach(lane => { lane.visible = true; });
+                } else {
+                    parent.properties[key] = !parent.properties[key];
+                }
+                this.saveState();
+                this.render();
+                this.updateLayers();
+            }
+
             renderParkingIntersections() {
+                const elementOrder = new Map(this.state.elements.map((el, index) => [el.id, index]));
                 this.state.elements
-                    .filter(el => el.type === 'parking-lot' && !el.parkingParentId && el.visible)
+                    .filter(el => el.type === 'parking-lot' && !el.parkingParentId && el.visible && !el.properties?.parkingLanesHidden)
                     .forEach(parent => {
                         this.getParkingIntersections(parent).forEach((intersection, index) => {
                             const key = this.getParkingIntersectionKey(parent, intersection);
                             const job = this.state.parkingIntersectionJobs?.[key];
                             const pendingLane = intersection.laneIds?.includes(this.state.pendingGeometryId);
-                            if (parent.properties?.parkingIntersectionsDirty || (!job && pendingLane)) return;
+                            if (parent.properties?.parkingIntersectionsDirty || (!job && pendingLane)
+                                || (this.state.parkingWorkflowActive && this.state.parkingStep === 1
+                                    && this.state.parkingDraftId === parent.id)) return;
                             const node = document.createElement('div');
                             node.className = 'parking-intersection' + (job?.status === 'generating' ? ' generating' : '');
+                            const latestLane = Math.max(...intersection.laneIds.map(id => elementOrder.get(id) ?? 0));
+                            node.style.zIndex = this.getMapElementLayer(latestLane) + 1;
                             node.style.left = (intersection.x * this.state.zoom + this.state.panX) + 'px';
                             node.style.top = (intersection.y * this.state.zoom + this.state.panY) + 'px';
                             node.style.width = (intersection.width * this.state.zoom) + 'px';
@@ -17618,6 +18215,11 @@
                     });
             }
 
+            getMapElementLayer(index) {
+                // Reserve room for labels and overlays belonging to the same element.
+                return 10 + index * 4;
+            }
+
             render({ updateGlobalTip = true } = {}) {
                 if (this.isModalBackgroundFrozen()) {
                     this._modalBackgroundRenderQueued = true;
@@ -17628,7 +18230,7 @@
                 this.updateRackCreatedMarkers();
                 // Remove old rendered elements
                 document.querySelectorAll('.segment-actions').forEach(z => z.remove());
-                this.canvas.querySelectorAll('.zone, .zone-circle, .zone-line, .zone-pen, .point-marker, .self-dump-wait-ring, .self-dump-wait-exclusion, .self-dump-distance-guide, .gate-map-overlay, .anchor-overlay, .edit-anchor, .add-anchor, .curve-handle-line, .anchor-alignment-guide, .center-preview, .center-preview-dot, .comm-stop-zone, .comm-end-state, .comm-distance-band, .parking-intersection, .ai-candidate, .base-map-car, .base-map-stopper, .ai-reference, .ai-reference-anchor').forEach(z => z.remove());
+                this.canvas.querySelectorAll('.zone, .zone-circle, .zone-line, .zone-pen, .point-marker, .self-dump-wait-ring, .self-dump-wait-exclusion, .self-dump-distance-guide, .gate-map-overlay, .anchor-overlay, .edit-anchor, .add-anchor, .curve-handle-line, .anchor-alignment-guide, .center-preview, .center-preview-dot, .comm-stop-zone, .comm-end-state, .comm-distance-band, .parking-intersection, .parking-space-layer, .ai-candidate, .base-map-car, .base-map-stopper, .ai-reference, .ai-reference-anchor').forEach(z => z.remove());
                 if (this.state.anchorAlignmentGuide) {
                     const source = this.state.anchorAlignmentGuide;
                     const x1 = source.x1 * this.state.zoom + this.state.panX;
@@ -17727,7 +18329,7 @@
                     ? this.state.elements.find(item => item.id === this.state.selectedId && item.type === 'parking-lot' && !item.parkingParentId)
                     : null;
                 this.state.elements.forEach((el, index) => {
-                    if (!el.visible) return;
+                    if (!el.visible || (el.parkingParentId && this.getParkingParent(el)?.properties?.parkingLanesHidden)) return;
                     if (el.type === 'elevator' && el.properties?.awaitingCabin) return;
                     const info = TOOL_TYPES[el.type] || { css: 'slate', color: 'slate' };
                     const isDirectSel = el.id === this.state.selectedId
@@ -17735,23 +18337,31 @@
                     const isParkingGroupSel = !!selectedParkingGroup
                         && (el.id === selectedParkingGroup.id || el.parkingParentId === selectedParkingGroup.id);
                     const isSel = isDirectSel || isParkingGroupSel;
-                    const workflowLocked = !!elevatorEditing && [1, 2, 3].includes(elevatorStep) && el.id !== elevatorFocusId;
-                    const layerZ = el.elevatorParentId ? (isSel ? 1200 : 1100) : (isSel ? 1000 : (10 + index));
+                    const workflowLocked = (this.state.currentTool === 'parking-lot' && this.state.parkingStep > 1) || !!elevatorEditing && [1, 2, 3].includes(elevatorStep) && el.id !== elevatorFocusId;
+                    const isParkingLaneSelected = isSel && !!el.parkingParentId;
+                    const layerZ = isSel
+                        ? this.getMapElementLayer(this.state.elements.length) + (el.elevatorParentId ? 200 : 100)
+                        : this.getMapElementLayer(index);
                     if (el.shape === 'point') {
                         const z = document.createElement('div');
                         const positionLocked = this.isPositionLockedElement(el);
                         const elevatorRidePoint = this.isElevatorRidePoint(el);
                         const headingEditable = el.elevatorParentId
                             ? this.isElevatorRideAngleEditable(el)
-                            : !positionLocked || el.properties?.headingEditable;
+                            : !positionLocked || this.isRobotPlacedPoint(el) || el.properties?.headingEditable;
+                        const placementError = this.getPointPlacementValidation(el);
                         const waitPointError = el.type === 'self-dump-wait-point' ? this.getSelfDumpWaitPointValidation(el) : '';
                         const compatibleTool = el.type === this.state.currentTool || (el.type === 'self-dump-wait-point' && this.state.currentTool === 'self-dump-station');
                         const isRotating = isSel && this.state.isRotatingPoint;
-                        z.className = `point-marker ${isSel ? 'selected' : ''} ${isRotating ? 'rotating' : ''} ${!compatibleTool || workflowLocked ? 'element-locked' : ''} ${positionLocked ? 'device-station' : ''} ${el.type === 'self-dump-station' ? 'self-dump-marker' : ''} ${el.type === 'self-dump-wait-point' ? 'self-dump-wait-marker' : ''} ${waitPointError ? 'invalid' : ''} ${el.type === 'gate' ? 'gate-marker' : ''} ${DIRECTIONLESS_POINT_TYPES.has(el.type) ? 'directionless-point' : ''} ${el.elevatorParentId ? 'elevator-child' : ''} ${elevatorRidePoint ? 'elevator-ride-point' : ''}`;
+                        z.className = `point-marker ${isSel ? 'selected' : ''} ${isRotating ? 'rotating' : ''} ${!compatibleTool || workflowLocked ? 'element-locked' : ''} ${POSITION_LOCKED_DEVICE_TYPES.has(el.type) || el.properties?.positionLocked ? 'device-station' : ''} ${el.type === 'self-dump-station' ? 'self-dump-marker' : ''} ${el.type === 'self-dump-wait-point' ? 'self-dump-wait-marker' : ''} ${waitPointError ? 'invalid' : ''} ${el.type === 'gate' ? 'gate-marker' : ''} ${DIRECTIONLESS_POINT_TYPES.has(el.type) ? 'directionless-point' : ''} ${el.elevatorParentId ? 'elevator-child' : ''} ${elevatorRidePoint ? 'elevator-ride-point' : ''}`;
+                        if (placementError) {
+                            z.classList.add('point-placement-invalid');
+                            z.title = placementError;
+                        }
                         z.style.zIndex = layerZ;
                         z.style.left = (el.x * this.state.zoom + this.state.panX) + 'px';
                         z.style.top = (el.y * this.state.zoom + this.state.panY) + 'px';
-                        const colorVar = getComputedStyle(document.documentElement).getPropertyValue(`--${info.color}`).trim() || '#556677';
+                        const colorVar = placementError ? "var(--danger)" : getComputedStyle(document.documentElement).getPropertyValue(`--${info.color}`).trim() || '#556677';
                         const iconHtml = el.type === 'gate'
                             ? '<svg viewBox="0 0 32 32" aria-label="双向闸机俯视图"><rect x="2" y="4" width="5" height="24" rx="1.5" fill="currentColor" stroke="none"/><rect x="25" y="4" width="5" height="24" rx="1.5" fill="currentColor" stroke="none"/><path d="M7 10h8v12H7M25 10h-8v12h8" fill="currentColor" fill-opacity=".36"/><circle cx="16" cy="16" r="2" fill="currentColor" stroke="none"/></svg>'
                             : (POINT_ICONS[el.type] || POINT_ICONS['return-point']);
@@ -17760,27 +18370,36 @@
                             : el.type === 'return-point' || elevatorRidePoint
                                 ? this.normalizeHeading(el.rotation) - 90
                                 : (Number.isFinite(el.rotation) ? el.rotation : 0);
+                        const footprintSize = this.getPcRobotMapSize();
+                        const footprint = window.CR_MAP_META.renderRobotPointFootprint(el.type, rotation, colorVar, footprintSize);
                         z.innerHTML = `
-                            <div class="pm-body" style="background:${colorVar};color:${colorVar};transform:rotate(${rotation}deg) scale(${el.type === 'gate' ? Math.min(this.state.zoom, 1.2) : this.state.zoom});">${iconHtml}</div>
+                            ${footprint || `<div class="pm-body" style="background:${colorVar};color:${colorVar};transform:rotate(${rotation}deg) scale(${el.type === 'gate' ? Math.min(this.state.zoom, 1.2) : this.state.zoom});">${iconHtml}</div>`}
                             <div class="pm-label">${el.name}</div>
-                            ${isRotating ? this.renderPointAngleGuide(el) : ''}
-                            ${isSel && this.state.mode === 'edit' && headingEditable && !DIRECTIONLESS_POINT_TYPES.has(el.type) ? '<button class="point-rotate" title="旋转方向"><svg viewBox="0 0 1024 1024" ><path d="M148.361503 873.076215a33.27639 33.27639 0 0 1 0.204778-47.150084 33.583556 33.583556 0 0 1 47.354862 0.204778A444.316592 444.316592 0 0 0 511.944454 957.291078c104.436669 0 203.293143-35.938501 280.852728-99.317224l35.580139-32.81564a33.583556 33.583556 0 0 1 47.303668 1.791806 33.27639 33.27639 0 0 1-1.791806 47.09889l-37.064778 34.146695A511.176537 511.176537 0 0 1 511.944454 1023.99744a511.43251 511.43251 0 0 1-363.582951-150.921225z m863.49671-248.497838a33.481167 33.481167 0 0 1-65.426501-14.385639 443.139119 443.139119 0 0 0-299.129144-518.394954A33.327584 33.327584 0 1 1 667.575568 28.265477a509.58951 509.58951 0 0 1 344.180256 596.3129zM275.374922 138.640701a443.036731 443.036731 0 0 0-198.788032 467.456481 33.481167 33.481167 0 0 1-65.52889 13.771306A509.999065 509.999065 0 0 1 279.624061 59.596478C328.821923 31.439533 431.415591-4.191801 507.336954 0.620477c8.549472-1.689417 17.96925 0 25.597223 5.938555 6.4505 5.119445 9.982917 12.081889 11.109194 20.273001 0.255972 2.713306-0.409556 5.221833-1.023889 8.037528a22.832723 22.832723 0 0 1-7.781555 12.133083L341.262173 263.759926a28.208139 28.208139 0 0 1-29.999945 6.91125 30.204723 30.204723 0 0 1-20.836139-23.703028l-15.051167-108.378641z m-4.965861 785.322793c-2.969278-0.46075-7.269611 31.740556-34.402668 17.918056-48.225168-24.624528-138.225003-97.781391-174.93142-168.736892a31.331001 31.331001 0 0 1-8.037528-24.931695c1.023889-8.191111 5.221833-14.846389 11.62114-19.965834 2.201361-1.638222 4.658695-2.354944 7.423194-3.276444a22.832723 22.832723 0 0 1 14.385639 0.409555l285.7162 54.675668c10.392472 1.945389 18.839556 10.750834 21.399278 22.116a30.204723 30.204723 0 0 1-9.573361 30.102334l-113.651669 91.689252z m716.671041-436.688619c1.126278 2.815694 30.921445-10.085306 33.020417 20.273 3.737195 54.061334-12.542639 168.890475-54.522084 236.825504a31.331001 31.331001 0 0 1-17.201334 19.812251 29.999945 29.999945 0 0 1-23.139889 0.307167c-2.559722-1.023889-4.402722-2.815694-6.655278-4.709889a22.832723 22.832723 0 0 1-7.013639-12.54264l-100.341113-273.071171a28.208139 28.208139 0 0 1 7.986333-29.692779 30.204723 30.204723 0 0 1 30.716668-7.320805l137.149919 50.170556z" fill="currentColor" /></svg></button>' : ''}
+                            ${isRotating ? this.renderPointAngleGuide(el, colorVar, footprint ? footprintSize.length / 2 : undefined) : ''}
+                            ${isSel && this.state.mode === 'edit' && !workflowLocked && headingEditable && !DIRECTIONLESS_POINT_TYPES.has(el.type) ? '<button class="point-rotate" title="旋转方向"><svg viewBox="0 0 1024 1024" ><path d="M148.361503 873.076215a33.27639 33.27639 0 0 1 0.204778-47.150084 33.583556 33.583556 0 0 1 47.354862 0.204778A444.316592 444.316592 0 0 0 511.944454 957.291078c104.436669 0 203.293143-35.938501 280.852728-99.317224l35.580139-32.81564a33.583556 33.583556 0 0 1 47.303668 1.791806 33.27639 33.27639 0 0 1-1.791806 47.09889l-37.064778 34.146695A511.176537 511.176537 0 0 1 511.944454 1023.99744a511.43251 511.43251 0 0 1-363.582951-150.921225z m863.49671-248.497838a33.481167 33.481167 0 0 1-65.426501-14.385639 443.139119 443.139119 0 0 0-299.129144-518.394954A33.327584 33.327584 0 1 1 667.575568 28.265477a509.58951 509.58951 0 0 1 344.180256 596.3129zM275.374922 138.640701a443.036731 443.036731 0 0 0-198.788032 467.456481 33.481167 33.481167 0 0 1-65.52889 13.771306A509.999065 509.999065 0 0 1 279.624061 59.596478C328.821923 31.439533 431.415591-4.191801 507.336954 0.620477c8.549472-1.689417 17.96925 0 25.597223 5.938555 6.4505 5.119445 9.982917 12.081889 11.109194 20.273001 0.255972 2.713306-0.409556 5.221833-1.023889 8.037528a22.832723 22.832723 0 0 1-7.781555 12.133083L341.262173 263.759926a28.208139 28.208139 0 0 1-29.999945 6.91125 30.204723 30.204723 0 0 1-20.836139-23.703028l-15.051167-108.378641z m-4.965861 785.322793c-2.969278-0.46075-7.269611 31.740556-34.402668 17.918056-48.225168-24.624528-138.225003-97.781391-174.93142-168.736892a31.331001 31.331001 0 0 1-8.037528-24.931695c1.023889-8.191111 5.221833-14.846389 11.62114-19.965834 2.201361-1.638222 4.658695-2.354944 7.423194-3.276444a22.832723 22.832723 0 0 1 14.385639 0.409555l285.7162 54.675668c10.392472 1.945389 18.839556 10.750834 21.399278 22.116a30.204723 30.204723 0 0 1-9.573361 30.102334l-113.651669 91.689252z m716.671041-436.688619c1.126278 2.815694 30.921445-10.085306 33.020417 20.273 3.737195 54.061334-12.542639 168.890475-54.522084 236.825504a31.331001 31.331001 0 0 1-17.201334 19.812251 29.999945 29.999945 0 0 1-23.139889 0.307167c-2.559722-1.023889-4.402722-2.815694-6.655278-4.709889a22.832723 22.832723 0 0 1-7.013639-12.54264l-100.341113-273.071171a28.208139 28.208139 0 0 1 7.986333-29.692779 30.204723 30.204723 0 0 1 30.716668-7.320805l137.149919 50.170556z" fill="currentColor" /></svg></button>' : ''}
                         `;
                         const rotateBtn = z.querySelector('.point-rotate');
                         if (rotateBtn) {
                             rotateBtn.onpointerdown = (e) => {
                                 e.stopPropagation();
                                 e.preventDefault();
+                                if (e.button !== 0 || this.state.isRotatingPoint) return;
                                 if (this.state.selectedId !== el.id && !this.select(el.id)) return;
                                 if (elevatorRidePoint && el.elevatorParentId !== this.state.elevatorDraftId
                                     && this.state.pendingGeometryId !== el.id
                                     && this.state.editBaseline?.id !== el.id) {
                                     this.state.editBaseline = { id:el.id, element:JSON.parse(JSON.stringify(el)) };
                                 }
-                                this.state.pointRotationStart = this.normalizeHeading(el.rotation + (el.type === 'return-point' || elevatorRidePoint ? 0 : 90));
-                                const pointer = this.getPos(e);
-                                this.state.pointRotationPointerStart = this.normalizeHeading(Math.atan2(pointer.x - el.x, el.y - pointer.y) * 180 / Math.PI);
+                                this.state.pointRotationStart = this.normalizeHeading(
+                                    (Number.isFinite(el.rotation) ? el.rotation : 0) + (el.type === 'return-point' || elevatorRidePoint ? 0 : 90)
+                                );
+                                const bounds = z.getBoundingClientRect();
+                                this.state.pointRotationCenter = { x:bounds.left + bounds.width / 2, y:bounds.top + bounds.height / 2 };
+                                const center = this.state.pointRotationCenter;
+                                this.state.pointRotationPointerStart = this.normalizeHeading(Math.atan2(e.clientX - center.x, center.y - e.clientY) * 180 / Math.PI);
                                 this.state.isRotatingPoint = true;
+                                this.state.pointRotationPointerId = e.pointerId;
+                                this.canvas.setPointerCapture(e.pointerId);
                                 this.requestRender({ updateGlobalTip: false });
                             };
                         }
@@ -17839,6 +18458,7 @@
                         const autoRange = !!el.properties?.autoGenerationRange;
                         const autoPreview = !!el.properties?.autoGeneratedPreview;
                         z.className = `zone ${info.css} ${el.type === 'carpet-zone' ? 'carpet-zone-map' : ''} ${isSel ? 'selected' : ''} ${el.type !== this.state.currentTool || workflowLocked ? 'element-locked' : ''} ${autoRange ? 'auto-generation-range' : ''} ${autoPreview ? 'auto-generated-preview' : ''} ${autoPreview && this.state.autoForbiddenGenerating ? 'regenerating' : ''}`;
+                        if (isParkingLaneSelected) z.classList.add('parking-lane-selected');
                         z.style.zIndex = layerZ;
                         z.style.left = (el.x*this.state.zoom+this.state.panX)+'px';
                         z.style.top = (el.y*this.state.zoom+this.state.panY)+'px';
@@ -17918,7 +18538,14 @@
                         z.style.width = (el.width*this.state.zoom)+'px';
                         z.style.height = (el.height*this.state.zoom)+'px';
                         const color = getComputedStyle(document.documentElement).getPropertyValue(`--${info.color}`).trim() || '#556677';
-                        if (el.circleEdited) {
+                        if (el.type === 'forbidden') {
+                            z.classList.add('forbidden-polygon');
+                            z.innerHTML = this.renderForbiddenPolygon(color, 0.12);
+                            const name = document.createElement('span');
+                            name.style.position = 'relative';
+                            name.textContent = el.name;
+                            z.appendChild(name);
+                        } else if (el.circleEdited) {
                             const anchors = this.getAnchors(el).map(pt => ({ x: pt.x * this.state.zoom + this.state.panX - (el.x*this.state.zoom+this.state.panX), y: pt.y * this.state.zoom + this.state.panY - (el.y*this.state.zoom+this.state.panY) }));
                             const controls = this.getCircleCurveControls(el).map(pt => ({ x: pt.x * this.state.zoom + this.state.panX - (el.x*this.state.zoom+this.state.panX), y: pt.y * this.state.zoom + this.state.panY - (el.y*this.state.zoom+this.state.panY) }));
                             const d = this.curvePath(anchors, true, controls);
@@ -17968,13 +18595,37 @@
                         const z = document.createElement('div');
                         z.className = `zone-line ${isSel ? 'selected' : ''} ${el.type !== this.state.currentTool || workflowLocked ? 'element-locked' : ''}`;
                         z.style.zIndex = layerZ;
-                        const color = el.type === 'teaching-route' && el.properties?.drawMethod === 'push'
-                            ? (getComputedStyle(document.documentElement).getPropertyValue('--danger').trim() || '#DD2222')
+                        const teachingRoute = el.type === 'teaching-route';
+                        const color = teachingRoute
+                            ? 'var(--primary)'
                             : (getComputedStyle(document.documentElement).getPropertyValue(`--${info.color}`).trim() || '#556677');
                         const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
                         svg.setAttribute('width', '100%'); svg.setAttribute('height', '100%');
 
-                        if (el.anchors && el.anchors.length >= 2) {
+                        if (teachingRoute) {
+                            const { zoom, panX, panY } = this.state;
+                            const anchors = el.anchors?.length >= 2 ? el.anchors : [{ x:el.x1, y:el.y1 }, { x:el.x2, y:el.y2 }];
+                            const points = anchors.map(({ x, y }) => ({ x:x * zoom + panX, y:y * zoom + panY }));
+                            const modelWidth = this.getPcRobotMapSize().width;
+                            const agvWidth = el.properties?.routeType === 'agv'
+                                ? this.normalizeTeachingRouteNumber('agvPathWidth', el.properties.agvPathWidth) * 48 * zoom
+                                : 0;
+                            const padding = Math.max(26, modelWidth / 2 + 4, agvWidth / 2 + 6);
+                            const left = Math.min(...points.map(p => p.x)) - padding;
+                            const top = Math.min(...points.map(p => p.y)) - padding;
+                            z.style.left = left + 'px';
+                            z.style.top = top + 'px';
+                            z.style.width = Math.max(...points.map(p => p.x)) - left + padding + 'px';
+                            z.style.height = Math.max(...points.map(p => p.y)) - top + padding + 'px';
+                            const localPoints = points.map(p => ({ x:p.x - left, y:p.y - top }));
+                            const d = localPoints.map(({x,y}, index) => `${index ? 'L' : 'M'}${x},${y}`).join(' ');
+                            svg.innerHTML = this.getPcTeachingBand(d, 'transparent', Math.max(44, modelWidth, agvWidth), 1, 'stroke')
+                                + (agvWidth ? this.getPcTeachingBand(d, color, agvWidth, .12) : '')
+                                + this.getPcTeachingBand(d, color, modelWidth)
+                                + this.getPcTeachingBand(d, color, Math.max(3, 4 * zoom), 1)
+                                + this.renderTeachingRouteConflicts(anchors, left, top)
+                                + window.CR_MAP_META.renderTeachingRouteDirection(localPoints, color);
+                        } else if (el.anchors && el.anchors.length >= 2) {
                             // Multi-anchor line (new style)
                             let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
                             for (const pt of el.anchors) {
@@ -18000,12 +18651,9 @@
                                 maxX = Math.max(maxX, a.x * this.state.zoom + this.state.panX + offsetX, b.x * this.state.zoom + this.state.panY + offsetY);
                                 maxY = Math.max(maxY, a.y * this.state.zoom + this.state.panY + offsetY, b.y * this.state.zoom + this.state.panY + offsetY);
                             }
-                            const agvRouteWidth = el.type === 'teaching-route' && el.properties?.routeType === 'agv'
-                                ? this.normalizeTeachingRouteNumber('agvPathWidth', el.properties?.agvPathWidth) * 48 * this.state.zoom
-                                : 0;
                             const linePadding = el.type === 'parking-stopper'
                                 ? Math.max(22, (el.properties?.thickness || 40) * this.state.zoom / 2 + 4)
-                                : Math.max(22, agvRouteWidth / 2 + 6);
+                                : 22;
                             minX -= linePadding; minY -= linePadding; maxX += linePadding; maxY += linePadding;
                             z.style.left = minX + 'px';
                             z.style.top = minY + 'px';
@@ -18114,22 +18762,9 @@
                                 hitLine.setAttribute('x2', x2);
                                 hitLine.setAttribute('y2', y2);
                                 hitLine.setAttribute('stroke', 'transparent');
-                                hitLine.setAttribute('stroke-width', Math.max(44, agvRouteWidth));
+                                hitLine.setAttribute('stroke-width', 44);
                                 hitLine.setAttribute('pointer-events', 'stroke');
                                 svg.appendChild(hitLine);
-                                if (agvRouteWidth) {
-                                    const corridor = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-                                    corridor.setAttribute('x1', x1);
-                                    corridor.setAttribute('y1', y1);
-                                    corridor.setAttribute('x2', x2);
-                                    corridor.setAttribute('y2', y2);
-                                    corridor.setAttribute('stroke', color);
-                                    corridor.setAttribute('stroke-opacity', '0.18');
-                                    corridor.setAttribute('stroke-width', agvRouteWidth);
-                                    corridor.setAttribute('stroke-linecap', 'round');
-                                    corridor.setAttribute('pointer-events', 'none');
-                                    svg.appendChild(corridor);
-                                }
                                 const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
                                 line.setAttribute('x1', x1);
                                 line.setAttribute('y1', y1);
@@ -18145,10 +18780,7 @@
                             const y1 = el.y1 * this.state.zoom + this.state.panY;
                             const x2 = el.x2 * this.state.zoom + this.state.panX;
                             const y2 = el.y2 * this.state.zoom + this.state.panY;
-                            const agvRouteWidth = el.type === 'teaching-route' && el.properties?.routeType === 'agv'
-                                ? this.normalizeTeachingRouteNumber('agvPathWidth', el.properties?.agvPathWidth) * 48 * this.state.zoom
-                                : 0;
-                            const routePadding = Math.max(22, agvRouteWidth / 2 + 6);
+                            const routePadding = 22;
                             const minX = Math.min(x1, x2) - routePadding;
                             const minY = Math.min(y1, y2) - routePadding;
                             const maxX = Math.max(x1, x2) + routePadding;
@@ -18166,18 +18798,9 @@
                             line.setAttribute('stroke-width', Math.max(3, 4 * this.state.zoom));
                             const hitLine = line.cloneNode();
                             hitLine.setAttribute('stroke', 'transparent');
-                            hitLine.setAttribute('stroke-width', Math.max(44, agvRouteWidth));
+                            hitLine.setAttribute('stroke-width', 44);
                             hitLine.setAttribute('pointer-events', 'stroke');
                             svg.appendChild(hitLine);
-                            if (agvRouteWidth) {
-                                const corridor = line.cloneNode();
-                                corridor.setAttribute('stroke', color);
-                                corridor.setAttribute('stroke-opacity', '0.18');
-                                corridor.setAttribute('stroke-width', agvRouteWidth);
-                                corridor.setAttribute('stroke-linecap', 'round');
-                                corridor.setAttribute('pointer-events', 'none');
-                                svg.appendChild(corridor);
-                            }
                             svg.appendChild(line);
                         }
                         z.appendChild(svg);
@@ -18205,7 +18828,10 @@
                         const color = getComputedStyle(document.documentElement).getPropertyValue(`--${info.color}`).trim() || '#556677';
                         // Keep the valid boundary in its normal color. Only the
                         // crossing locations receive the red highlight below.
-                        const pathColor = color;
+                        const teachingRoute = el.type === 'teaching-route';
+                        const pathColor = teachingRoute || isParkingLaneSelected
+                            ? 'var(--primary)'
+                            : color;
                         let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
                         const boundsPoints = el.controls ? el.anchors.concat(el.controls) : el.anchors;
                         for (const pt of boundsPoints) {
@@ -18219,7 +18845,8 @@
                         const agvRouteWidth = el.type === 'teaching-route' && el.properties?.routeType === 'agv'
                             ? this.normalizeTeachingRouteNumber('agvPathWidth', el.properties?.agvPathWidth) * 48 * this.state.zoom
                             : 0;
-                        const hitPadding = Math.max(28, agvRouteWidth / 2 + 6);
+                        const modelRouteWidth = el.type === 'teaching-route' ? this.getPcRobotMapSize().width : 0;
+                        const hitPadding = Math.max(28, agvRouteWidth / 2 + 6, modelRouteWidth / 2 + 6);
                         minX -= hitPadding;
                         minY -= hitPadding;
                         maxX += hitPadding;
@@ -18250,7 +18877,7 @@
                         const editablePushClosure = this.hasEditablePushClosure(el);
                         path.setAttribute('d', d);
                         path.setAttribute('stroke', editablePushClosure ? 'none' : pathColor);
-                        path.setAttribute('stroke-width', Math.max(2, 3 * this.state.zoom));
+                        path.setAttribute('stroke-width', Math.max(isParkingLaneSelected ? 4 : 2, 3 * this.state.zoom));
                         path.setAttribute('stroke-linecap', 'round');
                         path.setAttribute('stroke-linejoin', 'round');
                         const teachingPen = el.type === 'teaching-route' && el.properties?.drawMethod !== 'push';
@@ -18280,7 +18907,17 @@
                             corridor.setAttribute('pointer-events', 'none');
                             svg.appendChild(corridor);
                         }
+                        if (modelRouteWidth) svg.insertAdjacentHTML('beforeend', this.getPcTeachingBand(d, pathColor, modelRouteWidth));
                         svg.appendChild(path);
+                        if (modelRouteWidth) {
+                            const routePoints = this.getTeachingRoutePoints(el);
+                            svg.insertAdjacentHTML('beforeend', this.renderTeachingRouteConflicts(this.getTeachingRouteAnchors(el), minX, minY, el.controls));
+                            const localPoints = routePoints.map(p => ({
+                                x:p.x * this.state.zoom + this.state.panX - minX,
+                                y:p.y * this.state.zoom + this.state.panY - minY
+                            }));
+                            svg.insertAdjacentHTML('beforeend', window.CR_MAP_META.renderTeachingRouteDirection(localPoints, pathColor));
+                        }
                         if (editablePushClosure) {
                             const segmentCount = this.getPathSegmentCount(el);
                             for (let index = 0; index < segmentCount; index++) {
@@ -18402,7 +19039,12 @@
                         // 手推路径的几何保持锁定，但仍允许通过统一入口编辑属性。
                         this.renderSegmentActions(el, -1);
                     }
-                    if (isDirectSel
+                    const robotPlacedPoint = this.isRobotPlacedPoint(el);
+                    if (isDirectSel && robotPlacedPoint && this.state.mode === 'edit'
+                        && !(el.elevatorParentId && elevatorEditing)) {
+                        this.renderSegmentActions(el, -1);
+                    }
+                    if (isDirectSel && !robotPlacedPoint
                         && (DEVICE_STATION_TYPES.has(el.type)
                             || (el.type === 'gate'
                                 && this.state.mode === 'edit'
@@ -18412,7 +19054,7 @@
                         // 已匹配设备的位置锁定；选中时只提供属性入口，删除仍在一级工具栏。
                         this.renderSegmentActions(el, -1);
                     }
-                    if (isDirectSel
+                    if (isDirectSel && !robotPlacedPoint
                         && el.type === 'elevator'
                         && !!el.elevatorParentId
                         && !this.getActiveElevatorDraft()
@@ -18422,8 +19064,9 @@
                         this.renderSegmentActions(el, -1);
                     }
                     if (isDirectSel && this.state.mode === 'edit' && anchorEditable && !this.state.selectionFromCreatedList) {
+                        const fixedForbiddenPolygon = el.shape === 'circle' && el.type === 'forbidden';
                         const anchors = el.shape === 'point' ? [] : this.getEditableAnchors(el);
-                        if (this._pcElementEdit?.id === el.id && ['point','rect','line'].includes(el.shape)) {
+                        if (!robotPlacedPoint && (el.parkingParentId || this._pcElementEdit?.id === el.id) && ['point','rect','line'].includes(el.shape)) {
                             this.renderSegmentActions(el, -1);
                         }
                         if (['rect', 'line', 'pen', 'curve', 'circle'].includes(el.shape) && anchors.length >= 2) {
@@ -18447,7 +19090,7 @@
                                 }
                             }
                         }
-                        for (let i = 0; i < anchors.length; i++) {
+                        for (let i = 0; !fixedForbiddenPolygon && i < anchors.length; i++) {
                             if (this.isPushPathLocked(el) && !this.isEditablePushClosureAnchor(el, i)) continue;
                             const a = anchors[i];
                             const ax = a.x * this.state.zoom + this.state.panX;
@@ -18494,7 +19137,7 @@
                             anchorDiv.onpointerdown = startAnchorDrag;
                             this.canvas.appendChild(anchorDiv);
                         }
-                        if (el.shape === 'circle') {
+                        if (el.shape === 'circle' && !fixedForbiddenPolygon) {
                             const left = el.x * this.state.zoom + this.state.panX;
                             const top = el.y * this.state.zoom + this.state.panY;
                             const width = el.width * this.state.zoom;
@@ -18526,7 +19169,7 @@
                                 this.canvas.appendChild(edgeHandle);
                             }
                         }
-                        if (el.shape === 'circle' && !el.circleEdited) {
+                        if (el.shape === 'circle' && (fixedForbiddenPolygon || !el.circleEdited)) {
                             const sx = (el.x + el.width) * this.state.zoom + this.state.panX + 18;
                             const sy = (el.y + el.height) * this.state.zoom + this.state.panY + 18;
                             const scaleBtn = document.createElement('button');
@@ -18594,7 +19237,7 @@
                                 this.canvas.appendChild(controlDiv);
                             }
                         }
-                        if (el.shape === 'circle') {
+                        if (el.shape === 'circle' && !fixedForbiddenPolygon) {
                             const circleControls = this.getCircleCurveControls(el);
                             for (let i = 0; i < circleControls.length; i++) {
                                 if (!el.circleEdited) continue;
@@ -18626,7 +19269,9 @@
                         }
                     }
                 });
+                this.renderParkingSpaces();
                 this.renderParkingIntersections();
+                this.updateParkingMapStepbar();
                 this.renderCleanPaths();
                 this.renderPlanCheckOverlay();
                 this.renderCenterPenPreview();
@@ -18787,6 +19432,9 @@
                         [element.x + element.width, element.y + element.height],
                         [element.x, element.y + element.height]
                     ];
+                }
+                if (element.shape === 'circle' && element.type === 'forbidden') {
+                    return this.getForbiddenPolygonPoints(element).map(({x, y}) => [x, y]);
                 }
                 if (element.shape === 'circle') {
                     const centerX = element.x + element.width / 2;
@@ -19251,6 +19899,14 @@
             renderBaseMapCars() {
                 const removed = new Set(this.state.aiRemovedBaseCarIds || []);
                 const retainedMarks = this.state.aiRetainedBaseCarMarks || {};
+                const parkingReview = this.state.parkingVehicleReview;
+                const reviewingParking = this.isParkingVehicleReview();
+                const previewingParking = this.state.currentTool === 'parking-lot' && this.state.parkingStep === 4;
+                const parkingMarks = Object.assign({}, ...this.state.elements
+                    .filter(el => el.type === 'parking-lot' && !el.parkingParentId
+                        && (!(reviewingParking || previewingParking) || el.id !== parkingReview?.parentId))
+                    .map(el => el.properties?.parkingVehicleMarks));
+                if (reviewingParking || previewingParking) Object.assign(parkingMarks, parkingReview?.marks);
                 const referencesVisible = this.state.aiGenerationActive
                     && this.state.aiGenerationMode === 'reference'
                     && this.state.showAiRecognition;
@@ -19260,7 +19916,9 @@
                 this.getAiBaseCarSpecs().forEach(car => {
                     if (candidateSources.has(car.sourceId)) return;
                     const carRetainedMarks = retainedMarks[car.sourceId] || [];
-                    if (removed.has(car.sourceId) && !carRetainedMarks.length) return;
+                    const marks = parkingMarks[car.sourceId];
+                    const candidate = reviewingParking && Object.hasOwn(parkingReview.marks, car.sourceId);
+                    if ((removed.has(car.sourceId) && !carRetainedMarks.length) || (marks && !candidate && !marks.length)) return;
                     const node = document.createElement('div');
                     node.className = 'base-map-car';
                     node.style.left = (car.x * this.state.zoom + this.state.panX) + 'px';
@@ -19268,9 +19926,16 @@
                     node.style.width = (car.width * this.state.zoom) + 'px';
                     node.style.height = (car.height * this.state.zoom) + 'px';
                     node.style.transform = 'rotate(' + (car.rotation || 0) + 'deg)';
-                    node.innerHTML = removed.has(car.sourceId)
-                        ? this.getAiCarSvg('retained-' + car.sourceId, carRetainedMarks, true)
-                        : this.getAiCarSvg();
+                    if (marks && !removed.has(car.sourceId)) {
+                        const retained = marks.length ? this.getAiCarSvg('parking-retained-' + car.sourceId, marks, true) : '';
+                        node.innerHTML = candidate
+                            ? '<div class="parking-vehicle-candidate">' + this.getAiCarSvg('parking-candidate-' + car.sourceId, marks) + '</div>' + retained
+                            : retained;
+                    } else {
+                        node.innerHTML = removed.has(car.sourceId)
+                            ? this.getAiCarSvg('retained-' + car.sourceId, carRetainedMarks, true)
+                            : this.getAiCarSvg();
+                    }
                     this.canvas.appendChild(node);
                 });
             }
@@ -19451,6 +20116,8 @@
                         previewPoints = this.erasePushPathLoops(this.getPushSideOffsetPath(rawPoints));
                     }
                 }
+                const teachingPush = this.state.currentShape === 'push-wall' && activePathTool === 'teaching-route';
+                const teachingError = teachingPush ? this.updateTeachingRoutePreview(previewPoints) : '';
                 const anchorPts = previewPoints.map(pt => ({
                     x: pt.x * this.state.zoom + this.state.panX,
                     y: pt.y * this.state.zoom + this.state.panY
@@ -19463,11 +20130,12 @@
                 const pts = this.state.currentShape === 'push-wall'
                     ? anchorPts
                     : (closeDist < 15 ? anchorPts.concat([anchorPts[0]]) : anchorPts.concat([centerPt]));
-                const minX = Math.min(...pts.map(pt => pt.x)) - 12;
-                const minY = Math.min(...pts.map(pt => pt.y)) - 12;
-                const maxX = Math.max(...pts.map(pt => pt.x)) + 12;
-                const maxY = Math.max(...pts.map(pt => pt.y)) + 12;
-                if (pts.length >= 2) {
+                const previewPadding = teachingPush ? Math.max(12, this.getPcRobotMapSize().width / 2 + 4) : 12;
+                const minX = Math.min(...pts.map(pt => pt.x)) - previewPadding;
+                const minY = Math.min(...pts.map(pt => pt.y)) - previewPadding;
+                const maxX = Math.max(...pts.map(pt => pt.x)) + previewPadding;
+                const maxY = Math.max(...pts.map(pt => pt.y)) + previewPadding;
+                if (pts.length >= 2 || (teachingPush && pts.length === 1)) {
                     const wrap = document.createElement('div');
                     wrap.className = 'center-preview';
                     wrap.style.left = minX + 'px';
@@ -19480,7 +20148,11 @@
                         ? recordedPreviewPoints.map(pt => ({ x:pt.x * this.state.zoom + this.state.panX - minX, y:pt.y * this.state.zoom + this.state.panY - minY }))
                         : localPoints;
                     const actualPath = this.smoothPath(actualLocalPoints);
-                    if (this.state.currentShape === 'push-wall') {
+                    if (teachingPush) {
+                        const color = 'var(--primary)';
+                        const d = this.smoothPath(localPoints);
+                        wrap.innerHTML = `<svg width="100%" height="100%">${this.getPcTeachingBand(d, color, this.getPcRobotMapSize().width)}${this.getPcTeachingBand(d, color, 3.5, 1)}${teachingError ? this.renderTeachingRouteConflicts(previewPoints, minX, minY) : ''}${window.CR_MAP_META.renderTeachingRouteDirection(localPoints, color, false)}</svg>`;
+                    } else if (this.state.currentShape === 'push-wall') {
                         const fillPath = closedPreview ? actualPath + ' Z' : '';
                         const closureLocalPoints = fittedClosurePoints.map(pt => ({ x:pt.x * this.state.zoom + this.state.panX - minX, y:pt.y * this.state.zoom + this.state.panY - minY }));
                         const closingPath = closedPreview && closureLocalPoints.length >= 2 ? this.smoothPath(closureLocalPoints) : '';
@@ -19908,7 +20580,7 @@
                         + '<button class="lp-cat-toggle" onclick="event.stopPropagation(); app.toggleLayerCategory(\'' + type + '\')" title="展开/收起' + typeInfo.name + '">'
                         + '<svg class="lp-cat-chevron" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>'
                         + '<span class="lp-cat-name">' + typeInfo.name + '</span>'
-                        + '<span class="lp-cat-count">' + els.length + '</span>'
+                        + '<span class="lp-cat-count">' + (type === 'parking-lot' ? els.reduce((n, el) => n + (el.properties?.parkingSpaceConfirmed ? 2 : 1), 0) : els.length) + '</span>'
                         + '</button>'
                         + '<button class="lp-eye ' + (typeVisible ? 'on' : '') + '" onclick="event.stopPropagation(); app.toggleTypeVisibility(\'' + type + '\')" title="' + (typeVisible ? '隐藏该类型' : '显示该类型') + '">'
                         + '<svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>'
@@ -19916,6 +20588,10 @@
                         + '</div>'
                         + '<div class="lp-cat-body" style="display:' + (isExpanded ? 'block' : 'none') + '">';
                     for (const el of els) {
+                        if (type === 'parking-lot') {
+                            html += this.renderParkingLayerRows(el);
+                            continue;
+                        }
                         const info = TOOL_TYPES[el.type] || { name: el.type, color: 'slate' };
                         const colorVar = 'var(--' + info.color + ')';
                         let detailClass = 'lp-detail';
@@ -19996,7 +20672,7 @@
                             detailHtml = (exemptType === 'vehicle'
                                 ? '车辆识别豁免'
                                 : exemptType === 'rgbd'
-                                    ? 'RGBD 限制'
+                                    ? 'RGBD 豁免'
                                     : '传感器豁免') + ' · ' + closedCount + ' 项';
                         }
                         const layerName = DEVICE_STATION_TYPES.has(el.type) && el.name === info.name
@@ -20127,6 +20803,9 @@
             }
 
             openLayerEditor(id, startAtFirstStep = false, entryContext = null) {
+                const parkingPreviewEditor = ['parking-finish', 'parking-rule'].includes(entryContext?.kind)
+                    && this.state.parkingStep === 4 && this.state.parkingSpacePreviewId === id;
+                if (!parkingPreviewEditor && this.blockParkingStepExit()) return;
                 let el = this.state.elements.find(e => e.id === id);
                 if (!el) return;
                 const web = document.documentElement.classList.contains('web-embed');
@@ -20164,9 +20843,9 @@
                     const newGeometryId = entryContext?.kind === 'new'
                         ? entryContext.geometryId
                         : pendingGeometryIdAtOpen;
-                    this._layerEditorEntryContext = newGeometryId
-                        ? { kind:'new', geometryId:newGeometryId }
-                        : { kind:'edit', geometryId:null };
+                    this._layerEditorEntryContext = parkingPreviewEditor
+                        ? { kind:entryContext.kind }
+                        : newGeometryId ? { kind:'new', geometryId:newGeometryId } : { kind:'edit', geometryId:null };
                 }
                 if (startAtFirstStep && el.type === 'elevator') {
                     el.properties.editorStep = 1;
@@ -20175,7 +20854,7 @@
                 if (el.type === 'parking-lot') {
                     this.state.parkingDraftId = el.id;
                 }
-                if (this.selectLayerElement(id) === false) return;
+                if (!parkingPreviewEditor && this.selectLayerElement(id) === false) return;
                 this.state.layerMenuId = null;
                 this.state.layerEditId = id;
                 this.syncSelectionActions();
@@ -20283,6 +20962,7 @@
             selectLayerElement(id, fromCreatedList = false) {
                 const el = this.state.elements.find(item => item.id === id);
                 if (!el) return false;
+                if ((el.type !== 'parking-lot' || this.state.parkingStep > 1) && this.blockParkingStepExit()) return false;
                 if (this.state.selectedId !== id && this.blockUnconfirmedEditExit()) return false;
                 const pendingId = this.state.pendingGeometryId;
                 if (pendingId && pendingId !== id && el.elevatorParentId !== pendingId
@@ -20291,7 +20971,9 @@
                     this.promptUnconfirmedEdit();
                     return false;
                 }
+                const previousTool = this.state.currentTool;
                 this.state.currentTool = el.type;
+                if (el.type !== 'parking-lot') this.clearParkingWorkflowUi(previousTool);
                 if (['forbidden', 'virtual-wall'].includes(el.type)) {
                     this.state.restrictionToolType = el.type;
                     this.syncRestrictionToolDisplay();
@@ -20334,20 +21016,15 @@
             }
 
             closeLayerEditor() {
-                if (this._pcElementEdit) {
-                    if (this.blockUnconfirmedEditExit()) return;
-                    this.clearPcElementPanel();
-                    this.deselect();
-                    return;
-                }
                 const editing = this.state.elements.find(e => e.id === this.state.layerEditId);
                 if (editing?.type === 'gate' && !editing.properties?.matched) {
                     this.matchGate();
                     return;
                 }
                 const livePushTeachingRouteDraft = !!editing?.properties?.livePushPropertyDraft;
+                const parkingPreviewEditor = ['parking-finish', 'parking-rule'].includes(this._layerEditorEntryContext?.kind);
                 const returnToParkingSelection = editing?.type === 'parking-lot'
-                    && editing.properties?.parkingContainer
+                    && !parkingPreviewEditor && editing.properties?.parkingContainer
                     && !editing.properties?.firstLanePropertiesConfirmed;
                 if (editing?.type === 'elevator' && (editing.properties?.awaitingCabin || editing.properties?.returnToCabinStep)) {
                     this.beginElevatorCabinPlacement(editing);
@@ -20363,7 +21040,11 @@
                     this.hideTopToast();
                     this.setMode('edit');
                 }
-                if (!this.commitLayerEditor()) return;
+                if (!this.commitLayerEditor(false, parkingPreviewEditor)) return;
+                if (parkingPreviewEditor) {
+                    this.updateShapeSelector();
+                    this.render();
+                }
                 if (livePushTeachingRouteDraft) {
                     this.finishActivePushTeachingRouteProperties(editing, true);
                     return;
@@ -20376,7 +21057,7 @@
                     this.state.selectedAnchorIndex = -1;
                     this.state.selectedAnchorType = null;
                     this.state.editBaseline = null;
-                    this.setMode('edit');
+                    this.setMode(this.state.parkingWorkflowActive ? 'draw' : 'edit');
                     this.updateShapeSelector();
                     this.updateCanvasCursor();
                     this.render();
@@ -20572,11 +21253,12 @@
             }
 
             usesPcDeviceDialog(el) {
-                return !!el && (DEVICE_STATION_TYPES.has(el.type) || el.type === 'elevator' || el.type === 'gate');
+                return !!el && (DEVICE_STATION_TYPES.has(el.type) || el.type === 'elevator' || el.type === 'gate'
+                    || (el.type === 'parking-lot' && ['parking-finish', 'parking-rule'].includes(this._layerEditorEntryContext?.kind)));
             }
 
             canOpenPcElementPanel(el) {
-                return !!el && !this.usesPcDeviceDialog(el) && !el.elevatorParentId && !el.properties?.autoGenerationRange;
+                return !!el && el.type !== 'parking-lot' && !this.isRobotPlacedPoint(el) && !this.usesPcDeviceDialog(el) && !el.elevatorParentId && !el.properties?.autoGenerationRange;
             }
 
             openPcElementPanel(el) {
@@ -20703,7 +21385,7 @@
                 } else if (el.type === 'parking-lot') {
                     const trafficRule = el.properties?.trafficRule === 'left' ? 'left' : 'right';
                     html += '<div class="lp-editor-section">'
-                        + '<label class="lp-editor-label">' + (document.documentElement.classList.contains('web-embed') ? '车道名称（选填）' : '停车场名称') + '</label>'
+                        + '<label class="lp-editor-label">停车场名称</label>'
                         + '<input class="lp-editor-input" id="layerEditName" value="' + this.escapeHtml(el.name) + '" placeholder="可不填写">'
                         + '</div>'
                         + '<div class="lp-editor-section">'
@@ -20941,23 +21623,33 @@
                     const helpText = exemptType === 'rgbd'
                         ? '适用于无跌落风险、但易触发误检的位置，如电梯间缝隙、反光地面。机器人在区域内仅停用勾选的跌落检测或小障碍检测，其他 RGBD 检测功能正常运行。'
                         : exemptType === 'vehicle'
-                            ? '适用于斜坡、悬梁、灌木丛等容易被误判为车辆的位置。机器人在区域内将忽略所选避让功能的检测结果，减少误判导致的停车或绕行。'
-                            : '适用于可安全通过、但会触发机器人避障的位置，如防撞安全门、垂帘门。机器人在区域内将忽略所选传感器的检测结果，直接通过。';
+                            ? '适用于斜坡、悬梁、灌木丛等容易被误判为车辆的位置。机器人在区域内将忽略所选避让功能的车辆检测结果，减少误判导致的停车或绕行，其他识别功能正常运行。'
+                            : '适用于可安全通过、但会触发机器人避障的位置，如防撞安全门、垂帘门。';
                     html += '<div class="lp-editor-section">'
                         + '<div class="lp-editor-label">限制类型</div>'
                         + '<div class="lp-editor-options triple">'
                         + '<button class="lp-editor-option ' + (exemptType === 'sensor' ? 'active' : '') + '" data-layer-edit-prop="recognitionExemptType" data-value="sensor"><span>传感器豁免</span></button>'
-                        + '<button class="lp-editor-option ' + (exemptType === 'rgbd' ? 'active' : '') + '" data-layer-edit-prop="recognitionExemptType" data-value="rgbd"><span>RGBD 限制</span></button>'
+                        + '<button class="lp-editor-option ' + (exemptType === 'rgbd' ? 'active' : '') + '" data-layer-edit-prop="recognitionExemptType" data-value="rgbd"><span>RGBD 豁免</span></button>'
                         + '<button class="lp-editor-option ' + (exemptType === 'vehicle' ? 'active' : '') + '" data-layer-edit-prop="recognitionExemptType" data-value="vehicle"><span>车辆识别豁免</span></button>'
                         + '</div></div>'
                         + '<div class="lp-editor-section">'
-                        + '<div class="lp-editor-help">' + helpText + '</div>';
-                    html += '</div><div class="lp-editor-section">'
-                        + '<div class="lp-editor-label">关闭项</div>'
-                        + (exemptType === 'sensor' ? '<details class="lp-editor-help"><summary style="color:var(--primary);cursor:pointer">查看操作指导</summary>'
-                            + '<figure style="margin:12px 0;text-align:center"><img src="assets/icons/cleaning-robot.svg" width="96" height="96" alt="机器人机身示意"><figcaption>机器人机身示意</figcaption></figure>'
-                            + '<p>请对照机器人的传感器位置和检测方向，确认是哪一项传感器避让功能触发了避障或绕行</p></details>' : '')
-                        + (exemptType !== 'sensor' ? '<details class="lp-editor-help"><summary style="color:var(--primary);cursor:pointer">查看操作指导</summary>'
+                        + '<div class="lp-editor-help">' + helpText
+                        + (exemptType === 'sensor' ? '<strong style="color:var(--danger)">机器人在该区域内将忽略所选传感器的检测结果，强行冲撞过去。</strong>' : '')
+                        + '</div>'
+                        + (exemptType === 'sensor'
+                            ? '<figure class="lp-editor-help" style="margin:8px 0 0;text-align:center">'
+                                + '<svg viewBox="0 0 300 116" width="300" height="116" style="display:block;width:100%;max-width:300px;height:auto;margin:0 auto 6px;background:#F4F6F8;border-radius:8px" role="img" aria-label="机器人撞向防撞安全门示意">'
+                                + '<path d="M16 89H284" stroke="#BAC6D1" stroke-width="2"/>'
+                                + '<path d="M153 89V20H248V89" fill="none" stroke="#536173" stroke-width="6"/>'
+                                + '<path d="M157 25H244V85H166L157 69Z" fill="#D9EAF7" stroke="#176BA3" stroke-width="2"/>'
+                                + '<path d="M201 26V85" stroke="#176BA3" stroke-width="2"/>'
+                                + '<image href="assets/icons/cleaning-robot.svg" x="90" y="41" width="65" height="52"/>'
+                                + '<path d="M38 66h45m-9-7 9 7-9 7" fill="none" stroke="#176BA3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'
+                                + '<path d="M151 59l8 7 9-8m-6 14 9 4m-12 1-3 8" fill="none" stroke="#B45309" stroke-width="3" stroke-linecap="round"/>'
+                                + '<text x="201" y="107" fill="#475569" font-size="12" text-anchor="middle">防撞安全门</text></svg>'
+                                + '<figcaption>请先在现场确认机器人与门碰撞并通过时无安全风险。</figcaption></figure>'
+                            : '');
+                    html += (exemptType !== 'sensor' ? '<div class="lp-editor-help">'
                             + '<div style="display:grid;grid-template-columns:repeat(' + (exemptType === 'rgbd' ? 2 : 3) + ',minmax(0,1fr));gap:12px;margin:12px 0">'
                             + (exemptType === 'rgbd' ? [
                                 ['电梯间缝隙', '<rect x="20" y="8" width="80" height="42" rx="3" fill="#D9EAF7" stroke="#176BA3" stroke-width="3"/><path d="M60 9v39M18 55h84M18 61h84" stroke="#536173" stroke-width="3"/>'],
@@ -20967,7 +21659,9 @@
                                 ['悬梁', '<path d="M18 12v52M102 12v52" stroke="#536173" stroke-width="4"/><rect x="14" y="17" width="92" height="14" rx="2" fill="#B1D6EF" stroke="#176BA3" stroke-width="3"/>'],
                                 ['灌木丛', '<path d="M12 61V49a14 14 0 0 1 19-13 20 20 0 0 1 38-10 16 16 0 0 1 26 11 13 13 0 0 1 13 13v11Z" fill="#CDEBDD" stroke="#21806A" stroke-width="3"/>']
                             ]).map(([label, drawing]) => '<figure style="margin:0;text-align:center"><svg viewBox="0 0 120 76" width="120" height="76" style="display:block;width:100%;height:auto;background:#F4F6F8;border-radius:8px" aria-hidden="true">' + drawing + '</svg><figcaption>' + label + '</figcaption></figure>').join('')
-                            + '</div><p>请先在现场确认该处属于误识别，且机器人可安全通行。</p></details>' : '')
+                            + '</div><p>请先在现场确认该处属于误识别，且机器人可安全通行。</p></div>' : '')
+                        + '</div><div class="lp-editor-section">'
+                        + '<div class="lp-editor-label">关闭项</div>'
                         + '<div class="lp-editor-switches">';
                     switches.forEach(([key, label]) => {
                         html += '<button class="lp-editor-switch ' + (el.properties?.[key] ? 'active' : '') + '" data-layer-edit-prop="' + key + '" data-value="' + (!el.properties?.[key]) + '"><span>' + label + '</span></button>';
@@ -21234,37 +21928,20 @@
                 return Math.round(((numeric % 360) + 360) % 360);
             }
 
-            renderPointAngleGuide(el) {
+            renderPointAngleGuide(el, color, frontOffset = 20 * this.state.zoom) {
                 const usesRobotHeading = el.type === 'return-point' || this.isElevatorRidePoint(el);
                 const current = this.normalizeHeading(el.rotation + (usesRobotHeading ? 0 : 90));
-                const start = this.normalizeHeading(this.state.pointRotationStart ?? current);
-                let delta = current - start;
-                if (delta > 180) delta -= 360;
-                if (delta < -180) delta += 360;
-                const pointAt = (angle, radius = 68) => {
-                    const radians = (angle - 90) * Math.PI / 180;
-                    return { x:90 + Math.cos(radians) * radius, y:90 + Math.sin(radians) * radius };
-                };
-                const ticks = Array.from({ length:36 }, (_, index) => {
-                    const angle = start + index * 10;
-                    const major = index % 3 === 0;
-                    const outer = pointAt(angle, 82);
-                    const inner = pointAt(angle, major ? 71 : 77);
-                    return `<line class="guide-tick ${major ? 'major' : ''}" x1="${outer.x.toFixed(2)}" y1="${outer.y.toFixed(2)}" x2="${inner.x.toFixed(2)}" y2="${inner.y.toFixed(2)}"/>`;
-                }).join('');
-                const arcStartPoint = pointAt(start, 74);
-                const arcCurrentPoint = pointAt(current, 74);
-                const startPoint = pointAt(start, 82);
-                const startLabelPoint = pointAt(start, 98);
-                const currentPoint = pointAt(current, 106);
-                const arc = delta === 0 ? '' : `<path class="guide-arc" d="M ${arcStartPoint.x.toFixed(2)} ${arcStartPoint.y.toFixed(2)} A 74 74 0 ${Math.abs(delta) === 180 ? 1 : 0} ${delta > 0 ? 1 : 0} ${arcCurrentPoint.x.toFixed(2)} ${arcCurrentPoint.y.toFixed(2)}"/>`;
-                const deltaCopy = `${delta > 0 ? '+' : ''}${delta}°`;
-                return `<div class="point-angle-guide" aria-hidden="true"><svg viewBox="0 0 180 180"><circle class="guide-ring" cx="90" cy="90" r="84"/>${ticks}${arc}<line class="guide-start" x1="90" y1="90" x2="${startPoint.x.toFixed(2)}" y2="${startPoint.y.toFixed(2)}"/><circle class="guide-start-dot" cx="${startPoint.x.toFixed(2)}" cy="${startPoint.y.toFixed(2)}" r="3.5"/><text class="guide-start-label" x="${startLabelPoint.x.toFixed(2)}" y="${(startLabelPoint.y + 3).toFixed(2)}">原方向</text><line class="guide-current" x1="90" y1="90" x2="${currentPoint.x.toFixed(2)}" y2="${currentPoint.y.toFixed(2)}"/><circle class="guide-dot" cx="${currentPoint.x.toFixed(2)}" cy="${currentPoint.y.toFixed(2)}" r="4.5"/></svg></div><div class="point-angle-readout" role="status" aria-label="较原方向 ${deltaCopy}"><strong>${deltaCopy}</strong></div>`;
+                return `<span class="point-angle-guide" aria-hidden="true" style="color:${color};--point-heading-offset:${frontOffset + 2}px;transform:rotate(${current}deg)"></span>`;
             }
 
             matchGate() {
                 const el = this.state.elements.find(e => e.id === this.state.layerEditId);
                 if (!el || el.type !== 'gate') return;
+                const placementError = this.getPointPlacementValidation(el);
+                if (placementError) {
+                    this.showLayerEditorToast(placementError);
+                    return;
+                }
                 const gateIdInput = document.getElementById('gateId');
                 const gateId = gateIdInput?.value.trim();
                 if (!gateId) {
@@ -21524,11 +22201,26 @@
                         this.flashElevatorStepError('请先将机器人推至待梯位置后，点击下方[[locator]]定位按钮添加待梯点。', 3200);
                         return;
                     }
+                    const waitPoint = this.state.elements.find(el => el.id === elevator.properties.waitPoint);
+                    const waitError = this.getPointPlacementValidation(waitPoint);
+                    if (waitError) {
+                        this.flashElevatorStepError(waitError);
+                        return;
+                    }
                     this.gotoElevatorMapStep(3);
                     return;
                 }
                 if (!elevator.properties?.ridePoint) {
                     this.flashElevatorStepError('请先将机器人推至乘梯位置后，点击下方[[locator]]定位按钮添加乘梯点。', 3200);
+                    return;
+                }
+                const elevatorPoints = [elevator.properties.waitPoint, elevator.properties.ridePoint];
+                for (const [index, pointId] of elevatorPoints.entries()) {
+                    const point = this.state.elements.find(el => el.id === pointId);
+                    const error = this.getPointPlacementValidation(point);
+                    if (!error) continue;
+                    this.gotoElevatorMapStep(index === 0 ? 2 : 3);
+                    this.flashElevatorStepError(error);
                     return;
                 }
                 if (!this.isElevatorConfigurationComplete(elevator)) {
@@ -22026,6 +22718,12 @@
             confirmWebMapSwitchMove(id) {
                 const el = this.state.elements.find(item => item.id === id && item.type === 'map-switch');
                 if (!el || this._webMapSwitchMoveSnapshot?.id !== id) return;
+                const placementError = this.getPointPlacementValidation(el);
+                if (placementError) {
+                    this.cancelWebMapSwitchMove(id);
+                    this.flashTopToast(placementError, 2200);
+                    return;
+                }
                 this._webMapSwitchMoveSnapshot = null;
                 this.saveState();
                 this.updateLayers();
@@ -22384,8 +23082,48 @@
                 this.showTopToast('清洁区域过大可能影响规划，建议缩小。', 3200);
             }
 
+            getTeachingRouteAnchors(el) {
+                const points = this.getAnchors(el);
+                return el.closed && points.length > 2 ? [...points, points[0]] : points;
+            }
+
+            getTeachingRoutePoints(el) {
+                const points = this.getTeachingRouteAnchors(el);
+                return el.controls?.length ? this.sampleCurvePath(points, el.controls, 12) : points;
+            }
+
+            getTeachingRouteValidation(points) {
+                return window.CR_MAP_META.teachingRouteConflict(this, points, this.getPcRobotMapSize(1).width);
+            }
+
+            renderTeachingRouteConflicts(anchors, left, top, controls) {
+                const { zoom, panX, panY } = this.state;
+                const sections = window.CR_MAP_META.teachingRouteConflictSections(this, anchors, this.getPcRobotMapSize(1).width, controls);
+                const d = sections.map(section => section.map(({x,y}, index) =>
+                    `${index ? 'L' : 'M'}${x * zoom + panX - left},${y * zoom + panY - top}`).join(' ')).join(' ');
+                return d ? `<path class="pc-teaching-band" d="${d}" fill="none" stroke="var(--danger)" stroke-width="3.5" stroke-linecap="butt" stroke-linejoin="round" pointer-events="none"/>` : '';
+            }
+
+            updateTeachingRoutePreview(points) {
+                const error = this.getTeachingRouteValidation(points);
+                if (error !== this._teachingRoutePreviewError) {
+                    this._teachingRoutePreviewError = error;
+                    this.updateGlobalModeTip();
+                }
+                return error;
+            }
+
+            getPointPlacementValidation(el) {
+                if (el?.shape !== 'point') return '';
+                const pointType = el.elevatorPointKind === 'wait' ? '待梯点'
+                    : el.elevatorPointKind === 'ride' ? '乘梯点'
+                    : (TOOL_TYPES[el.type]?.name || '点位');
+                return window.CR_MAP_META.pointPlacementConflict(this, el, this.getPcRobotMapSize(1), pointType);
+            }
+
             getRealtimeValidationMessage(el) {
                 if (!el) return '';
+                if (el.shape === 'point') return this.getPointPlacementValidation(el);
                 if (this.getPenPathIntersections(el).length > 0) {
                     return '线条不可交叉，请调整交叉部分或删除该元素。';
                 }
@@ -22397,7 +23135,11 @@
 
             getPendingGeometryValidationMessage(el) {
                 if (!el) return '';
-                if (el.type === 'self-dump-wait-point') return this.getSelfDumpWaitPointValidation(el);
+                if (el.type === 'self-dump-wait-point') return this.getPointPlacementValidation(el) || this.getSelfDumpWaitPointValidation(el);
+                if (el.type === 'teaching-route') {
+                    const error = this.getTeachingRouteValidation(this.getTeachingRoutePoints(el));
+                    if (error) return error;
+                }
                 return this.getRealtimeValidationMessage(el);
             }
 
@@ -22411,10 +23153,10 @@
 
             getBlockingValidationMessage(el) {
                 if (!el) return '';
-                if (el.type === 'self-dump-wait-point') return this.getSelfDumpWaitPointValidation(el);
+                if (el.type === 'self-dump-wait-point') return this.getPointPlacementValidation(el) || this.getSelfDumpWaitPointValidation(el);
                 if (el.type === 'self-dump-station') {
-                    const invalidPoint = this.getSelfDumpWaitingPoints(el).find(point => this.getSelfDumpWaitPointValidation(point));
-                    if (invalidPoint) return this.getSelfDumpWaitPointValidation(invalidPoint);
+                    const error = this.getSelfDumpWaitingPoints(el).map(point => this.getPendingGeometryValidationMessage(point)).find(Boolean);
+                    if (error) return error;
                 }
                 const realtimeMessage = this.getRealtimeValidationMessage(el);
                 if (realtimeMessage) return realtimeMessage;
@@ -22447,7 +23189,9 @@
                 return audio;
             }
 
-            commitLayerEditor() {
+            commitLayerEditor(mapSwitchChangeConfirmed = false, parkingPreviewEditorConfirmed = false) {
+                const parkingFinish = this._layerEditorEntryContext?.kind === 'parking-finish';
+                if ((parkingFinish || this._layerEditorEntryContext?.kind === 'parking-rule') && !parkingPreviewEditorConfirmed) return false;
                 if (this._pcElementEdit && !this._pcConfirmingElement) {
                     if (this.blockUnconfirmedEditExit()) return false;
                     this.clearPcElementPanel();
@@ -22585,6 +23329,7 @@
                     // Keep the active parking lot so every later lane is stored as
                     // a child of the same parking lot instead of becoming a new item.
                     this.state.parkingDraftId = el.id;
+                    if (parkingFinish) this.commitParkingPreview(el);
                 }
                 const changedDuringPlanCheck = this.state.planCheckActive
                     && this._layerEditElementsSnapshot
@@ -22609,7 +23354,7 @@
                     this._mapSwitchBindingChanged = false;
                     this.showTopToast('多地图切换点绑定成功');
                 }
-                if (this._pcConfirmingElement) return true;
+                if (this._pcConfirmingElement || parkingPreviewEditorConfirmed) return true;
                 const invalidElement = this.state.elements.find(item => this.getBlockingValidationMessage(item));
                 if (invalidElement) {
                     this.focusBlockingElement(invalidElement);
@@ -22817,6 +23562,28 @@
                 }
             }
 
+            setPcRobotModels(models) {
+                const selected = Array.isArray(models)
+                    ? models.filter(model => Object.hasOwn(PC_ROBOT_MODELS, model))
+                    : [];
+                this.pcRobotModels = selected.length ? selected : ['cc1'];
+                this.render();
+                this.refreshActivePathPreview();
+            }
+
+            getPcRobotMapSize(zoom = this.state.zoom) {
+                const dimensions = (this.pcRobotModels ?? ['cc1']).map(model => PC_ROBOT_MODELS[model]);
+                const scale = 48 * zoom;
+                return {
+                    length: Math.max(...dimensions.map(({ length }) => length)) * scale,
+                    width: Math.max(...dimensions.map(({ width }) => width)) * scale
+                };
+            }
+
+            getPcTeachingBand(d, color, width, opacity = .18, pointerEvents = 'none') {
+                return `<path class="pc-teaching-band" d="${d}" fill="none" stroke="${color}" stroke-opacity="${opacity}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" pointer-events="${pointerEvents}"/>`;
+            }
+
             refreshActivePathPreview() {
                 const cursor = this.state.pathPreviewCursor;
                 if (!cursor) return;
@@ -22895,6 +23662,17 @@
                 this.showGlobalView();
             }
             resetReviewState() {
+                clearTimeout(this._parkingStepLoading);
+                this._parkingStepLoading = null;
+                this._parkingWorkflowBaseline = null;
+                this.state.parkingWorkflowActive = false;
+                this.state.parkingStep = 1;
+                this.state.parkingDraftId = null;
+                this.state.parkingSpacePreviewId = null;
+                this.state.parkingVehicleReview = null;
+                this.state.selectedParkingSpaceId = null;
+                this.closeParkingLaneGuide();
+                this.updateNoiseReviewUI();
                 this.closeMapMeasure();
                 this.closeFallRiskDrawGuide();
                 if (this.state.aiGenerationActive) this.cancelAiGeneration();
@@ -23040,6 +23818,7 @@
             }
 
             undo() {
+                if (this.state.currentTool === 'parking-lot' && this.state.parkingStep > 1) return;
                 if (this._pcElementEdit && this.blockUnconfirmedEditExit()) return;
                 if (this._pcElementEdit) this.clearPcElementPanel();
                 if (this.state.isPenDrawing) {
@@ -23061,6 +23840,7 @@
             }
 
             redo() {
+                if (this.state.currentTool === 'parking-lot' && this.state.parkingStep > 1) return;
                 if (this._pcElementEdit && this.blockUnconfirmedEditExit()) return;
                 if (this._pcElementEdit) this.clearPcElementPanel();
                 if (this.state.isPenDrawing) {
@@ -23192,6 +23972,23 @@
                 status.textContent = time ? '保存于 ' + this.formatMapDraftTime(time) : '';
             }
 
+            upgradePcParkingSnapshot(snapshot) {
+                const fields = JSON.parse(snapshot);
+                let changed = false;
+                for (const el of fields.elements) {
+                    if (el.type !== 'parking-lot' || el.parkingParentId
+                        || !el.properties?.firstLanePropertiesConfirmed || el.properties.parkingSpaceConfirmed === true) continue;
+                    if (!fields.elements.some(lane => lane.parkingParentId === el.id)) continue;
+                    const legacy = el.properties.parkingSpaceConfirmed === undefined;
+                    if (!legacy) continue;
+                    el.properties.parkingSpaceConfirmed = true;
+                    el.properties.confirmedParkingLanePolygons = fields.elements.filter(lane => lane.parkingParentId === el.id)
+                        .map(lane => this.getParkingLanePolygon(lane)).filter(points => points.length >= 3);
+                    changed = true;
+                }
+                return changed ? JSON.stringify(fields) : snapshot;
+            }
+
             applyMapDraftSnapshot(snapshot) {
                 const { name, ...fields } = JSON.parse(snapshot);
                 this.resetReviewState();
@@ -23283,9 +24080,38 @@
                 this._savedMap = JSON.stringify(saved);
             }
 
+            showMissingRequiredExit(labels, savedMapMissing, onExit = () => this.discardMapChanges()) {
+                const overlay = document.getElementById('confirmOverlay');
+                if (this._parkingExitConfirm) return;
+                const message = savedMapMissing
+                    ? '退出后，将不保存本次修改，且该地图不可创建和执行任务。'
+                    : '当前修改缺少必选元素，无法保存。退出后，本次修改不保存。';
+                this.showConfirm('必选元素未设置：' + labels.join('、') + '。', message, onExit, '退出', '继续编辑');
+                const exit = document.getElementById('confirmBtn');
+                const continueEditing = document.getElementById('confirmCancelBtn');
+                continueEditing.before(exit);
+                exit.classList.replace('primary', 'secondary');
+                continueEditing.classList.replace('secondary', 'primary');
+                this._parkingExitConfirm = true;
+                overlay.classList.add('parking-exit-confirm');
+                continueEditing.focus();
+            }
+
+            showUnsavedMapExit() {
+                const dialog = document.getElementById('unsavedMapDialog');
+                if (!dialog.open) dialog.showModal();
+            }
+
             confirmBack() {
-                if (this.hasUnconfirmedElementOperation() || this.captureMapChanges() !== this._savedMap) {
-                    document.getElementById('unsavedMapDialog').showModal();
+                const missing = this.getMissingRequiredMapElements();
+                const saved = JSON.parse(this._savedMap);
+                const savedMissing = this.getMissingRequiredMapElements(saved.elements);
+                if (missing.length) {
+                    this.showMissingRequiredExit(missing.map(item => item.label), savedMissing.length > 0);
+                    return;
+                }
+                if (this.state.parkingStep > 1 || this.hasUnconfirmedElementOperation() || this.captureMapChanges() !== this._savedMap) {
+                    this.showUnsavedMapExit();
                     return;
                 }
                 this.showMapList();
@@ -23325,15 +24151,19 @@
                 this.save();
                 this._pcSaveAndExit = false;
             }
-            getMissingRequiredMapElements() {
+            getMissingRequiredMapElements(elements = this.state.elements) {
                 const requirements = [
-                    { type:'parking-lot', label:'车道', match:el => el.type === 'parking-lot' && !el.parkingParentId },
+                    { type:'parking-lot', label:'停车场', match:el => el.type === 'parking-lot' && !el.parkingParentId && el.properties?.parkingSpaceConfirmed === true },
                     { type:'clean', label:'清洁区域', match:el => el.type === 'clean' },
                     { type:'return-point', label:'返航点', match:el => el.type === 'return-point' }
                 ];
-                return requirements.filter(requirement => !this.state.elements.some(requirement.match));
+                return requirements.filter(requirement => !elements.some(requirement.match));
             }
             save() {
+                if (this.blockParkingStepExit()) {
+                    this._pcSaveAndExit = false;
+                    return;
+                }
                 if (document.documentElement.classList.contains('web-embed')) this.closeMapMeasure();
                 if (this.state.edgePathEditActive) {
                     this.showTopToast('请先点击“✓”确认或点击“×”取消当前操作', 2400);
@@ -23370,6 +24200,12 @@
                     if (validationMessage === '线条不可交叉，请调整交叉部分或删除该元素。') {
                         this.flashTopToast(validationMessage, 2200);
                     }
+                    return;
+                }
+                for (const route of this.state.elements.filter(el => el.type === 'teaching-route')) {
+                    const error = this.getTeachingRouteValidation(this.getTeachingRoutePoints(route));
+                    if (!error) continue;
+                    this.flashTopToast(error, 2600);
                     return;
                 }
                 const missingRequired = this.getMissingRequiredMapElements();
@@ -23626,6 +24462,17 @@
                 this.completeMapSave();
             }
             completeMapSave() {
+                if (this.blockParkingStepExit()) return;
+                const unfinished = this.state.elements.find(el => el.type === 'parking-lot' && !el.parkingParentId
+                    && (!el.properties?.parkingSpaceConfirmed
+                        || JSON.stringify(el.properties.confirmedParkingLanePolygons) !== JSON.stringify(this.getParkingSpaceLanePolygons(el))));
+                if (unfinished) {
+                    this._pcSaveAndExit = false;
+                    const lane = this.getParkingLanes(unfinished)[0];
+                    if (lane) this.selectLayerElement(lane.id);
+                    this.showTopToast('请先完成停车场配置', 2200);
+                    return;
+                }
                 const snapshot = this.captureMapChanges();
                 const time = Date.now();
                 try {
@@ -23706,6 +24553,15 @@
             }
             closeConfirm() {
                 const overlay = document.getElementById('confirmOverlay');
+                if (this._parkingExitConfirm) {
+                    const exit = document.getElementById('confirmBtn');
+                    const continueEditing = document.getElementById('confirmCancelBtn');
+                    exit.before(continueEditing);
+                    exit.classList.replace('secondary', 'primary');
+                    continueEditing.classList.replace('primary', 'secondary');
+                    this._parkingExitConfirm = false;
+                    overlay.classList.remove('parking-exit-confirm');
+                }
                 const showStationAdded = !!this._selfDumpWaitPromptPending;
                 const cancelCb = this._confirmCancelCb;
                 this._selfDumpWaitPromptPending = false;
@@ -24127,12 +24983,14 @@
         try { pcSaved = JSON.parse(localStorage.getItem(pcStorageKey)); } catch {}
         app.addElement('clean','rect',430,310,220,145);
         const lane = app.addElement('parking-lot','rect',700,340,220,118);
-        Object.assign(app.getParkingParent(lane).properties,{pending:false,firstLanePropertiesConfirmed:true});
+        const parking = app.getParkingParent(lane);
+        Object.assign(parking.properties, { pending:false, firstLanePropertiesConfirmed:true, parkingSpaceConfirmed:true,
+            confirmedParkingLanePolygons:app.getParkingSpaceLanePolygons(parking) });
         app.addElement('return-point','point',420,540,0,0);
         const pcCloudSnapshot = app.captureMapChanges();
         if (typeof pcSaved?.snapshot === 'string') {
-            app._savedMap = pcSaved.snapshot;
-            app.applyMapDraftSnapshot(pcSaved.snapshot);
+            app._savedMap = app.upgradePcParkingSnapshot(pcSaved.snapshot);
+            app.applyMapDraftSnapshot(app._savedMap);
         } else {
             app._savedMap = pcCloudSnapshot;
             app.saveState();
@@ -24146,6 +25004,7 @@
             if (event.source !== window.parent) return;
             if (event.data?.type === 'pc-map-editor-back') app.confirmBack();
             if (event.data?.type === 'pc-map-editor-open-meta') app.openMapMetaEditor();
+            if (event.data?.type === 'pc-map-editor-model' && event.data.mapId === pcMapId) app.setPcRobotModels(event.data.models);
             if (event.data?.type !== 'pc-map-editor-command' || !['save','publish'].includes(event.data.action)) return;
             app._pcMapAction = event.data.action;
             app.save();
