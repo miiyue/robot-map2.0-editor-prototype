@@ -73,7 +73,7 @@
     sweepMode:'std', carpet:'pure', spec:'jump', washMode:'wstd', washSpec:'strong',
     lv:{brush:'std',suction:'std',dustbrush:'std',disk:'std',press:'std',water:'mid'},
     sw:{brush:true,suction:true,dustbrush:true,disk:true,press:true,water:true,detergL:false,detergR:false},
-    rep:'daily', days:[0,1,2,3,4,5,6], dates:null, time:'09:00', timeStart:'09:00', timeEnd:'19:00', schedBind:[], schedBindFloor:null, bindOpen:false, workMode:'cover',
+    rep:'daily', days:[0,1,2,3,4,5,6], dates:null, time:'09:00', timeStart:'09:00', schedBind:[], schedBindFloor:null, bindOpen:false, workMode:'cover',
     repeatDur:{on:false, h:0, m:30}, taskWindow:{on:false, min:30}, taskName:'',
     adv:{obsH:true, obsHVal:7.5, ai:false, cleaner:false}, advOpen:false,
     taskLabel:'洗地 · 1F 大厅', taskArea:118, taskMin:42, taskWater:12,
@@ -1067,10 +1067,7 @@
     renderHub();
     renderPinQueue();
     renderTasks();
-    $$('#simState button').forEach(function(b){
-      b.classList.toggle('on', b.getAttribute('data-s') === S.status);
-      b.classList.toggle('warn', b.getAttribute('data-s') === 'fault');
-    });
+
   }
   /* ---------- 任务动作 ---------- */
   function startTask(label, area, min, water, tplId){
@@ -1079,24 +1076,6 @@
     S.taskLabel=label; S.taskArea=area; S.taskMin=min; S.taskWater=water;
     renderAll();
     $('#btnPauseTop').textContent = '暂停';
-  }
-
-  function setStatus(st){
-    if(st === 'idle'){
-      S.activeTplId = null;
-      S.status='idle'; S.paused=false; S.progress=0; S.wasRun=false;
-    } else if(st === 'running'){
-      if(S.status !== 'running'){ S.activeTplId = null; S.progress=0; S.wasRun=true; }
-      S.status='running'; S.paused=false;
-      S.taskLabel = S.type ? (TYPE[S.type] + ' · ' + (S.zone==='all'?'全部区域':zoneOf().n)) : '洗地 · 1F 大厅';
-      var e = est(); S.taskArea=e.sqm; S.taskMin=e.min; S.taskWater=e.water;
-    } else if(st === 'fault'){
-      if(S.status === 'running') pushHistory('fault', '污水箱已满，任务自动中断', S.progress);
-      else S.wasRun=false;
-      S.status='fault'; S.paused=true;
-      if(S.wasRun){ S.taskArea = S.taskArea || 118; S.taskMin = S.taskMin || 42; }
-    }
-    renderAll();
   }
 
   /* ---------- 事件 ---------- */
@@ -1264,14 +1243,21 @@
   }
   function schedDraftReset(){
     S.rep = 'daily'; S.days = [0,1,2,3,4,5,6]; S.dates = null;
-    S.time = '09:00'; S.timeStart = '09:00'; S.timeEnd = '19:00';
+    S.time = '09:00'; S.timeStart = '09:00';
     S.workMode = 'cover';
     S.schedBind = []; S.schedBindFloor = null; S.bindOpen = false;
     S.repeatDur = {on:false, h:0, m:30}; S.taskWindow = {on:false, min:30};
     if(typeof paintNp === 'function') paintNp();
   }
   function paintWorkMode(){
-    $$('#wmSeg .chip2').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-v') === S.workMode); });
+    $$('#wmSeg .chip2').forEach(function(b){
+      var selected = b.dataset.v === S.workMode;
+      b.classList.toggle('on', selected);
+      b.setAttribute('aria-pressed', String(selected));
+    });
+    $('#schedWorkModeHelp').textContent = S.workMode === 'patrol'
+      ? '在所有清洁区域巡检一次，自动识别并清理沿途脏污。'
+      : '清洁所选任务中的全部清洁区域。';
   }
   $('#wmSeg').addEventListener('click', function(e){
     var b = e.target.closest('.chip2'); if(!b) return;
@@ -1337,9 +1323,12 @@
   /* 云端任务页只展示尚未下载到本机的云端任务；下载后自动进入本机任务 */
   function sharedVisible(t){ return isCloudTask(t); }
   var SCH = [
-    {id:'c1', name:'开档前洗地',   time:'09:00', timeEnd:'11:00', rep:'daily', type:'wash',  sub:'wstd', floor:'1F', zone:'all',  bindId:'n3', on:true,  last:'今天 09:00'},
-    {id:'c2', name:'午后餐区扫地', time:'14:00', timeEnd:'15:00', rep:'work',  days:[1,2,3,4,5], type:'sweep', sub:'std',  floor:'2F', zone:'hall', bindId:'n1', on:true,  last:'昨天 14:00'},
-    {id:'c3', name:'闭店全场洗地', time:'22:00', timeEnd:'23:30', rep:'daily', type:'wash',  sub:'wstd', floor:'1F', zone:'all',  bindId:'n3', on:false, last:'10-31 22:00'}
+    {id:'c1', name:'开档前洗地',   time:'09:00', rep:'daily', type:'wash',  sub:'wstd', floor:'1F', zone:'all',  bindId:'n3', on:true,  last:'今天 09:00'},
+    {id:'c2', name:'午后餐区扫地', time:'14:00', rep:'work',  days:[1,2,3,4,5], type:'sweep', sub:'std',  floor:'2F', zone:'hall', bindId:'n1', on:true,  last:'昨天 14:00'},
+    {id:'c3', name:'闭店全场洗地', time:'22:00', rep:'daily', type:'wash',  sub:'wstd', floor:'1F', zone:'all',  bindId:'n3', on:false, last:'10-31 22:00', binds:[
+      {id:'n3', name:'闭店全场洗地', type:'wash', sub:'wstd', floor:'1F', zone:'all'},
+      {...TPL.find(function(task){ return task.id === 'n2'; })}
+    ]}
   ];
   var QUEUE = [];
   /* 历史任务：执行结束的任务自动进这里；已完成可打开清洁报告 */
@@ -1532,6 +1521,17 @@
   }
   function renderTkList(host){
     var el = document.getElementById(host || tkHost); if(!el) return;
+    if(tkTab === 'sch'){
+      var showCards = schView === 'cal';
+      $$('#tkViewIcon,#schPageView').forEach(function(button){
+        var label = showCards ? '切换到卡片视图' : '切换到日历视图';
+        button.setAttribute('aria-label', label);
+        button.title = label;
+        button.querySelector('svg').innerHTML = showCards
+          ? '<rect x="3.5" y="4" width="17" height="6.5" rx="1.5"/><rect x="3.5" y="13.5" width="17" height="6.5" rx="1.5"/>'
+          : '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 9h17M8 4.5v4.5M16 4.5v4.5"/>';
+      });
+    }
     el.innerHTML = tkTab === 'tpl' ? tplListHTML(el.id === 'tplList')
       : (tkTab === 'sch' ? (schView === 'cal' ? schCalHTML() : schListHTML()) : hisListHTML());
     el.classList.toggle('sel-mode', tkSel.mode && (tkTab === 'tpl' || tkTab === 'sch'));
@@ -1572,16 +1572,20 @@
     renderTkList();
   }
   function doDeleteIds(ids){
-    if(tkTab === 'tpl') TPL = TPL.filter(function(x){ return ids.indexOf(x.id) < 0; });
+    if(tkTab === 'tpl'){
+      TPL = TPL.filter(function(x){ return !ids.includes(x.id); });
+      FAVS = FAVS.filter(function(id){ return !ids.includes(id); });
+      saveFavs();
+    }
     else SCH = SCH.filter(function(x){ return ids.indexOf(x.id) < 0; });
     ids.forEach(function(id){ delete tkSel.set[id]; });
     refreshCurrentList(); renderHub();
-    toast('已删除 ' + ids.length + ' 项');
+    toast(ids.length === 1 ? '任务已删除' : '已删除 ' + ids.length + ' 个任务');
   }
-  function tkDeleteIds(ids){
+  function tkDeleteIds(ids, name){
     ids = ids.filter(Boolean);
     if(!ids.length) return;
-    askConfirm('确认删除', '将删除 ' + ids.length + ' 个任务，删除后无法恢复。', '删除', function(){ doDeleteIds(ids); });
+    askConfirm('确认删除', (name ? '将删除「' + name + '」' : '将删除 ' + ids.length + ' 个任务') + '，删除后无法恢复。', '删除', function(){ doDeleteIds(ids); });
   }
   function hisListHTML(){
     var kw = tkFlt.kw.toLowerCase();
@@ -1638,6 +1642,30 @@
       return true;
     });
   }
+  function tplMapLabel(t){
+    var map = t.areaMap ? mapById(t.areaMap) : null;
+    return map && Array.isArray(t.areas)
+      ? map.name + ' · ' + t.areas.length + ' 个区域'
+      : t.floor + ' ' + zoneName(t.floor, t.zone) + ' · 返航点 1';
+  }
+  function tplCardHTML(t, controls){
+    var mt = modeText(t).split(' · ');
+    var modeLabel = mt.length > 1 ? (mt[0] + '（' + mt[1] + '）') : mt[0];
+    var modeIcon = t.type === 'wash' ? ICO_TPL_WASH : ICO_TPL_SWEEP;
+    var estimate = estOf(t);
+    var hours = Math.floor(estimate.min / 60);
+    var minutes = estimate.min % 60;
+    var duration = (hours ? hours + '小时' : '') + (minutes || !hours ? minutes + '分' : '');
+    return '<div class="tk-card tpl-card' + (controls.classes || '') + '" data-tid="' + t.id + '">'
+      + '<span class="tpl-ico" aria-hidden="true">' + modeIcon + '</span>'
+      + '<div class="tpl-heading"><div class="tpl-title-group"><div class="tpl-name"><b>' + t.name + '</b>'
+      + '</div><div class="tpl-map"><span>' + (controls.mapLabel || tplMapLabel(t)) + '</span>' + (controls.status || '') + '</div></div>'
+      + (controls.more || '') + '</div>'
+      + '<div class="tpl-meta"><span class="tpl-mode">' + modeIcon + modeLabel + '</span>'
+      + '<span>' + ICO_TPL_CLOCK + duration + '</span>'
+      + '<span>' + ICO_TPL_AREA + Math.round(estimate.sqm) + ' m²</span></div>'
+      + (controls.favorite || '') + (controls.primary ? '<div class="tpl-actions">' + controls.primary + '</div>' : '') + '</div>';
+  }
   function tplListHTML(standalone){
     var nShared = TPL.filter(sharedVisible).length;
     var nLocal = TPL.filter(isLocalTask).length;
@@ -1657,92 +1685,60 @@
       ? '与云端任务为同一门店下同机型的共享任务，下载后可在本机进行使用。'
       : (tkFlt.own === 'local'
         ? '若机器人端删除了任务，该列表也会同步删除'
-        : '收藏的清洁任务，便于快速查找与启动');
-    h += '<div class="tk-flt-note">' + ownNote + '</div>';
-    if(standalone && tkFlt.own === 'shared' && !nShared){
-      return h + '<div class="tk-card"><div class="tk-empty"><b>暂无可下载的云端任务</b></div></div>';
-    }
-    if(!TPL.length){
-      h += '<div class="tk-card"><div class="tk-empty"><b>还没有清洁任务</b><span>点右上角 + 新建一个</span></div></div>';
-      return h;
+        : '');
+    if(ownNote) h += '<div class="tk-flt-note">' + ownNote + '</div>';
+    var counts = {local:nLocal, shared:nShared, fav:nFav};
+    if(!counts[tkFlt.own]){
+      return h + '<div class="tpl-empty-state"><svg viewBox="0 0 96 80" aria-hidden="true" focusable="false">'
+        + '<ellipse cx="48" cy="69" rx="31" ry="6" fill="#e1e9f5"/>'
+        + '<rect x="27" y="13" width="42" height="52" rx="9" fill="#fff" stroke="#a8c6ee" stroke-width="2"/>'
+        + '<rect x="37" y="9" width="22" height="12" rx="5" fill="#dceafe" stroke="#a8c6ee" stroke-width="2"/>'
+        + '<path d="M37 34h22M37 43h17M37 52h12" stroke="#c1d4ee" stroke-width="3" stroke-linecap="round"/>'
+        + '<path d="M17 28v8m-4-4h8m56 15v8m-4-4h8" stroke="#a5c8fb" stroke-width="2" stroke-linecap="round"/>'
+        + '</svg><p>暂无任务</p></div>';
     }
     if(!list.length){ return h + fltEmptyHTML(); }
     list.forEach(function(t){
       var picked = !!tkSel.set[t.id];
-      var mt = modeText(t).split(' · ');
-      var modeLabel = mt.length > 1 ? (mt[0] + '（' + mt[1] + '）') : mt[0];
       var fav = isFav(t);
-      var cloudLock = isCloudTask(t); /* 未下载到本机：编辑 / 启动不可用 */
-      var badge = t.shared ? '<span class="tk-tag cloud" title="来自云端的任务">云端</span>' : '';
-      var modeIcon = t.type === 'wash' ? ICO_TPL_WASH : ICO_TPL_SWEEP;
-      var estimate = estOf(t);
-      var map = t.areaMap ? mapById(t.areaMap) : null;
-      var mapLabel = map ? map.name + ' · ' + t.areas.length + ' 个区域' : t.floor + ' ' + zoneName(t.floor, t.zone) + ' · 返航点 1';
-      var hours = Math.floor(estimate.min / 60);
-      var minutes = estimate.min % 60;
-      var duration = (hours ? hours + '小时' : '') + (minutes || !hours ? minutes + '分' : '');
+      var cloudLock = isCloudTask(t);
       var active = S.activeTplId === t.id && tkBusy();
       var status = S.status === 'fault' ? '需处理' : (S.paused ? '已暂停' : '任务中');
+      var runLabel = active ? (S.paused ? '继续' : '暂停') : '开始';
       var primary = cloudLock
         ? '<button class="tk-btn dl" data-cdl aria-label="下载到本机">' + ICO_TPL_CLOUD_DL + '下载</button>'
         : '<button class="tk-btn pri tpl-run" data-ta="' + (active ? 'pause' : 'run') + '"'
           + (active && S.status === 'fault' ? ' disabled' : '')
           + ' aria-label="' + (active ? (S.paused ? '继续任务' : '暂停任务') : '启动任务') + '">'
-          + (active && !S.paused ? ICO_TPL_PAUSE : ICO_TPL_PLAY) + '</button>';
+          + (active && !S.paused ? ICO_TPL_PAUSE : ICO_TPL_PLAY) + runLabel + '</button>';
+      var statusAction = active ? '<button class="tpl-text-action" data-ta="detail">' + status + ' ›</button>' : '';
+      var more = cloudLock ? '' : '<details class="tpl-more"><summary aria-label="更多任务操作"><span aria-hidden="true">···</span></summary>'
+        + '<div class="tpl-menu"><button type="button" data-ta="edit">编辑任务</button>'
+        + '<button type="button" class="danger" data-ta="delete">删除任务</button></div></details>';
+      var favorite = '<button type="button" class="tpl-fav-mark' + (fav ? ' on' : '') + '" data-fav aria-pressed="' + fav
+        + '" aria-label="收藏任务" title="' + (fav ? '取消收藏' : '收藏任务') + '">' + ICO_TPL_STAR + '</button>';
       h += '<div class="sw-wrap tpl-wrap' + (picked ? ' sel' : '') + '" data-kind="tpl" data-id="' + t.id + '">'
-        + '<button class="sw-del" data-swdel="tpl" aria-label="删除"><svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13"/></svg>删除</button>'
         + '<div class="sw-body"><span class="sw-check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>'
-        + '<div class="tk-card tpl-card" data-tid="' + t.id + '">'
-        + '<span class="tpl-ico" role="img" aria-label="' + (t.type === 'wash' ? '洗地' : '扫地') + '">' + modeIcon + '</span>'
-        + '<div class="tpl-heading"><div class="tpl-name"><b>' + t.name + '</b>' + badge + '</div>'
-        + '<div class="tpl-heading-actions">'
-        + (cloudLock ? '' : '<button class="tpl-text-action" data-ta="edit">编辑</button>')
-        + (active ? '<button class="tpl-text-action" data-ta="detail">' + status + ' <span aria-hidden="true">›</span></button>' : '')
-        + '</div></div><div class="tpl-map">' + mapLabel + '</div>'
-        + '<div class="tpl-meta"><span class="tpl-mode">' + modeIcon + modeLabel + '</span>'
-        + '<span>' + ICO_TPL_CLOCK + duration + '</span>'
-        + '<span>' + ICO_TPL_AREA + Math.round(estimate.sqm) + ' m²</span></div>'
-        + '<button class="tpl-fav' + (fav ? ' on' : '') + '" data-fav aria-pressed="' + fav
-        + '" aria-label="' + (fav ? '取消收藏' : '收藏任务') + '">' + ICO_TPL_STAR + '</button>'
-        + '<div class="tpl-actions">' + primary + '</div></div></div></div>';
+        + tplCardHTML(t, {primary:primary, status:statusAction, more:more, favorite:favorite}) + '</div></div>';
     });
     return h;
   }
   /* 定时任务：启用状态分段（全部/已启用/未启用） */
   var schOnFlt = 'all';
-  var ICO_SWEEP = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><path d="M12 4.5V2.6M12 21.4v-1.9M4.5 12H2.6M21.4 12h-1.9"/></svg>';
-  var ICO_WASH = '<svg viewBox="0 0 24 24"><path d="M4 14.5c2.1 0 2.5-1.3 4.2-1.3s2.1 1.3 4.2 1.3 2.1-1.3 4.2-1.3 1.7 1 2.6 1.2"/><path d="M7 11V6.5a3 3 0 0 1 3-3h4a3 3 0 0 1 3 3V11"/></svg>';
-  var ICO_CLOCK = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.6V12l3 1.8"/></svg>';
-  var ICO_AREA = '<svg viewBox="0 0 24 24"><path d="M5 5.5h14v13H5z"/><path d="M8 9h8M8 12h8M8 15h5"/></svg>';
   function schSegHTML(){
     var l = [['all','全部'],['on','已启用'],['off','未启用']];
     return '<div class="sgmt">' + l.map(function(x){
       return '<button data-schon="' + x[0] + '" class="' + (schOnFlt === x[0] ? 'on' : '') + '">' + x[1] + '</button>';
     }).join('') + '</div>';
   }
-  function schTaskCard(s){
-    var ic = s.type === 'wash' ? ICO_WASH : ICO_SWEEP;
-    return '<div class="sch-task" data-sid="' + s.id + '">'
-      + '<span class="st-ic">' + ic + '</span>'
-      + '<div class="st-m"><b>' + s.name + '</b><small>' + s.floor + ' ' + zoneName(s.floor, s.zone) + '</small>'
-      + '<div class="st-meta"><span>' + ICO_SWEEP + modeText(s) + '</span><span>' + ICO_CLOCK + estOf(s).min + ' min</span><span>' + ICO_AREA + Math.round(estOf(s).sqm) + ' m²</span></div></div>'
-      + '</div>';
-  }
-  function relTimeText(s){
-    if(!s.time) return '';
-    var hh = parseInt(s.time.split(':')[0], 10), mm = parseInt(s.time.split(':')[1], 10) || 0;
-    var d = new Date(), nowH = d.getHours(), nowM = d.getMinutes();
-    var diff = (hh * 60 + mm) - (nowH * 60 + nowM);
-    if(diff < 0) diff += 1440;
-    if(diff < 60) return diff + ' 分钟后';
-    if(diff < 1440) return Math.floor(diff / 60) + ' 小时后';
-    return Math.floor(diff / 1440) + ' 天后';
+  function schedTaskNames(schedule){
+    return schedule.binds?.length ? schedule.binds.map(function(task){ return task.name; }).join('、') : schedule.name;
   }
   function schListHTML(){
     var kw = tkFlt.kw.toLowerCase();
     var list = SCH.filter(function(s){
-      var tw = s.time + (s.timeEnd ? '–' + s.timeEnd : '');
-      if(kw && s.name.toLowerCase().indexOf(kw) < 0 && tw.indexOf(kw) < 0 && (REPN[s.rep] || '').indexOf(kw) < 0 && schedRepText(s).indexOf(kw) < 0) return false;
+      var tw = s.time;
+      if(kw && schedTaskNames(s).toLowerCase().indexOf(kw) < 0 && tw.indexOf(kw) < 0 && (REPN[s.rep] || '').indexOf(kw) < 0 && schedRepText(s).indexOf(kw) < 0) return false;
       if(schOnFlt === 'on' && !s.on) return false;
       if(schOnFlt === 'off' && s.on) return false;
       return true;
@@ -1753,26 +1749,22 @@
       return h + '<div class="tk-card"><div class="tk-empty"><b>还没有定时任务</b><span>点右上角 + 新建定时任务</span></div></div>';
     }
     if(!list.length){ return h + fltEmptyHTML(); }
-    /* 按执行时间段分组 */
-    var groups = {};
-    list.forEach(function(s){
-      var key = s.time + (s.timeEnd ? '–' + s.timeEnd : '');
-      (groups[key] = groups[key] || []).push(s);
-    });
-    Object.keys(groups).sort(function(a, b){ return a.localeCompare(b); }).forEach(function(key){
-      var arr = groups[key], first = arr[0];
-      var allOn = arr.every(function(x){ return x.on; });
-      var picked = arr.some(function(x){ return tkSel.set[x.id]; });
-      h += '<div class="sw-wrap' + (picked ? ' sel' : '') + '" data-kind="sch" data-ids="' + arr.map(function(x){ return x.id; }).join(',') + '">'
-        + '<button class="sw-del" data-swdel="sch" aria-label="删除"><svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13"/></svg>删除</button>'
+    list.sort(function(a, b){ return a.time.localeCompare(b.time); });
+    list.forEach(function(task){
+      var binds = task.binds?.length ? task.binds : [task];
+      var schedule = '<div><b>' + task.time + '</b><span>'
+        + schedRepText(task) + '</span></div>';
+      var more = '<details class="tpl-more"><summary aria-label="更多定时任务操作"><span aria-hidden="true">···</span></summary>'
+        + '<div class="tpl-menu"><button type="button" data-sa="edit">编辑任务</button>'
+        + '<button type="button" class="danger" data-sa="del">删除任务</button></div></details>';
+      var primary = '<button type="button" class="sw' + (task.on ? ' on' : '') + '" data-sa="sw" role="switch" aria-checked="' + !!task.on + '" aria-label="启用定时任务"></button>';
+      h += '<div class="sw-wrap tpl-wrap' + (tkSel.set[task.id] ? ' sel' : '') + '" data-kind="sch" data-ids="' + task.id + '">'
         + '<div class="sw-body"><span class="sw-check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>'
-        + '<div class="sch-group">'
-        + '<div class="sch-gh" data-sid="' + first.id + '"><div class="sch-gh-t"><b>' + key + '</b><span>' + schedRepText(first) + ' · ' + arr.length + ' 个任务</span></div>'
-        + '<span class="tk-hint" style="margin:0;font-size:10px;color:var(--sub2)">' + relTimeText(first) + '</span>'
-        + '<button class="tk-ic" data-sa="edit" aria-label="编辑定时任务" title="编辑定时任务"><svg viewBox="0 0 24 24"><path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17z"/><path d="M13.5 6.5l3 3"/></svg></button>'
-        + '<button class="sw' + (allOn ? ' on' : '') + '" data-sa="grpsw" data-gkey="' + key.replace(/"/g, '&quot;') + '" aria-label="整组启用/关闭"></button></div>'
-        + '<div class="sch-tasks">' + arr.map(schTaskCard).join('') + '</div>'
-        + '</div></div></div>';
+        + '<div class="tk-card sched-task-card" data-sid="' + task.id + '">'
+        + '<div class="tpl-schedule">' + schedule + '<div class="sched-card-controls">' + primary + more + '</div></div>'
+        + '<ol class="sched-clean-list">' + binds.map(function(bind){
+          return '<li>' + tplCardHTML(bind, {classes:' sched-clean-card', mapLabel:bind.mapLabel}) + '</li>';
+        }).join('') + '</ol></div></div></div>';
     });
     return h;
   }
@@ -1797,10 +1789,11 @@
     var kw = tkFlt.kw.toLowerCase();
     var year = Math.floor(schCalMonth / 12), mon = schCalMonth % 12;
     var h = '<div class=" sch-cal">';
-    /* 月份 + 左右箭头 */
-    h += '<div class="sch-cal-m"><button data-calmo="-1" aria-label="上个月">‹</button>'
+    h += '<div class="sch-cal-m"><button type="button" data-calmo="-1" aria-label="上月"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>'
+      + '<button type="button" data-calday="-1">前一天</button>'
       + '<b>' + year + '.' + pad2(mon + 1) + '</b>'
-      + '<button data-calmo="1" aria-label="下个月">›</button></div>';
+      + '<button type="button" data-calday="1">后一天</button>'
+      + '<button type="button" data-calmo="1" aria-label="下月"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div>';
     /* 星期行 */
     h += '<div class="sch-cal-wk">' + ['日','一','二','三','四','五','六'].map(function(w){ return '<span>' + w + '</span>'; }).join('') + '</div>';
     /* 日期行：默认只显示选中日期所在周（一行）；展开后显示整月 */
@@ -1838,16 +1831,17 @@
     var dayTasks = SCH.filter(function(s){
       if(!schTaskOnDate(s, schCalDate)) return false;
       if(!s.on) return false;
-      var tw = s.time + (s.timeEnd ? '–' + s.timeEnd : '');
-      if(kw && s.name.toLowerCase().indexOf(kw) < 0 && tw.indexOf(kw) < 0 && schedRepText(s).indexOf(kw) < 0) return false;
+      var tw = s.time;
+      if(kw && schedTaskNames(s).toLowerCase().indexOf(kw) < 0 && tw.indexOf(kw) < 0 && schedRepText(s).indexOf(kw) < 0) return false;
       return true;
     }).sort(function(a, b){ return (a.time || '').localeCompare(b.time || ''); });
     h += '<div class="sch-tl">';
     for(var hh = 0; hh < 24; hh++){
       var inHour = dayTasks.filter(function(s){ return parseInt((s.time || '0').split(':')[0], 10) === hh; });
-      h += '<div class="sch-tl-row"><div class="sch-tl-h">' + pad2(hh) + ':00</div><div class="sch-tl-c">'
+      h += '<div class="sch-tl-row"><div class="sch-tl-h">' + pad2(hh) + ':00'
+        + (inHour.length ? '<i aria-hidden="true"></i>' : '') + '</div><div class="sch-tl-c">'
         + inHour.map(function(s){
-          return '<button class="sch-blk" data-sid="' + s.id + '" data-sa="edit">' + s.time + ' · ' + s.name + '</button>';
+          return '<button class="sch-blk" data-sid="' + s.id + '" data-sa="edit">' + s.time + ' · ' + schedTaskNames(s) + '</button>';
         }).join('') + '</div></div>';
     }
     h += '</div></div>';
@@ -2000,19 +1994,20 @@
   }
   function editSched(id){
     var s = SCH.filter(function(x){ return x.id === id; })[0]; if(!s) return;
+    scheduleNoCleanPreview = false;
     formOrigin = curScreen;
     scheduleEditId = id;
     exitTplEdit();
     applyCfg({type:s.type, sub:s.sub, spec:s.spec, floor:s.floor, zone:s.zone});
-    S.mode = 'sched'; S.taskName = s.name; S.rep = s.rep; S.time = s.timeStart || s.time;
-    S.timeStart = s.timeStart || s.time; S.timeEnd = s.timeEnd || '19:00';
+    S.mode = 'sched'; S.rep = s.rep; S.time = s.timeStart || s.time;
+    S.timeStart = s.timeStart || s.time;
     S.days = s.days ? s.days.slice() : (s.rep === 'work' ? [1,2,3,4,5] : [0,1,2,3,4,5,6]);
     S.dates = s.dates ? s.dates.slice() : null;
     S.workMode = s.workMode || 'cover';
     S.repeatDur = s.repeatDur ? {on:s.repeatDur.on, h:s.repeatDur.h, m:s.repeatDur.m} : {on:false, h:0, m:30};
     S.taskWindow = s.taskWindow ? {on:s.taskWindow.on, min:s.taskWindow.min} : {on:false, min:30};
     if(s.binds && s.binds.length){
-      S.schedBind = s.binds.map(function(x){ return {id:x.id, name:x.name, type:x.type, sub:x.sub, spec:x.spec, floor:x.floor, zone:x.zone, last:x.last, _uid:uid('b')}; });
+      S.schedBind = s.binds.map(function(task){ return {...task, _uid:uid('b')}; });
       S.schedBindFloor = S.schedBind[0].floor;
     } else {
       S.schedBind = [{id:s.bindId || 'cur', name:s.name, type:s.type, sub:s.sub, spec:s.spec, floor:s.floor, zone:s.zone, last:s.last, _uid:uid('b')}];
@@ -2021,13 +2016,16 @@
     S.bindOpen = false;
     renderAll(); openCreate('sched');
   }
-  function newTask(m){
+  function newTask(m, previewWithoutCleanTasks){
     formOrigin = curScreen;
     scheduleEditId = null;
     exitTplEdit();
     S.mode = m || 'normal';
     if(S.mode === 'pin'){ S.pin = null; S.pinLabel = ''; S.pinArea = 0; S.pinStain = ''; }
-    if(S.mode === 'sched') schedDraftReset();
+    if(S.mode === 'sched'){
+      scheduleNoCleanPreview = Boolean(previewWithoutCleanTasks);
+      schedDraftReset();
+    }
     if(S.mode === 'normal'){
       restoreArea({});
       loadCleanOptions({});
@@ -2037,15 +2035,31 @@
     renderAll();
     openCreate(S.mode);
   }
+  function openScheduleQuickClean(){
+    scheduleQuickClean = {origin:formOrigin, initial:formInitial, editId:scheduleEditId};
+    newTask('normal');
+  }
+  function returnFromScheduleQuickClean(task){
+    var context = scheduleQuickClean;
+    scheduleQuickClean = null;
+    formOrigin = context.origin;
+    scheduleEditId = context.editId;
+    exitTplEdit();
+    if(task){
+      scheduleNoCleanPreview = false;
+      S.schedBind = [{...task, _uid:uid('b')}];
+      S.schedBindFloor = task.floor;
+      renderTplBadge();
+      renderHub();
+    }
+    openCreate('sched');
+    formInitial = context.initial;
+  }
   /* ---------- 定时任务：iOS 风格滚轮时间 / 自定义日期日历 / 保存 ---------- */
   function scPad2(n){ return (n < 10 ? '0' : '') + n; }
   function scdISO(d){ return d.getFullYear() + '-' + scPad2(d.getMonth() + 1) + '-' + scPad2(d.getDate()); }
   function scdParse(s){ var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
   function scdnum(d){ return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
-  function twParts(kind){
-    var v = (kind === 'start' ? S.timeStart : S.timeEnd).split(':');
-    return {h:parseInt(v[0],10), m:parseInt(v[1],10)};
-  }
   function scMakeWheel(el, count, init, cb){
     var arr = [], i;
     for(i = 0; i < count; i++) arr.push(i);
@@ -2057,7 +2071,7 @@
         var k = Math.max(0, Math.min(count - 1, Math.round(el.scrollTop / 34)));
         if(el.scrollTop !== k * 34) el.scrollTop = k * 34;
         scPaintWheel(el, k);
-        cb(k);
+        if(cb) cb(k);
       }, 110);
     });
   }
@@ -2069,16 +2083,46 @@
     el.scrollTop = v * 34;
     scPaintWheel(el, v);
   }
-  var scSH = $('#scSH'), scSM = $('#scSM'), scEH = $('#scEH'), scEM = $('#scEM');
-  scMakeWheel(scSH, 24, 9, function(i){ S.timeStart = scPad2(i) + S.timeStart.slice(2); S.time = S.timeStart; });
-  scMakeWheel(scSM, 60, 0, function(i){ S.timeStart = S.timeStart.slice(0, 3) + scPad2(i); S.time = S.timeStart; });
-  scMakeWheel(scEH, 24, 19, function(i){ S.timeEnd = scPad2(i) + S.timeEnd.slice(2); });
-  scMakeWheel(scEM, 60, 0, function(i){ S.timeEnd = S.timeEnd.slice(0, 3) + scPad2(i); });
-  function paintWheels(){
-    var a = twParts('start'), b = twParts('end');
-    scWheelSet(scSH, a.h); scWheelSet(scSM, a.m);
-    scWheelSet(scEH, b.h); scWheelSet(scEM, b.m);
+  function scWheelValue(el){
+    return Math.max(0, Math.min(el.children.length - 1, Math.round(el.scrollTop / 34)));
   }
+  var scSH = $('#scSH'), scSM = $('#scSM');
+  scMakeWheel(scSH, 24, 9);
+  scMakeWheel(scSM, 60, 0);
+  var schedTimeTrigger = null;
+  function paintSchedTime(){
+    $('#schedTimeStart').textContent = S.timeStart;
+  }
+  function closeSchedTime(){
+    var mask = $('#schedTimeMask');
+    mask.classList.remove('on');
+    mask.inert = true;
+    $('#sCreate').inert = false;
+    schedTimeTrigger?.focus({preventScroll:true});
+    schedTimeTrigger = null;
+  }
+  $$('[data-sched-time]').forEach(function(button){
+    button.addEventListener('click', function(){
+      schedTimeTrigger = button;
+      var mask = $('#schedTimeMask');
+      mask.inert = false;
+      mask.classList.add('on');
+      $('#sCreate').inert = true;
+      var time = S.timeStart.split(':').map(Number);
+      scWheelSet(scSH, time[0]); scWheelSet(scSM, time[1]);
+      $('#schedTimeCancel').focus({preventScroll:true});
+    });
+  });
+  $('#schedTimeCancel').addEventListener('click', closeSchedTime);
+  $('#schedTimeMask').addEventListener('click', function(e){ if(e.target === this) closeSchedTime(); });
+  $('#schedTimeMask').addEventListener('keydown', function(e){
+    if(e.key === 'Escape'){ e.preventDefault(); closeSchedTime(); }
+  });
+  $('#schedTimeOk').addEventListener('click', function(){
+    S.time = S.timeStart = scPad2(scWheelValue(scSH)) + ':' + scPad2(scWheelValue(scSM));
+    paintSchedTime();
+    closeSchedTime();
+  });
   /* 自定义日期：复用勿扰模式的日历范围选择 */
   var SCHCAL = {s:null, e:null};
   function renderSchedCal(){
@@ -2143,40 +2187,28 @@
     if(e.target.closest('[data-close]') || e.target.id === 'schedCalMask') $('#schedCalMask').classList.remove('on');
   });
   function bindCandidates(){
-    var arr = TPL.map(function(t){ return {id:t.id, name:t.name, type:t.type, sub:t.sub, spec:t.spec, floor:t.floor, zone:t.zone, last:t.last}; });
+    var arr = TPL.slice();
     arr.unshift({id:'cur', name:'当前清洁配置', type:S.type, sub:(S.type === 'sweep' ? S.sweepMode : S.washMode), spec:S.spec, floor:S.floor, zone:S.zone, last:'实时参数'});
     return arr;
   }
   function renderSchedBind(){
     var nameEl = $('#schedBindName'), subEl = $('#schedBindSub');
     var sel = S.schedBind || [];
-    /* 入口只作为「去选择」的入口，已选任务在下方列表展示 */
     if(nameEl) nameEl.textContent = '选择清洁任务';
-    if(subEl) subEl.textContent = '点击进入选择页，可多选同一地图任务';
-    /* 已选的清洁任务：按绑定顺序逐条展示，支持重复项，并汇总预计时长 */
-    var wrap = $('#schedSelWrap'), selList = $('#schedSelList'), nEl = $('#schedSelN');
-    if(wrap) wrap.style.display = sel.length ? '' : 'none';
-    var totalMin = 0;
-    sel.forEach(function(x){ totalMin += estOf(x).min; });
-    var durText = totalMin >= 60
-      ? (Math.floor(totalMin / 60) + ' 小时' + (totalMin % 60 ? ' ' + (totalMin % 60) + ' 分钟' : ''))
-      : (totalMin + ' 分钟');
-    if(nEl) nEl.textContent = sel.length + ' 个 · 预计 ' + durText;
-    if(selList) selList.innerHTML = sel.map(function(x, i){
-      return '<div class="ss-item" data-uid="' + x._uid + '">'
-        + '<span class="ai-drag" title="拖拽排序">☰</span>'
-        + '<span class="ssi-n"><b>' + (i + 1) + '. ' + x.name + '</b><small>' + modeText(x) + ' · ' + x.floor + ' ' + zoneName(x.floor, x.zone) + '</small></span>'
-        + '<button class="ssi-x" data-rm="' + x._uid + '" aria-label="移除">×</button></div>';
-    }).join('');
+    if(subEl) subEl.textContent = sel.length
+      ? '已选（' + sel.length + '）：' + sel.map(function(task){ return task.name; }).join('、')
+      : '未选择';
+    $('#btnSchedBind').classList.remove('needs-selection');
   }
 
   /* ---------- 选择清洁任务：独立页 ---------- */
-  var BPD = [], BPKW = '';
-  function openBindPick(){
-    BPD = (S.schedBind || []).map(function(x){ return {id:x.id, name:x.name, type:x.type, sub:x.sub, spec:x.spec, floor:x.floor, zone:x.zone, last:x.last, _uid:x._uid || uid('b')}; });
+  var BPD = [], BPKW = '', bpPickedSnapshot = null;
+  function openBindPick(preview){
+    if(preview !== true && (scheduleNoCleanPreview || !TPL.length) && !S.schedBind.length){ openScheduleQuickClean(); return; }
+    BPD = S.schedBind.map(function(task){ return {...task, _uid:task._uid || uid('b')}; });
     BPKW = '';
     var inp = $('#bpSearch'); if(inp) inp.value = '';
-    $('#bpSearchPop').classList.remove('on');
+    $('#bpSearchBox').classList.remove('has-val');
     renderBindPick(); only('sBindPick');
   }
   function renderBindPick(){
@@ -2186,28 +2218,59 @@
     var floor = BPD[0]?.floor;
     if(!arr.length){ list.innerHTML = '<div class="bp-empty">没有匹配的清洁任务</div>'; }
     else list.innerHTML = arr.map(function(t){
-      var cnt = BPD.filter(function(x){ return x.id === t.id; }).length;
-      var dis = !!floor && t.floor !== floor && !cnt;
-      var full = BPD.length >= 5;
-      return '<div class="bp-item' + (cnt ? ' on' : '') + (dis ? ' dis' : '') + '" data-bid="' + t.id + '">'
-        + '<span class="bp-ico"><svg viewBox="0 0 24 24"><path d="M4 7h16v12H4z"/><path d="M8 7V5h8v2M4 12h16"/></svg></span>'
-        + '<span class="bp-t"><b>' + t.name + '</b><small>' + modeText(t) + ' · ' + t.floor + ' ' + zoneName(t.floor, t.zone) + (cnt ? (' · 已选 ' + cnt + ' 个') : '') + '</small></span>'
-        + '<button type="button" class="bp-add" data-bpa="' + t.id + '"' + ((dis || full) ? ' disabled' : '') + '>添加</button></div>';
+      var ranks = [];
+      BPD.forEach(function(task, index){ if(task.id === t.id) ranks.push(index + 1); });
+      var selected = ranks.length > 0;
+      var blocked = !selected && (floor && t.floor !== floor ? 'map' : (BPD.length >= 5 ? 'limit' : ''));
+      var primary;
+      if(selected){
+        primary = '<div class="bp-stepper"><button type="button" data-bp-remove="' + t.id + '" aria-label="移除 ' + t.name + ' 的最后一次执行" title="移除该任务的最后一次执行">−</button>'
+          + '<button type="button" data-bp-append="' + t.id + '" aria-label="再次添加 ' + t.name
+          + '" title="追加到执行顺序末尾"' + (BPD.length >= 5 ? ' disabled' : '') + '>+</button></div>';
+      } else {
+        primary = '<input type="checkbox" class="bp-check" data-bpt="' + t.id + '" aria-label="选择清洁任务"'
+          + (blocked ? ' disabled' : '') + '>';
+      }
+      if(blocked){
+        primary += '<button type="button" class="bp-blocked-hit" data-bp-blocked="' + blocked + '" aria-label="查看任务无法选择的原因"></button>';
+      }
+      var order = selected ? '<span class="ai-rank bp-card-rank" aria-label="清洁顺序 ' + ranks.join('、') + '">' + ranks.join('、') + '</span>' : '';
+      return tplCardHTML(t, {classes:' bp-task-card' + (selected ? ' on' : '') + (blocked ? ' dis' : ''), primary:primary, more:order});
     }).join('');
-    var selWrap = $('#bpSelWrap'), selList = $('#bpSelList'), selN = $('#bpSelN');
-    if(selWrap) selWrap.style.display = BPD.length ? '' : 'none';
-    if(selN) selN.textContent = BPD.length + ' / 5';
+    var selList = $('#bpSelList');
     if(selList) selList.innerHTML = BPD.map(function(x, i){
-      return '<div class="bsi" data-uid="' + x._uid + '"><span class="ai-drag" title="拖拽排序">☰</span><b>' + (i + 1) + '. ' + x.name + '</b><button type="button" data-bpr="' + x._uid + '" aria-label="移除">×</button></div>';
-    }).join('');
+      return '<div class="bsi" data-uid="' + x._uid + '">'
+        + '<button type="button" data-bpr="' + x._uid + '" aria-label="移除 ' + x.name + '">×</button>'
+        + '<span class="ai-rank">' + (i + 1) + '</span><div class="bp-picked-info"><b>' + x.name + '</b>'
+        + '<small>' + (x.mapLabel || tplMapLabel(x)) + '</small></div>'
+        + '<button type="button" class="ai-drag" aria-label="调整顺序，可用上下方向键" title="拖拽排序">☰</button></div>';
+    }).join('') || '<p class="ap-empty">暂无已选任务</p>';
     var c = $('#bpCount'); if(c) c.textContent = '已选 ' + BPD.length + ' / 5';
-    var f = $('#bpFloor'); if(f) f.textContent = BPD.length ? (BPD[0].floor + ' · 同一地图') : '尚未选择地图';
+    $('#bpPickedToggle').disabled = !BPD.length;
+  }
+  function setBpPicked(open, cancel){
+    var mask = $('#bpPickedDialog');
+    var toggle = $('#bpPickedToggle');
+    if(open) bpPickedSnapshot = BPD.slice();
+    else {
+      if(cancel && bpPickedSnapshot) BPD = bpPickedSnapshot;
+      bpPickedSnapshot = null;
+    }
+    mask.classList.toggle('on', open);
+    mask.inert = !open;
+    $('#bpBody').inert = open;
+    toggle.closest('.bp-foot').inert = open;
+    $('#sBindPick .dnav').inert = open;
+    $('#bpSearchBar').inert = open;
+    toggle.setAttribute('aria-expanded', String(open));
+    renderBindPick();
+    (open ? $('#bpPickedDone') : (toggle.disabled ? $('#bpOk') : toggle)).focus({preventScroll:true});
   }
   function bpAdd(id){
     if(BPD.length >= 5){ toast('最多只能绑定 5 个清洁任务'); return; }
     var cand = bindCandidates().filter(function(x){ return x.id === id; })[0]; if(!cand) return;
     if(BPD.length && cand.floor !== BPD[0].floor){ toast('只能绑定同一地图下的清洁任务'); return; }
-    BPD.push({id:cand.id, name:cand.name, type:cand.type, sub:cand.sub, spec:cand.spec, floor:cand.floor, zone:cand.zone, last:cand.last, _uid:uid('b')});
+    BPD.push({...cand, mapLabel:tplMapLabel(cand), _uid:uid('b')});
     renderBindPick();
   }
   function bpRemove(id){
@@ -2218,25 +2281,20 @@
     renderBindPick();
   }
   function bpCommit(){
-    S.schedBind = BPD.slice(0, 5).map(function(x){ return {id:x.id, name:x.name, type:x.type, sub:x.sub, spec:x.spec, floor:x.floor, zone:x.zone, last:x.last, _uid:x._uid}; });
+    S.schedBind = BPD.slice(0, 5);
     S.schedBindFloor = S.schedBind[0]?.floor || null;
     renderSchedBind(); only('sCreate');
-    toast(S.schedBind.length ? ('已绑定 ' + S.schedBind.length + ' 个清洁任务') : '已清空绑定');
   }
   function renderSchedPanel(){
     setSchedRepeat(S.rep, true);
     paintWorkMode();
-    paintWheels();
+    paintSchedTime();
     renderSchedBind();
     paintNp();
   }
 
-  /* ---------- 定时任务新增参数：重复清洁持续时间 / 任务时间区间 ---------- */
+  /* ---------- 定时任务新增参数：清洁持续时长 / 允许延迟执行 ---------- */
   var NPD = {h:0, m:30}, npWheelReady = false;
-  function npMinText(v){
-    var m = +v || 30;
-    return m < 60 ? (m + 'min') : ((m % 60 === 0 ? (m / 60) : (m / 60).toFixed(1)) + 'h');
-  }
   function npDurText(){ return scPad2(S.repeatDur.h) + ' 时 ' + scPad2(S.repeatDur.m) + ' 分'; }
   function paintNp(){
     var rc = $('#npRepeat'), wc = $('#npWindow');
@@ -2261,34 +2319,60 @@
     scMakeWheel($('#npDurM'), 60, 30, function(i){ NPD.m = i; });
   }
   function openNpDur(){
-    if(!S.repeatDur.on){ toast('请先开启「重复清洁持续时间」'); return; }
+    if(!S.repeatDur.on){ toast('请先开启「清洁持续时长」'); return; }
     NPD.h = S.repeatDur.h; NPD.m = S.repeatDur.m;
     initNpWheels();
     $('#npDurMask').classList.add('on');
     setTimeout(function(){ scWheelSet($('#npDurH'), NPD.h); scWheelSet($('#npDurM'), NPD.m); }, 30);
   }
   function closeNpDur(){ $('#npDurMask').classList.remove('on'); }
-  $('#npRepeatH').addEventListener('click', function(){
+  $$('.np-help').forEach(function(help){
+    help.addEventListener('toggle', function(){
+      if(!help.open) return;
+      $$('.np-help[open]').forEach(function(other){ if(other !== help) other.open = false; });
+      var body = $('#csPageBody');
+      var viewport = body.getBoundingClientRect();
+      var card = help.closest('.np-card').getBoundingClientRect();
+      var bubble = help.querySelector('.np-help-text');
+      var scale = viewport.height / body.offsetHeight || 1;
+      var above = (card.top - viewport.top) / scale - 8;
+      var below = (viewport.bottom - card.top) / scale - 52;
+      bubble.style.maxHeight = '';
+      var placeAbove = bubble.offsetHeight > below && above > below;
+      help.classList.toggle('above', placeAbove);
+      bubble.style.maxHeight = Math.max(40, placeAbove ? above : below) + 'px';
+    });
+    help.addEventListener('keydown', function(event){
+      if(event.key === 'Escape' && help.open){
+        help.open = false;
+        help.querySelector('summary').focus();
+      }
+    });
+  });
+  document.addEventListener('click', function(event){
+    $$('.np-help[open]').forEach(function(help){
+      if(!help.contains(event.target)) help.open = false;
+    });
+  }, true);
+  $('#npRepeatSw').addEventListener('click', function(){
     S.repeatDur.on = !S.repeatDur.on;
     paintNp();
-    if(S.repeatDur.on) setTimeout(openNpDur, 220);
-    else toast('已关闭重复清洁持续时间');
   });
-  $('#npWindowH').addEventListener('click', function(){
+  $('#npWindowSw').addEventListener('click', function(){
     S.taskWindow.on = !S.taskWindow.on;
     paintNp();
-    toast(S.taskWindow.on ? ('已开启任务时间区间 · ' + npMinText(S.taskWindow.min)) : '已关闭任务时间区间');
   });
   $('#npRepeatVal').addEventListener('click', openNpDur);
   $('#npWindowChips').addEventListener('click', function(e){
     var b = e.target.closest('.np-chip'); if(!b) return;
     S.taskWindow.min = +b.getAttribute('data-min');
-    paintNp(); toast('任务时间区间已设为 ' + npMinText(S.taskWindow.min));
+    paintNp();
   });
   $('#npDurOk').addEventListener('click', function(){
-    S.repeatDur.h = NPD.h; S.repeatDur.m = NPD.m;
-    if(!S.repeatDur.h && !S.repeatDur.m){ toast('持续时长需大于 00 时 00 分'); return; }
-    closeNpDur(); paintNp(); toast('重复清洁持续时长已设为 ' + npDurText());
+    var hours = scWheelValue($('#npDurH')), minutes = scWheelValue($('#npDurM'));
+    if(hours * 60 + minutes < 10){ toast('最小持续时间为 10 分钟'); return; }
+    S.repeatDur.h = hours; S.repeatDur.m = minutes;
+    closeNpDur(); paintNp();
   });
   $('#npDurMask').addEventListener('click', function(e){
     if(e.target.closest('[data-close]') || e.target.id === 'npDurMask') closeNpDur();
@@ -2296,12 +2380,90 @@
   $('#btnSchedBind').addEventListener('click', openBindPick);
   $('#bpBack').addEventListener('click', function(){ only('sCreate'); renderSchedBind(); });
   $('#bpOk').addEventListener('click', bpCommit);
+  $('#bpPickedToggle').addEventListener('click', function(){ setBpPicked(true); });
+  $('#bpPickedCancel').addEventListener('click', function(){ setBpPicked(false, true); });
+  $('#bpPickedDone').addEventListener('click', function(){ setBpPicked(false); });
+  $('#bpPickedDialog').addEventListener('click', function(e){
+    if(e.target === this) setBpPicked(false, true);
+  });
+  $('#bpPickedDialog').addEventListener('keydown', function(e){
+    if(e.key === 'Escape'){ e.preventDefault(); setBpPicked(false, true); }
+  });
+  $('#bpSelList').addEventListener('keydown', function(e){
+    var handle = e.target.closest('.ai-drag');
+    var offset = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0;
+    if(!handle || !offset) return;
+    e.preventDefault();
+    var uid = handle.closest('[data-uid]').dataset.uid;
+    var from = BPD.findIndex(function(task){ return task._uid === uid; });
+    var to = from + offset;
+    if(to < 0 || to >= BPD.length) return;
+    BPD.splice(to, 0, BPD.splice(from, 1)[0]);
+    renderBindPick();
+    this.querySelector('[data-uid="' + uid + '"] .ai-drag').focus();
+  });
+  var bpBlockedTrigger = null;
+  function openBpMapNotice(trigger){
+    bpBlockedTrigger = trigger;
+    var mask = $('#bpMapNotice');
+    mask.inert = false;
+    mask.classList.add('on');
+    $('#sBindPick').inert = true;
+    $('#bpMapNoticeOk').focus({preventScroll:true});
+  }
+  function closeBpMapNotice(){
+    var mask = $('#bpMapNotice');
+    mask.classList.remove('on');
+    mask.inert = true;
+    $('#sBindPick').inert = false;
+    bpBlockedTrigger?.focus({preventScroll:true});
+    bpBlockedTrigger = null;
+  }
+  $('#bpMapNoticeOk').addEventListener('click', closeBpMapNotice);
+  $('#bpMapNotice').addEventListener('click', function(e){
+    if(e.target === this) closeBpMapNotice();
+  });
+  $('#bpMapNotice').addEventListener('keydown', function(e){
+    if(e.key === 'Escape'){ e.preventDefault(); closeBpMapNotice(); }
+  });
   $('#bpList').addEventListener('click', function(e){
-    var add = e.target.closest('[data-bpa]');
-    if(add){ if(!add.disabled) bpAdd(add.getAttribute('data-bpa')); return; }
-    var b = e.target.closest('.bp-item'); if(!b) return;
-    if(b.classList.contains('dis')){ toast('只能绑定同一地图下的清洁任务'); return; }
-    bpAdd(b.getAttribute('data-bid'));
+    var remove = e.target.closest('[data-bp-remove]');
+    if(remove){
+      var removeId = remove.dataset.bpRemove;
+      bpRemove(removeId);
+      (this.querySelector('[data-bp-remove="' + removeId + '"]') || this.querySelector('[data-bpt="' + removeId + '"]'))?.focus({preventScroll:true});
+      return;
+    }
+    var append = e.target.closest('[data-bp-append]');
+    if(append){
+      if(append.disabled) return;
+      var id = append.dataset.bpAppend;
+      bpAdd(id);
+      (this.querySelector('[data-bp-append="' + id + '"]:enabled') || this.querySelector('[data-bp-remove="' + id + '"]'))?.focus({preventScroll:true});
+      return;
+    }
+    var blocked = e.target.closest('[data-bp-blocked]');
+    if(blocked){
+      if(blocked.dataset.bpBlocked === 'limit'){ toast('最多选择 5 个清洁任务'); return; }
+      openBpMapNotice(blocked);
+      return;
+    }
+    var card = e.target.closest('.bp-task-card');
+    if(card?.classList.contains('on')){
+      BPD = BPD.filter(function(task){ return task.id !== card.dataset.tid; });
+      renderBindPick();
+      return;
+    }
+    var check = card?.querySelector('[data-bpt]');
+    if(check && e.target !== check && !check.disabled) check.click();
+  });
+  $('#bpList').addEventListener('change', function(e){
+    var check = e.target.closest('[data-bpt]'); if(!check) return;
+    if(!check.checked) return;
+    var id = check.dataset.bpt;
+    var keyboardFocus = check.matches(':focus-visible');
+    bpAdd(id);
+    if(keyboardFocus) this.querySelector('[data-bp-remove="' + id + '"]')?.focus({preventScroll:true});
   });
   $('#bpSelList').addEventListener('click', function(e){
     var rm = e.target.closest('[data-bpr]'); if(!rm) return;
@@ -2309,10 +2471,9 @@
     BPD = BPD.filter(function(x){ return x._uid !== u; });
     renderBindPick();
   });
-  $('#bpSearchBtn').addEventListener('click', function(){ $('#bpSearchPop').classList.toggle('on'); });
   $('#bpSearch').addEventListener('input', function(){ BPKW = this.value.trim(); $('#bpSearchBox').classList.toggle('has-val', !!BPKW); renderBindPick(); });
-  $('#bpSClear').addEventListener('click', function(){ $('#bpSearch').value=''; BPKW=''; $('#bpSearchBox').classList.remove('has-val'); renderBindPick(); });
-  /* 已选清洁任务：拖拽调整顺序（选页 + 创建页） */
+  $('#bpSClear').addEventListener('click', function(){ $('#bpSearch').value=''; $('#bpSearch').focus(); BPKW=''; $('#bpSearchBox').classList.remove('has-val'); renderBindPick(); });
+  /* 已选清洁任务：拖拽调整顺序 */
   function reorderByUid(arr, uids){
     var map = {}; arr.forEach(function(x){ map[x._uid] = x; });
     return uids.map(function(u){ return map[u]; }).filter(Boolean);
@@ -2347,27 +2508,26 @@
     list.addEventListener('pointercancel', end);
   }
   bindSortDrag('#bpSelList', '.bsi', function(uids){ BPD = reorderByUid(BPD, uids); renderBindPick(); });
-  bindSortDrag('#schedSelList', '.ss-item', function(uids){ S.schedBind = reorderByUid(S.schedBind, uids); renderSchedBind(); });
-  $('#schedSelList').addEventListener('click', function(e){
-    var b = e.target.closest('[data-rm]'); if(!b) return;
-    var u = b.getAttribute('data-rm');
-    S.schedBind = S.schedBind.filter(function(x){ return x._uid !== u; });
-    if(!S.schedBind.length) S.schedBindFloor = null;
-    renderSchedBind();
-    toast('已移除，剩余 ' + S.schedBind.length + ' 个');
-  });
   $('#btnSaveSched').addEventListener('click', function(){
-    if(!(S.schedBind && S.schedBind.length)){ openBindPick(); toast('请先绑定清洁任务'); return; }
+    if(!S.schedBind?.length){
+      var entry = $('#btnSchedBind');
+      entry.scrollIntoView({block:'nearest'});
+      toast('请先选择清洁任务', entry);
+      return;
+    }
     if(S.rep === 'custom'){
       if(!S.dates || !S.dates[0] || !S.dates[1]){ toast('请选择开始和结束日期'); openSchedCal(); return; }
       if(S.dates[1] < S.dates[0]){ toast('结束日期不能早于开始日期'); return; }
     } else if(!(S.days && S.days.length)){
       toast('请至少选择一天'); return;
     }
-    if(S.timeEnd <= S.timeStart){ toast('结束时间需晚于开始时间'); return; }
-    var binds = S.schedBind.map(function(x){ return {id:x.id, name:x.name, type:x.type, sub:x.sub, spec:x.spec, floor:x.floor, zone:x.zone}; });
+    if(S.repeatDur.on && S.repeatDur.h * 60 + S.repeatDur.m < 10){
+      toast('最小持续时间为 10 分钟');
+      return;
+    }
+    var binds = S.schedBind.map(function({_uid, ...task}){ return task; });
     var b = binds[0];
-    var s = {id:uid('c'), name:((S.taskName||'').trim() || (binds.length > 1 ? b.name + ' 等 ' + binds.length + ' 项' : b.name)), time:S.timeStart, timeEnd:S.timeEnd, rep:S.rep,
+    var s = {id:uid('c'), name:b.name, time:S.timeStart, rep:S.rep,
       days:(S.days ? S.days.slice() : undefined), dates:(S.dates ? S.dates.slice() : null),
       workMode:S.workMode, binds:binds,
       repeatDur:{on:S.repeatDur.on, h:S.repeatDur.h, m:S.repeatDur.m},
@@ -2392,13 +2552,16 @@
     if(!draft.name){ toast('请输入任务名称'); $('#taskNameInput').focus(); return; }
     if(!draft.areas.length){ toast('请先选择地图与清洁区域'); return; }
     var original = TPL.find(function(task){ return task.id === TPLEDIT; });
+    var saved = original;
     if(original) Object.assign(original, draft);
     else {
       var base = draft.name, suffix = 1;
       while(TPL.some(function(task){ return task.name === draft.name; })) draft.name = base + ' ' + suffix++;
-      TPL.push(Object.assign({id:uid('n'), last:'尚未执行', created:nowStamp()}, draft));
+      saved = Object.assign({id:uid('n'), last:'尚未执行', created:nowStamp()}, draft);
+      TPL.push(saved);
       tkFlt.own = 'local';
     }
+    if(scheduleQuickClean){ returnFromScheduleQuickClean(saved); return; }
     finishTaskForm('normal', original ? '清洁任务已更新' : '清洁任务已保存');
   });
   $('#tplEditExit').addEventListener('click', function(){
@@ -2430,10 +2593,6 @@
   });
   $('#tkViewIcon').addEventListener('click', function(){
     schView = (schView === 'list') ? 'cal' : 'list';
-    var ico = this.querySelector('svg');
-    if(ico) ico.innerHTML = (schView === 'cal')
-      ? '<path d="M4 5.5h16v14H4z"/><path d="M4 10h16M4 5.5V3.5M20 5.5V3.5"/>'
-      : '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 9h17M8 4.5v4.5M16 4.5v4.5"/>';
     renderTkList();
   });
   $('#tkAddIcon').addEventListener('click', function(){
@@ -2468,7 +2627,7 @@
       toast('已从队列移除');
     });
   });
-  /* 长按 / 左滑手势（常规 / 定时列表） */
+  /* 长按选择任务。 */
   var tkPress = null;
   function tkClosableWrap(node){ return node && node.closest ? node.closest('.sw-wrap') : null; }
   document.addEventListener('pointerdown', function(e){
@@ -2478,7 +2637,7 @@
     /* 日历视图不支持长按选择；只支持列表视图 */
     if(tkTab === 'sch' && schView === 'cal') return;
     /* 忽略交互控件 */
-    if(e.target.closest('button, input')) return;
+    if(e.target.closest('button, input, summary')) return;
     tkPress = {wrap:wrap, x:e.clientX, y:e.clientY, t:Date.now(), timer:null, moved:false};
     tkPress.timer = setTimeout(function(){
       if(tkPress && !tkPress.moved){ var w = tkPress.wrap; tkPress = null; tkEnterSel(w); }
@@ -2490,11 +2649,7 @@
     if(Math.abs(dx) > 10 || Math.abs(dy) > 10){
       tkPress.moved = true;
       clearTimeout(tkPress.timer);
-      /* 左滑露出删除按钮：仅列表视图、非选择态 */
-      if(!tkSel.mode && dx < -28 && Math.abs(dy) < 40 && (tkTab === 'tpl' || (tkTab === 'sch' && schView === 'list'))){
-        $$('.sw-wrap.open').forEach(function(w){ if(w !== tkPress.wrap) w.classList.remove('open'); });
-        tkPress.wrap.classList.add('open');
-      }
+
     }
   });
   function tkEndPress(){
@@ -2532,8 +2687,6 @@
       /* 定时列表在日历视图下搜索无结果展示，自动切回列表 */
       if(tkHost === 'schList' && schView === 'cal'){
         schView = 'list';
-        var vi = $('#schPageView svg');
-        if(vi) vi.innerHTML = '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 9h17M8 4.5v4.5M16 4.5v4.5"/>';
       }
       renderTkList();
     });
@@ -2546,6 +2699,10 @@
   }
   bindListSearch({icon:'#tplPageSearch', pop:'#tplSearchPop', input:'#tplSearch', clear:'#tplSClear'});
   bindListSearch({icon:'#schPageSearch', pop:'#schSearchPop', input:'#schSearch', clear:'#schSClear'});
+  document.addEventListener('click', function(e){
+    if(e.target.closest('.tk-search-pop,#tkSearchIcon,#tplPageSearch,#schPageSearch')) return;
+    $$('.tk-search-pop.on').forEach(function(pop){ pop.classList.remove('on'); });
+  }, true);
   /* 底部选择操作栏（任务中心 + 两个独立列表页） */
   $$('#tkSelBar,#tplSelBar,#schSelBar').forEach(function(bar){ bar.addEventListener('click', function(e){
     var selBtn = e.target.closest('[data-sel]'); if(!selBtn) return;
@@ -2575,6 +2732,16 @@
     }
     if(act === 'del'){ tkDeleteIds(Object.keys(tkSel.set)); return; }
   }); });
+  document.addEventListener('click', function(e){
+    var more = e.target.closest('.tpl-more');
+    $$('.tpl-more[open]').forEach(function(menu){ if(menu !== more) menu.open = false; });
+  });
+  document.addEventListener('keydown', function(e){
+    var menu = e.target.closest('.tpl-more[open]');
+    if(e.key !== 'Escape' || !menu) return;
+    menu.open = false;
+    menu.querySelector('summary').focus();
+  });
   $$('#tkBody,#tplList,#schList').forEach(function(host){ host.addEventListener('click', function(e){
     /* 单项滑动删除按钮 */
     var swdel = e.target.closest('[data-swdel]');
@@ -2600,14 +2767,32 @@
     if(ownBtn){ tkFlt.own = ownBtn.getAttribute('data-own'); renderTkList(); return; }
     var son = e.target.closest('[data-schon]');
     if(son){ schOnFlt = son.getAttribute('data-schon'); renderTkList(); return; }
-    var cmo = e.target.closest('[data-calmo]');
-    if(cmo){
-      schCalMonth += parseInt(cmo.getAttribute('data-calmo'), 10);
-      var dd = new Date(Math.floor(schCalMonth/12), schCalMonth%12, 1);
-      schCalDate = scdISO(dd); renderTkList(); return;
+    var calNav = e.target.closest('[data-calmo],[data-calday]');
+    if(calNav){
+      var attr = calNav.hasAttribute('data-calmo') ? 'data-calmo' : 'data-calday';
+      var step = Number(calNav.getAttribute(attr));
+      var dd = scdParse(schCalDate);
+      if(attr === 'data-calmo'){
+        var day = dd.getDate();
+        dd.setDate(1);
+        dd.setMonth(dd.getMonth() + step);
+        var lastDay = new Date(dd.getFullYear(), dd.getMonth() + 1, 0).getDate();
+        dd.setDate(Math.min(day, lastDay));
+      } else dd.setDate(dd.getDate() + step);
+      schCalDate = scdISO(dd);
+      schCalMonth = dd.getFullYear() * 12 + dd.getMonth();
+      renderTkList();
+      const list = document.getElementById(tkHost);
+      list?.querySelector('[' + attr + '="' + step + '"]')?.focus({preventScroll:true});
+      return;
     }
     var cdate = e.target.closest('[data-caldate]');
-    if(cdate){ schCalDate = cdate.getAttribute('data-caldate'); renderTkList(); return; }
+    if(cdate){
+      schCalDate = cdate.dataset.caldate;
+      var selectedDate = scdParse(schCalDate);
+      schCalMonth = selectedDate.getFullYear() * 12 + selectedDate.getMonth();
+      renderTkList(); return;
+    }
     if(e.target.closest('[data-calexp]')){ schCalExpanded = !schCalExpanded; renderTkList(); return; }
     var dchip = e.target.closest('[data-tkdim]');
     if(dchip){ tkFlt.dim = dchip.getAttribute('data-tkdim'); renderTkList(); return; }
@@ -2622,6 +2807,7 @@
       toast('已下载到本机');
       return;
     }
+    var more = e.target.closest('.tpl-more');
     var favBtn = e.target.closest('[data-fav]');
     if(favBtn){
       var favRow = e.target.closest('[data-tid]'); if(!favRow) return;
@@ -2679,7 +2865,11 @@
       var t = TPL.filter(function(x){ return x.id === tid; })[0]; if(!t) return;
       if(isCloudTask(t)){ toast('本体无该任务，请先下载到本机使用'); return; }
       if(a2 === 'run'){ runTask(t); refreshCurrentList(); }
-      else if(a2 === 'edit') editTpl(tid);
+      else if(a2 === 'edit' || a2 === 'delete'){
+        if(more){ more.open = false; more.querySelector('summary').focus(); }
+        if(a2 === 'edit') editTpl(tid);
+        else tkDeleteIds([tid], t.name);
+      }
       else if(a2 === 'detail') showDetail();
       else if(a2 === 'pause' && S.activeTplId === tid && S.status === 'running'){
         S.paused = !S.paused;
@@ -2692,18 +2882,14 @@
     if(sa){
       var a3 = sa.getAttribute('data-sa');
       if(a3 === 'new'){ newTask('sched'); return; }
-      if(a3 === 'grpsw'){
-        var gk = sa.getAttribute('data-gkey');
-        var grp = SCH.filter(function(x){ return (x.time + (x.timeEnd ? '–' + x.timeEnd : '')) === gk; });
-        var turnOn = !grp.every(function(x){ return x.on; });
-        grp.forEach(function(x){ x.on = turnOn; });
-        refreshCurrentList(); renderHub(); toast(turnOn ? '该时段任务已启用' : '该时段任务已关闭');
-        return;
-      }
       var srow = e.target.closest('[data-sid]'); if(!srow) return;
       var sid = srow.getAttribute('data-sid');
       var s = SCH.filter(function(x){ return x.id === sid; })[0]; if(!s) return;
-      if(a3 === 'sw'){ s.on = !s.on; refreshCurrentList(); renderHub(); renderSchedPanel(); toast(s.on ? '定时任务已启用' : '定时任务已关闭'); }
+      if(more){
+        more.open = false;
+        more.querySelector('summary').focus();
+      }
+      if(a3 === 'sw'){ s.on = !s.on; refreshCurrentList(); renderHub(); renderSchedPanel(); }
       else if(a3 === 'run'){ runTask({type:s.type, sub:s.sub, floor:s.floor, zone:s.zone, src:'sch'}); }
       else if(a3 === 'edit'){ editSched(sid); }
       else if(a3 === 'del'){
@@ -2725,25 +2911,21 @@
   });
   $('#runAddTpl').addEventListener('click', function(){ openTasks('tpl'); });
 
-  /* 状态模拟 */
-  $('#simState').addEventListener('click', function(e){
-    var b = e.target.closest('button'); if(!b) return;
-    setStatus(b.getAttribute('data-s'));
-  });
-  $('#simLoc').addEventListener('click', function(e){
-    var b = e.target.closest('button'); if(!b) return;
-    S.loc = b.getAttribute('data-l');
-    syncLocButtons();
-    toast('待机位置：' + b.textContent);
-  });
-
   /* ---------- 轻提示 ---------- */
-  function toast(msg){
+  function toast(msg, highlight){
     var el = $('#ptoast');
+    el._highlight?.classList.remove('needs-selection');
+    el._highlight = highlight;
+    if(highlight) void highlight.offsetWidth;
+    highlight?.classList.add('needs-selection');
     el.textContent = msg;
     el.classList.add('on');
     clearTimeout(el._h);
-    el._h = setTimeout(function(){ el.classList.remove('on'); }, 1700);
+    el._h = setTimeout(function(){
+      el.classList.remove('on');
+      highlight?.classList.remove('needs-selection');
+      el._highlight = null;
+    }, 1700);
   }
   /* ---------- 二次确认 ---------- */
   var confirmCb = null;
@@ -2968,6 +3150,8 @@
   var SCREENS = ['sList','sDetail','sCreate','sBindPick','sMapList','sAreaPick','sTasks','sTplList','sSchList','sCons','sConsDetail','sMap','sCleanList','sCleanRpt'];
   var curScreen = 'sList';
   var scheduleEditId = null;
+  var scheduleQuickClean = null;
+  var scheduleNoCleanPreview = false;
   var formOrigin = 'sDetail';
   var formInitial = '';
 
@@ -2978,10 +3162,16 @@
       if(el) el.classList.toggle('on', x === id);
     });
     document.dispatchEvent(new CustomEvent('pudulink-screen', {
-      detail: { screen: id, mode: S.mode, editing: S.mode === 'sched' ? Boolean(scheduleEditId) : Boolean(TPLEDIT) }
+      detail: { screen: id, mode: S.mode, editing: S.mode === 'sched' ? Boolean(scheduleEditId) : Boolean(TPLEDIT), quickClean: Boolean(scheduleQuickClean), scheduleNoCleanPreview: scheduleNoCleanPreview }
     }));
   }
   document.addEventListener('pudulink-preview', function(e){
+    closeConfirm();
+    if($('#bpMapNotice').classList.contains('on')) closeBpMapNotice();
+    closeNpDur();
+    $('#ptoast').classList.remove('on');
+    scheduleQuickClean = null;
+    scheduleNoCleanPreview = false;
     var actions = {
       'devices': function(){ only('sList'); },
       'device-detail': showDetail,
@@ -2992,10 +3182,29 @@
       'clean-area': function(){ openTplPage(); newTask('normal'); openMapList(); },
       'schedule-list': openSchPage,
       'schedule-create': function(){ openSchPage(); newTask('sched'); },
+      'schedule-create-no-clean-task': function(){ openSchPage(); newTask('sched', true); },
       'schedule-edit': function(){ openSchPage(); if(SCH.length) editSched(SCH[0].id); },
       'schedule-bind': function(){ openSchPage(); newTask('sched'); openBindPick(); },
-      'executing': function(){ showDetail(); $('#simState [data-s="running"]').click(); },
-      'water-full': function(){ showDetail(); $('#simState [data-s="fault"]').click(); }
+      'clean-missing-area': function(){ openTplPage(); newTask('normal'); $('#btnSaveTpl').click(); },
+      'clean-discard': function(){
+        openTplPage(); newTask('normal');
+        S.taskName += '（修改）'; paintTaskName(); closeCreate();
+      },
+      'schedule-map-disconnected': function(){
+        openSchPage(); newTask('sched');
+        openBindPick(true);
+        bpAdd(bindCandidates()[0].id);
+        openBpMapNotice($('#bpList').querySelector('[data-bp-blocked="map"]'));
+      },
+      'schedule-missing-task': function(){ openSchPage(); newTask('sched'); $('#btnSaveSched').click(); },
+      'schedule-min-duration': function(){
+        openSchPage(); newTask('sched');
+        S.repeatDur.on = true; paintNp(); openNpDur();
+        setTimeout(function(){
+          if(!$('#npDurMask').classList.contains('on')) return;
+          scWheelSet($('#npDurH'), 0); scWheelSet($('#npDurM'), 0); $('#npDurOk').click();
+        }, 40);
+      }
     };
     actions[e.detail]?.();
   });
@@ -3080,7 +3289,7 @@
   function formDraft(){
     if(S.mode === 'normal') return JSON.stringify(cleanDraft());
     if(S.mode === 'sched') return JSON.stringify([
-      S.taskName, S.rep, S.days, S.dates, S.timeStart, S.timeEnd,
+      S.rep, S.days, S.dates, S.timeStart,
       S.workMode, S.schedBind.map(function(task){ return task.id; }), S.repeatDur, S.taskWindow
     ]);
     return '';
@@ -3089,6 +3298,7 @@
     var origin = formOrigin;
     formInitial = '';
     scheduleEditId = null;
+    scheduleNoCleanPreview = false;
     exitTplEdit();
     if(origin === 'sTasks') openTasks(mode === 'sched' ? 'sch' : 'tpl');
     else if(origin === 'sSchList' || (saved && mode === 'sched')) openSchPage();
@@ -3102,7 +3312,10 @@
   }
   function closeCreate(){
     var mode = S.mode;
-    function leave(){ returnFromForm(mode, false); }
+    function leave(){
+      if(scheduleQuickClean) returnFromScheduleQuickClean();
+      else returnFromForm(mode, false);
+    }
     if(formInitial && formDraft() !== formInitial){
       askConfirm('放弃修改？', '当前修改尚未保存。', '放弃', leave);
     } else leave();
@@ -3116,9 +3329,9 @@
     return '任务 ' + i;
   }
   function paintTaskName(){
-    var row = $('#taskNameRow'); if(row) row.style.display = S.mode === 'pin' ? 'none' : '';
+    var row = $('#taskNameRow');
+    row.style.display = S.mode === 'normal' ? '' : 'none';
     var el = $('#taskNameInput'); if(!el) return;
-    el.placeholder = S.mode === 'sched' ? '可选，默认使用清洁任务名称' : '请输入任务名称';
     el.value = S.taskName || '';
     var c = $('#taskNameCount'); if(c) c.textContent = el.value.length + '/30';
   }
@@ -3139,9 +3352,7 @@
     $('#btnCreateBack').setAttribute('aria-label', '返回');
     paintTaskName();
     only('sCreate');
-    syncFootBar();
-    renderLiveStrip();
-    renderAreaList();
+    renderPanels();
     if(S.mode === 'sched') renderSchedPanel();
     if(mode) formInitial = formDraft();
     $('#csPageBody').scrollTop = 0;
@@ -3185,9 +3396,6 @@
   $('#mtCons').addEventListener('click', showCons);
   /* 快捷命令：任务中二次确认 / 待机中已在目标点则不重复下发 */
   function cmdBusy(){ return S.status === 'running' || (S.status === 'fault' && S.wasRun); }
-  function syncLocButtons(){
-    $$('#simLoc button').forEach(function(x){ x.classList.toggle('on', x.getAttribute('data-l') === S.loc); });
-  }
   var pendingCmd = null;
   function askCmdConfirm(cmd){
     pendingCmd = cmd;
@@ -3204,8 +3412,8 @@
     var cmd = pendingCmd;
     var wasBusy = cmdBusy();
     closeCmdConfirm();
-    if(cmd === 'return'){ S.loc = 'home'; syncLocButtons(); }
-    else { S.loc = 'base'; syncLocButtons(); }
+    if(cmd === 'return'){ S.loc = 'home'; }
+    else { S.loc = 'base'; }
     if(wasBusy){
       pushHistory('cancel', cmd === 'return'
         ? '执行中下发一键返航指令，任务提前结束'
@@ -3225,13 +3433,13 @@
   $('#cmdCharge').addEventListener('click', function(){
     if(cmdBusy()){ askCmdConfirm('charge'); return; }
     if(S.loc === 'base'){ toast('当前已在充电桩充电，无需重复下发去充电指令'); return; }
-    S.loc = 'base'; syncLocButtons();
+    S.loc = 'base';
     toast('已下发去充电指令 · 机器人正在返回充电桩');
   });
   $('#cmdReturn').addEventListener('click', function(){
     if(cmdBusy()){ askCmdConfirm('return'); return; }
     if(S.loc === 'home'){ toast('当前已在返航点，无需重复下发一键返航指令'); return; }
-    S.loc = 'home'; syncLocButtons();
+    S.loc = 'home';
     toast('已下发返航指令 · 机器人正在返回返航点');
   });
 
@@ -3407,7 +3615,6 @@
   $('#schPageView').addEventListener('click', function(){
     schView = (schView === 'list') ? 'cal' : 'list';
     renderTkList();
-    toast(schView === 'cal' ? '已切换到日历视图' : '已切换到列表视图');
   });
 
   /* 初始化 */
@@ -3418,7 +3625,7 @@
   if(q.get('m')) S.mode = q.get('m');
   if(['away','base','home'].indexOf(q.get('loc')) >= 0){
     S.loc = q.get('loc');
-    syncLocButtons();
+   
   }
   if(q.get('t') === 'wash'){ S.type = 'wash'; }
   if(q.get('view') === 'list'){ $('#sDetail').classList.remove('on'); $('#sList').classList.add('on'); }
