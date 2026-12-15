@@ -22389,7 +22389,7 @@
                     + option('bind', '绑定其他切换点', '绑定其他地图的切换点，用于执行多地图任务', mode === 'bind', 'setMapSwitchMode') + '</div>';
                 if (mode === 'bind') {
                     html += '<div class="lp-editor-label">绑定方式</div><div class="map-switch-mode-options">'
-                        + option('two-way', '多向', '机器人可在关联的地图间任意方向切换。', type === 'two-way', 'setMapSwitchBindingType')
+                        + option('two-way', '双向', '机器人可在当前地图与关联地图之间<b>来回切换</b>。', type === 'two-way', 'setMapSwitchBindingType')
                         + option('one-way', '单向', '机器人只能按设定方向切换地图。', type === 'one-way', 'setMapSwitchBindingType') + '</div>';
                 }
                 if (mode === 'bind' && type) {
@@ -22506,7 +22506,7 @@
             confirmMapSwitchBindingTypeChange(previous, el) {
                 const type = this.getMapSwitchBindingType(el);
                 const currentMap = document.getElementById('currentMapName').textContent.trim();
-                const label = type === 'one-way' ? '单向' : '多向';
+                const label = type === 'one-way' ? '单向' : '双向';
                 this.showConfirm('切换为' + label + '绑定？', '确认后，将解除原绑定并建立以下' + label + '绑定。', () => this.commitLayerEditor(true), '切换', '暂不切换');
                 const body = document.getElementById('confirmBody');
                 for (const [heading, point] of [['将解除的绑定', previous], ['将建立的绑定', el]]) {
@@ -22525,7 +22525,7 @@
                         const marker = document.createElement('span');
                         marker.className = 'map-switch-confirm-direction';
                         const modeLabel = document.createElement('small');
-                        modeLabel.textContent = multiDirection ? '多向' : '单向';
+                        modeLabel.textContent = multiDirection ? '双向' : '单向';
                         const arrow = document.createElement('b');
                         arrow.textContent = direction;
                         marker.append(modeLabel, arrow);
