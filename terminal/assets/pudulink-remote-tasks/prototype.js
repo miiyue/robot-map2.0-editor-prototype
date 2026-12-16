@@ -41,11 +41,15 @@
     {id:'B1', name:'B1 车库',   total:330, src:'B1', imgCls:'f-B1', count:4},
     {id:'3F', name:'3F 办公区', total:280, src:'1F', imgCls:'f-2F', count:4},
     {id:'4F', name:'4F 展厅',   total:360, src:'2F', imgCls:'f-1F', count:4},
-    {id:'L1', name:'L1 大堂',   total:240, src:'B1', imgCls:'f-B1', count:4}
+    {id:'L1', name:'L1 大堂',   total:240, src:'B1', imgCls:'f-B1', count:0}
   ].map(function(m){
     var zones = [];
     var src = FLOORS[m.src];
-    if(src) src.zones.forEach(function(z){ zones.push({k:z.k,n:z.n,a:z.a,pts:z.pts,lx:z.lx,ly:z.ly}); });
+    if(src) src.zones.slice(0, m.count).forEach(function(z){ zones.push({k:z.k,n:z.n,a:z.a,pts:z.pts,lx:z.lx,ly:z.ly}); });
+    if(m.id === '2F'){
+      zones.push({k:'buffet', n:'自助取餐区', a:30, pts:'170,54 288,54 288,115 170,115', lx:223, ly:104});
+      m.count = zones.length;
+    }
     while(zones.length < m.count){
       var idx = zones.length + 1;
       zones.push({k:'g'+idx, n:'清洁区 '+String(idx).padStart(2,'0'), a:8 + (idx*7)%16, pts:''});
@@ -73,9 +77,9 @@
     sweepMode:'std', carpet:'pure', spec:'jump', washMode:'wstd', washSpec:'strong',
     lv:{brush:'std',suction:'std',dustbrush:'std',disk:'std',press:'std',water:'mid'},
     sw:{brush:true,suction:true,dustbrush:true,disk:true,press:true,water:true,detergL:false,detergR:false},
-    rep:'daily', days:[0,1,2,3,4,5,6], dates:null, time:'09:00', timeStart:'09:00', schedBind:[], schedBindFloor:null, bindOpen:false, workMode:'cover',
-    repeatDur:{on:false, h:0, m:30}, taskWindow:{on:false, min:30}, taskName:'',
-    adv:{obsH:true, obsHVal:7.5, ai:false, cleaner:false}, advOpen:false,
+    rep:'daily', days:[0,1,2,3,4,5,6], dates:null, time:null, timeStart:null, schedBind:[], schedBindFloor:null, bindOpen:false, workMode:'cover',
+    repeatDur:{on:false, h:0, m:null}, taskWindow:{on:false, min:30}, taskName:'',
+    adv:{obsHVal:7.5, ai:false, cleaner:false}, advOpen:false,
     taskLabel:'洗地 · 1F 大厅', taskArea:118, taskMin:42, taskWater:12,
     wasRun:false, saved:false, devName:'PUDU CC1', loc:'away'
   };
@@ -87,24 +91,6 @@
     return {k:'all', n:'全部区域', a:f.total, pts:'8,8 328,8 328,312 8,312'};
   }
   function lvMult(v, on){ return on ? (v==='eco' ? .9 : (v==='boost' ? 1.25 : 1)) : .85; }
-  function est(){
-    var z = zoneOf(), sqm = z.a, mult = 1, water = 0;
-    if(S.type === 'sweep'){
-      var drive = Math.max(lvMult(S.lv.brush, S.sw.brush), lvMult(S.lv.suction, S.sw.suction));
-      if(S.sweepMode === 'std') mult = drive;
-      else if(S.sweepMode === 'carpet') mult = (S.carpet === 'pure' ? .95 : 1.12) * drive;
-      else if(S.sweepMode === 'dust') mult = 1.4 * lvMult(S.lv.dustbrush, S.sw.dustbrush);
-      else mult = 1.3;
-    } else {
-      var drive = Math.max(lvMult(S.lv.brush, S.sw.brush), lvMult(S.lv.disk, S.sw.disk),
-                           lvMult(S.lv.press, S.sw.press), lvMult(S.lv.suction, S.sw.suction));
-      mult = drive;
-      var wMult = S.sw.water ? (S.lv.water==='low' ? .8 : (S.lv.water==='high' ? 1.3 : 1)) : .55;
-      water = Math.max(1, Math.round(sqm*0.0375*mult*wMult));
-    }
-    var min = Math.max(2, Math.round(sqm/7.6*mult));
-    return {sqm:sqm, min:min, water:water, name:z.n};
-  }
   function pinSqm(){ return Math.round(Math.PI * Math.pow(S.rad,2)); } // 按清洁范围半径估算（1m≈3㎡ / 2m≈13㎡ / 3m≈28㎡）
   function leftMin(){ return Math.max(1, Math.round(S.taskMin*(100-S.progress)/100)); }
 
@@ -215,6 +201,11 @@
   }
 
   /* ---------- 其他设置 ---------- */
+  function normalizeObstacleHeight(value){
+    var height = parseFloat(value);
+    if(!Number.isFinite(height)) return 7.5;
+    return Math.min(10, Math.max(3, Math.round(height * 2) / 2));
+  }
   function paintAdvanced(){
     var set = $('#advSet'), body = $('#advBody');
     if(set) set.classList.toggle('open', !!S.advOpen);
@@ -225,10 +216,12 @@
       var card = x.closest('.dcard');
       if(card) card.classList.toggle('off', !S.adv[k]);
     });
-    var inp = $('#advObsH');
-    if(inp) inp.value = S.adv.obsHVal;
-    var row = $('#advObsHRow');
-    if(row) row.classList.toggle('off', !S.adv.obsH);
+    $('#advObsH').textContent = S.adv.obsHVal.toFixed(1) + ' cm';
+    $$('#advObsHOptions button').forEach(function(option){
+      var selected = Number(option.dataset.height) === S.adv.obsHVal;
+      option.classList.toggle('on', selected);
+      option.setAttribute('aria-pressed', String(selected));
+    });
   }
 
   var taskPresets = {
@@ -237,6 +230,24 @@
   };
   var speedOptions = [['eco','节能'],['std','标准'],['boost','强劲']];
   var waterOptions = [['low','低'],['mid','中'],['high','高']];
+  var taskSettingIconPaths = {
+    off: 'M9 5.7A7 7 0 0 1 18.3 15M15 18.3A7 7 0 0 1 5.7 9M4 4l16 16',
+    brush: {
+      eco: 'M11 4c-4.3 0-7 2.1-7 5 0 1.4 1 2.4 2.6 2.4C9.2 11.4 11 8.5 11 4ZM4 11l3.5-3.5M6 15h12a2 2 0 0 1 0 4H6a2 2 0 0 1 0-4Zm4 0 2 4m2-4 2 4',
+      std: 'M6 9h12a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2Zm2 0 3 6m2-6 3 6M2 12h2m16 0h2',
+      boost: 'M9 9h11a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2Zm2 0 3 6m2-6 3 6M3 7h4m-5 5h3m-2 5h4'
+    },
+    suction: {
+      eco: 'M4 18h16v2H4zM12 5v9m-2-2 2 2 2-2',
+      std: 'M4 18h16v2H4zM5 6c0 4 4 3 4 8m10-8c0 4-4 3-4 8m-8-2 2 2 2-2m2 0 2 2 2-2',
+      boost: 'M4 18h16v2H4zM3 5h3l2 9m4-10v10m9-9h-3l-2 9M6 12l2 2 1-2m1 0 2 2 2-2m1 0 1 2 2-2'
+    },
+    water: {
+      low: 'M12 8c1.6 2.2 4 4.7 4 7a4 4 0 1 1-8 0c0-2.3 2.4-4.8 4-7Z',
+      mid: 'M12 3c2.5 3.7 6 7.4 6 11a6 6 0 1 1-12 0c0-3.6 3.5-7.3 6-11Zm-3 12c.2 1.5 1.2 2.5 2.4 2.8',
+      high: 'M10 3c2.5 3.7 6 7.4 6 11a6 6 0 1 1-12 0c0-3.6 3.5-7.3 6-11Zm8 2c1.6 2.2 3 3.7 3 5.1 0 1.3-.8 2.3-2 2.7'
+    }
+  };
   var activeTaskSetting = null;
 
   function taskSettingOptions(key){
@@ -244,6 +255,11 @@
   }
   function taskSettingValue(key){
     return S.sw[key] ? S.lv[key] : 'off';
+  }
+  function taskSettingIcon(key, value){
+    var family = key === 'dustbrush' ? 'brush' : key;
+    var path = value === 'off' ? taskSettingIconPaths.off : taskSettingIconPaths[family][value];
+    return '<svg class="task-option-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="' + path + '"></path></svg>';
   }
   $$('[data-preset-group]').forEach(function(group){
     var preset = taskPresets[group.dataset.presetGroup];
@@ -284,8 +300,9 @@
     options.innerHTML = taskSettingOptions(key).map(function(option){
       var selected = option[0] === value;
       return '<button type="button" class="task-setting-option" data-value="' + option[0] + '" aria-pressed="' + selected + '">'
-        + '<span>' + option[1] + (option[2] ? '<small>' + option[2] + '</small>' : '') + '</span>'
-        + (selected ? '<span aria-hidden="true">✓</span>' : '') + '</button>';
+        + '<span class="task-option-label">' + taskSettingIcon(key, option[0])
+        + '<span>' + option[1] + (option[2] ? '<small>' + option[2] + '</small>' : '') + '</span></span>'
+        + (selected ? '<svg class="task-option-check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg>' : '') + '</button>';
     }).join('');
     var picker = $('#taskSettingPicker');
     picker.classList.add('on');
@@ -347,12 +364,6 @@
       card.querySelector('.carpet-settings').hidden = !selected;
     });
     paintAdvanced();
-
-    var e = S.mode === 'normal' && S.areas.length ? estOf(S) : est();
-    var estimateText = $('#estText');
-    estimateText.parentElement.hidden = S.mode === 'normal' && !S.areas.length;
-    estimateText.innerHTML = '预计 <b>' + e.min + '</b> 分钟 · ' +
-      (S.type==='sweep' ? '无需用水' : '用水 <b>' + e.water + '%</b>') + ' · 完成后回充';
   }
 
 
@@ -367,8 +378,12 @@
   }
   var MLF = {floor:'all', kw:''};
   var selectedMap = '';
+  var noMapsPreview = false;
+  function availableMaps(){ return noMapsPreview ? [] : MAPS; }
   function updateMapSelection(){
     $('#mlNext').toggleAttribute('data-unselected', !selectedMap);
+    $('#mlNext').disabled = availableMaps().length === 0;
+    $('#mlFloor').disabled = $('#mlNext').disabled;
     $$('#mlBody .ml-card').forEach(function(card){
       card.setAttribute('aria-pressed', String(card.dataset.m === selectedMap));
     });
@@ -376,74 +391,64 @@
   function renderMapList(){
     var host = $('#mlBody'); if(!host) return;
     var kw = MLF.kw.toLowerCase();
-    var list = MAPS.filter(function(m){
+    var maps = availableMaps();
+    var list = maps.filter(function(m){
       if(MLF.floor !== 'all' && m.id !== MLF.floor) return false;
       if(kw && m.name.toLowerCase().indexOf(kw) < 0 && m.id.toLowerCase().indexOf(kw) < 0) return false;
       return true;
     });
     if(!list.length){
-      host.innerHTML = '<div class="ml-empty"><b>未找到匹配的地图</b></div>';
+      host.innerHTML = maps.length
+        ? '<div class="ml-empty"><b>未找到匹配的地图</b></div>'
+        : '<div class="ml-empty" role="status"><b>暂无地图</b><span>请先在机器人端上传地图</span></div>';
       updateMapSelection();
       return;
     }
     host.innerHTML = list.map(function(m){
-      return '<button class="ml-card" data-m="' + m.id + '">'
+      var hasAreas = m.zones.length > 0;
+      return '<button type="button" class="ml-card" data-m="' + m.id + '"' + (hasAreas ? '' : ' aria-disabled="true"') + '>'
         + '<span class="ml-thumb"><img class="map-img ' + m.imgCls + '" src="assets/map-1f.jpg" alt="" draggable="false"></span>'
-        + '<span class="ml-info"><b>' + m.name + '</b><small>' + m.zones.length + ' 个区域 · ' + m.total + '㎡</small>'
-        + (m.id === (areaBeforePick?.areaMap ?? S.areaMap) ? '<span class="ml-current">当前地图</span>' : '') + '</span>'
-        + '<span class="ml-check" aria-hidden="true">✓</span></button>';
+        + '<span class="ml-info"><b>' + m.name + '</b>'
+        + (hasAreas ? '<small>' + m.zones.length + ' 个区域 · ' + m.total + '㎡</small>' : '<span class="ml-missing">必选元素未设置</span>')
+        + '</span>'
+        + '<span class="ml-radio single-choice-dot" aria-hidden="true"></span></button>';
     }).join('');
     updateMapSelection();
   }
   var HOME_IC_SM = '<svg viewBox="0 0 24 24"><path d="M4 11.5 12 4.5l8 7"/><path d="M6.5 10.5V19h11v-8.5"/></svg>';
   var MAINT_IC_SM = '<svg viewBox="0 0 24 24"><path d="M10.5 4h3v6.5H20v3h-6.5V20h-3v-6.5H4v-3h6.5z"/></svg>';
-  var previousAreaSheetState;
-  var pickedAreaSnapshot = [];
-  function setPickedSheetExpanded(expanded){
-    $('#apPickedDialog').classList.toggle('picked-expanded', expanded);
-    var grip = $('#apPickedGrip');
-    grip.setAttribute('aria-expanded', String(expanded));
-    grip.setAttribute('aria-label', expanded ? '收起已选区域面板' : '展开已选区域面板');
+  var areaStep = 0;
+  function setAreaStep(step){
+    areaStep = step;
+    S.pickTab = ['area', 'order', 'points'][step];
+    $('#apAreaList').scrollTop = 0;
+    setAreaSheetState('split');
+    renderPickList();
   }
-  function setPickedDialog(open, discard){
-    var dialog = $('#apPickedDialog');
-    var stage = $('#apStage');
-    if(open){
-      previousAreaSheetState = dialog.parentElement.dataset.sheetState;
-      pickedAreaSnapshot = S.areas.slice();
-      var sheetTop = parseFloat(getComputedStyle($('#apSheet')).marginTop) + stage.offsetTop + stage.offsetHeight;
-      if(previousAreaSheetState === 'expanded') sheetTop = stage.offsetTop + stage.offsetHeight - 8;
-      dialog.style.setProperty('--ap-picked-max-height', (dialog.parentElement.clientHeight - sheetTop) + 'px');
-      setPickedSheetExpanded(true);
-    } else {
-      if(discard) S.areas = pickedAreaSnapshot.slice();
-      if(previousAreaSheetState === 'expanded') setAreaSheetState('expanded');
-    }
-    dialog.classList.toggle('on', open);
-    apzApply();
-    dialog.inert = !open;
-    stage.inert = !open && dialog.parentElement.dataset.sheetState === 'expanded';
-    if(!open) refreshPick();
-    if(open){
-      renderPickList();
-      $('#apPickedList').scrollTop = 0;
-      $('#apPickedClose').focus();
-    } else if(dialog.contains(document.activeElement) || document.activeElement === document.body){
-      var toggle = $('#apPickedToggle');
-      (toggle.disabled ? $('#apDone') : toggle).focus({preventScroll:true});
-    }
-  }
-  function renderPickTabs(){
-    $$('#apTabs button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-t') === S.pickTab); });
+  function renderPickStep(){
     $('#apFrame').dataset.pickTab = S.pickTab;
+    $('#apPrev').hidden = areaStep === 0;
+    $('#apSelCount').hidden = areaStep === 2;
+    $('#apDone').textContent = areaStep === 2 ? '确认' : '下一步';
+    $$('#apSteps li').forEach(function(item, index){
+      item.classList.toggle('complete', index < areaStep);
+      if(index === areaStep) item.setAttribute('aria-current', 'step');
+      else item.removeAttribute('aria-current');
+    });
     $('#apOverviewHint').textContent = {
       area:'点击地图上的区域即可选择，将按点选顺序依次清洁',
-      home:'点击地图上的充电桩、工作站或自建返航点。',
-      maint:'点击地图上的维护点进行选择。'
+      order:'地图编号表示清洁顺序，可在列表中拖动调整。',
+      points:'点击地图上的返航点或维护点进行选择。'
     }[S.pickTab];
     $('#apSelBar').hidden = S.pickTab !== 'area';
     $('#apCheckAll').hidden = S.pickTab !== 'area';
-    $('#apPickedToggle').disabled = S.pickTab !== 'area' || !S.areas.length;
+    $('#apPickedList').hidden = areaStep !== 1;
+    $('#apAreaListItems').hidden = areaStep === 1;
+  }
+  function selectAreaPoint(type, id){
+    var key = S.pickMap + ':' + id;
+    S.pointSel[type] = type === 'maint' && S.pointSel[type] === key ? '' : key;
+    renderPickList();
   }
   function syncPointSel(){
     $$('#apFrame .ap-pt').forEach(function(g){
@@ -474,47 +479,56 @@
   function renderPickList(){
     var host = $('#apAreaListItems'); if(!host) return;
     var m = mapById(S.pickMap); if(!m) return;
-    renderPickTabs();
-    if(S.pickTab !== 'area'){
-      var pts = S.pickTab === 'home' ? (m.home || []) : (m.maint || []);
-      var cur = S.pointSel[S.pickTab];
-      host.innerHTML = pts.map(function(p){
-        var on = cur === (m.id + ':' + p.id);
-        return '<div class="area-item pt-item' + (on ? ' on' : '') + '" data-pt="' + S.pickTab + '" data-pid="' + p.id + '">'
-          + '<span class="pt-dot ' + S.pickTab + '">' + (S.pickTab === 'home' ? HOME_IC_SM : MAINT_IC_SM) + '</span>'
-          + '<span class="ai-name"><b>' + p.n + '</b><small>' + (S.pickTab === 'home' ? '返航 / 回充位置' : '维护作业点') + '</small></span>'
-          + '<span class="pt-radio' + (on ? ' on' : '') + '"></span></div>';
+    renderPickStep();
+    if(areaStep === 2){
+      var summaries = [];
+      host.innerHTML = ['home', 'maint'].map(function(type){
+        var home = type === 'home';
+        var title = home ? '返航点' : '维护点';
+        var points = m[type] || [];
+        var selected = points.find(function(point){ return S.pointSel[type] === m.id + ':' + point.id; });
+        summaries.push(title + '：' + (selected ? selected.n : '未选择'));
+        var rows = points.map(function(point){
+          var on = point === selected;
+          return '<button type="button" class="area-item pt-item' + (on ? ' on' : '') + '" data-pt="' + type + '" data-pid="' + point.id + '" aria-pressed="' + on + '">'
+            + '<span class="pt-dot ' + type + '">' + (home ? HOME_IC_SM : MAINT_IC_SM) + '</span>'
+            + '<span class="ai-name"><b>' + point.n + '</b><small>' + (home ? '返航 / 回充位置' : '维护作业点') + '</small></span>'
+            + '<span class="pt-radio' + (on ? ' on' : '') + '"></span></button>';
+        }).join('');
+        if(home && !rows) rows = '<p class="ap-empty">暂无可用返航点</p>';
+        return '<section class="ap-point-group"><h3>' + title + (home ? '（必填）' : '（选填）') + '</h3>' + rows + '</section>';
       }).join('');
-      var sel = pts.filter(function(x){ return cur === (m.id + ':' + x.id); })[0];
-      var cnt2 = $('#apSelCount'); if(cnt2) cnt2.textContent = sel ? ('已选：' + sel.n) : '未选择';
-      $('#apOverviewSummary').textContent = (S.pickTab === 'home' ? '返航点' : '维护点') + ' · ' + (sel ? sel.n : '未选择');
+      var summary = summaries.join(' · ');
+      $('#apOverviewSummary').textContent = summary;
       syncPointSel();
       return;
     }
     var keys = matchingAreaKeys();
     var active = document.activeElement;
     var pickedList = $('#apPickedList');
-    var dialogOpen = $('#apPickedDialog').classList.contains('on');
+    var sorting = areaStep === 1;
     var focusList = pickedList.contains(active) ? pickedList : host;
     var focusedKey = focusList.contains(active) ? active.closest('[data-k]')?.dataset.k : null;
     function areaRow(key, allowReorder){
       var a = areaInfo(key);
       var rank = S.areas.indexOf(key) + 1;
-      return '<div class="area-item' + (rank ? ' on' : '') + '" data-k="' + key + '">'
-        + '<label class="ap-choice-label"><span class="ai-ck"><input type="checkbox"' + (rank ? ' checked' : '') + ' aria-label="勾选 ' + a.n + '"></span>'
-        + (rank ? '<span class="ai-rank" aria-label="清洁顺序 ' + rank + '">' + rank + '</span>' : '')
-        + '<span class="ai-name"><b>' + a.z.n + '</b><small>' + a.area + ' m²</small></span></label>'
+      var rankMarkup = rank ? '<span class="ai-rank" aria-label="清洁顺序 ' + rank + '">' + rank + '</span>' : '';
+      var nameMarkup = '<span class="ai-name"><b>' + a.z.n + '</b><small>' + a.area + ' m²</small></span>';
+      var choice = allowReorder
+        ? '<div class="ap-picked-row-info">' + rankMarkup + nameMarkup + '</div>'
+        : '<label class="ap-choice-label"><span class="ai-ck ap-area-choice"><input type="checkbox"' + (rank ? ' checked' : '') + ' aria-label="' + a.n + (rank ? '，清洁顺序第 ' + rank + ' 位' : '') + '">' + rankMarkup + '</span>' + nameMarkup + '</label>';
+      return '<div class="area-item' + (rank ? ' on' : '') + '" data-k="' + key + '">' + choice
         + (rank && allowReorder && S.areas.length > 1 ? '<button type="button" class="ai-drag" aria-label="调整 ' + a.z.n + ' 的顺序，可用上下方向键" title="拖拽或用上下方向键调整">☰</button>' : '')
         + '</div>';
     }
-    pickedList.innerHTML = dialogOpen
+    pickedList.innerHTML = sorting
       ? S.areas.map(function(key){ return areaRow(key, true); }).join('') || '<p class="ap-empty">暂无已选区域</p>'
       : '';
-    host.innerHTML = keys.map(function(key){ return areaRow(key, false); }).join('')
+    host.innerHTML = sorting ? '' : keys.map(function(key){ return areaRow(key, false); }).join('')
       || '<p class="ap-empty">未找到匹配的区域</p>';
     if(focusedKey){
-      var selector = '[data-k="' + focusedKey + '"] input';
-      (focusList.querySelector(selector) || (dialogOpen ? $('#apPickedClose') : null))?.focus({preventScroll:true});
+      var selector = '[data-k="' + focusedKey + '"] ' + (focusList === pickedList ? '.ai-drag' : 'input');
+      (focusList.querySelector(selector) || (sorting ? $('#apDone') : null))?.focus({preventScroll:true});
     }
     var all = $('#apAll');
     var matchedSelected = keys.filter(function(key){ return S.areas.includes(key); }).length;
@@ -544,12 +558,13 @@
     var src = FLOORS[m.src];
     if(!src){ $('#apStage').style.display = 'none'; return; }
     $('#apStage').style.display = '';
-    var zs = src.zones.map(function(z){
+    var drawableZones = m.zones.filter(function(z){ return z.pts; });
+    var zs = drawableZones.map(function(z){
       var key = zoneKey(m.id, z.k);
       return '<polygon class="fm-zone" data-k="' + key + '" points="' + z.pts + '"/>'
         + '<text class="zone-lb" x="' + z.lx + '" y="' + z.ly + '">' + z.n + '</text>';
     }).join('');
-    var ranks = src.zones.map(function(z){
+    var ranks = drawableZones.map(function(z){
       return '<g class="area-map-rank" data-k="' + zoneKey(m.id, z.k) + '" transform="translate(' + z.lx + ',' + (z.ly - 16) + ')" aria-hidden="true">'
         + '<circle r="10"/><text y=".35em"></text></g>';
     }).join('');
@@ -588,6 +603,10 @@
     $('#taskModeHeading').hidden = S.mode !== 'normal';
     if(entry) entry.style.display = (S.mode === 'normal') ? '' : 'none';
     if(val) val.textContent = areaSelText();
+    var thumb = $('#areaEntryThumb');
+    var map = S.areas.length ? mapById(S.areaMap) : null;
+    thumb.hidden = !map;
+    thumb.className = 'map-img' + (map ? ' ' + map.imgCls : '');
     renderPickList();
   }
   /* 「设置清洁区域」回显：已选地图则展示「地图名 · N 个区域」，未选则为空态 */
@@ -597,28 +616,39 @@
     var n = S.areas ? S.areas.length : 0;
     return n ? ('已选：' + m.name + ' · ' + n + ' 个区域') : '未选择区域';
   }
-  function toggleArea(key, force){
-    var i = S.areas.indexOf(key);
-    var on = (typeof force === 'boolean') ? force : (i < 0);
-    if(on && i < 0) S.areas.push(key);
-    if(!on && i >= 0) S.areas.splice(i, 1);
+  function updateAreaSelection(keys, on){
+    var selected = new Set(S.areas);
+    keys.forEach(function(key){
+      if(on) selected.add(key);
+      else selected.delete(key);
+    });
+    S.areas = Array.from(selected);
     refreshPick();
+  }
+  function toggleArea(key, force){
+    updateAreaSelection([key], typeof force === 'boolean' ? force : !S.areas.includes(key));
   }
   function toggleAll(on){
-    matchingAreaKeys().forEach(function(k){
-      var i = S.areas.indexOf(k);
-      if(on && i < 0) S.areas.push(k);
-      if(!on && i >= 0) S.areas.splice(i, 1);
-    });
-    refreshPick();
+    updateAreaSelection(matchingAreaKeys(), on);
   }
   function openMapList(previousMap){
-    selectedMap = previousMap || S.areaMap || '';
+    selectedMap = availableMaps().length ? previousMap || S.areaMap || '' : '';
     MLF = {floor:'all', kw:''};
     syncFloorMenu();
     closeFloorMenu();
     var inp = $('#mlSearch'); if(inp){ inp.value = ''; var box = inp.closest('.tk-search'); if(box) box.classList.remove('has-val'); }
-    renderMapList(); only('sMapList');
+    renderMapList();
+    only('sMapList');
+    var list = $('#mlBody');
+    list.scrollTop = 0;
+    var card = list.querySelector('.ml-card[aria-pressed="true"]');
+    if(!card) return;
+    var viewport = list.getBoundingClientRect();
+    var bounds = card.getBoundingClientRect();
+    if(bounds.top >= viewport.top && bounds.bottom <= viewport.bottom) return;
+    var scale = viewport.height / list.clientHeight || 1;
+    list.scrollTop += (bounds.bottom - viewport.bottom) / scale + 8;
+    card.focus({preventScroll:true});
   }
   /* ---------- 地图缩放：+/− 按钮、滚轮、拖动平移 ---------- */
   var APZ = {z:1, x:0, y:0, moved:false};
@@ -636,21 +666,23 @@
   }
   var areaBeforePick;
   function openAreaPick(mid){
+    var map = mapById(mid) || MAPS[0];
+    if(!map.zones.length){ toast(map.name + '没有清洁区域'); return; }
     areaBeforePick = captureArea();
+    areaStep = 0;
     S.pickTab = 'area';
     $('#apSearch').value = '';
     $('#apAreaList').scrollTop = 0;
-    S.pickMap = mapById(mid) ? mid : MAPS[0].id;
-    /* 只能选择一张地图：切换到不同地图时，清掉之前地图选的区域 */
-    if(S.areaMap !== S.pickMap){ S.areas = []; S.areaMap = S.pickMap; }
-    mapOrderOf(S.pickMap);
-    /* 当前地图若未选过返航点 / 维护点，默认落在该地图第一个候选点 */
-    var cm = mapById(S.pickMap);
-    ['home','maint'].forEach(function(t){
-      var list = (t === 'home' ? (cm.home || []) : (cm.maint || []));
-      if(!S.pointSel[t] || S.pointSel[t].indexOf(cm.id + ':') !== 0){
-        S.pointSel[t] = list.length ? (cm.id + ':' + list[0].id) : '';
-      }
+    S.pickMap = map.id;
+    /* 原型的地图区域顺序用于模拟机器端返回的初始排序。 */
+    if(S.areaMap !== S.pickMap){
+      S.areaMap = S.pickMap;
+      S.areas = mapOrderOf(S.pickMap).slice();
+    }
+    ['home','maint'].forEach(function(type){
+      var points = map[type] || [];
+      if(points.some(function(point){ return S.pointSel[type] === map.id + ':' + point.id; })) return;
+      S.pointSel[type] = type === 'home' && points.length ? map.id + ':' + points[0].id : '';
     });
     renderPickMap();
     setAreaSheetState('split');
@@ -676,6 +708,8 @@
       if(e.target.closest('#btnSetArea')){ openMapList(); return; }
       var c = e.target.closest('#mlBody .ml-card');
       if(c){
+        var map = mapById(c.dataset.m);
+        if(!map.zones.length){ toast(map.name + '没有清洁区域'); return; }
         selectedMap = selectedMap === c.dataset.m ? '' : c.dataset.m;
         updateMapSelection();
       }
@@ -728,13 +762,16 @@
     });
     $('#mlBack').addEventListener('click', function(){ only('sCreate'); renderAreaList(); renderCfg(); });
     $('#apBack').addEventListener('click', function(){
-      if($('#apPickedDialog').classList.contains('on')){ setPickedDialog(false, true); return; }
       if(areaBeforePick) restoreArea(areaBeforePick);
       areaBeforePick = null;
       openMapList(S.pickMap);
     });
+    $('#apPrev').addEventListener('click', function(){ setAreaStep(areaStep - 1); });
     $('#apDone').addEventListener('click', function(){
+      if(areaStep === 2 && !requireRobotOnline()) return;
       if(!S.areas.length){ toast('请至少选择一个清洁区域'); return; }
+      if(areaStep < 2){ setAreaStep(areaStep + 1); return; }
+      if(!S.pointSel.home){ setAreaSheetState('split'); $('#apAreaList').scrollTop = 0; toast('请选择返航点'); return; }
       areaBeforePick = null;
       var m = mapById(S.pickMap);
       S.floor = m.src;
@@ -785,48 +822,6 @@
     }
     sheetGrip.addEventListener('pointerup', endSheetDrag);
     sheetGrip.addEventListener('pointercancel', endSheetDrag);
-    $('#apPickedToggle').addEventListener('click', function(){ setPickedDialog(true); });
-    var pickedGrip = $('#apPickedGrip');
-    var pickedDialog = $('#apPickedDialog');
-    var pickedSheet = pickedGrip.parentElement;
-    var pickedDrag = null, swallowPickedClick = false;
-    pickedGrip.addEventListener('click', function(){
-      if(!swallowPickedClick) setPickedSheetExpanded(!pickedDialog.classList.contains('picked-expanded'));
-    });
-    pickedGrip.addEventListener('pointerdown', function(e){
-      if(e.button !== 0 || pickedDrag) return;
-      pickedDrag = {id:e.pointerId, y:e.clientY, height:pickedSheet.offsetHeight};
-      pickedGrip.setPointerCapture(e.pointerId);
-    });
-    pickedGrip.addEventListener('pointermove', function(e){
-      if(pickedDrag?.id !== e.pointerId) return;
-      var delta = pickedDrag.y - e.clientY;
-      if(Math.abs(delta) < 5 && !pickedDialog.classList.contains('picked-dragging')) return;
-      pickedDialog.classList.add('picked-dragging');
-      pickedSheet.style.height = Math.max(75, pickedDrag.height + delta) + 'px';
-    });
-    function finishPickedDrag(e){
-      if(pickedDrag?.id !== e.pointerId) return;
-      var delta = pickedDrag.y - e.clientY;
-      if(pickedDialog.classList.contains('picked-dragging')){
-        swallowPickedClick = true;
-        setTimeout(function(){ swallowPickedClick = false; }, 0);
-      }
-      if(e.type === 'pointerup' && Math.abs(delta) >= 24) setPickedSheetExpanded(delta > 0);
-      pickedDrag = null;
-      pickedSheet.style.removeProperty('height');
-      pickedDialog.classList.remove('picked-dragging');
-    }
-    pickedGrip.addEventListener('pointerup', finishPickedDrag);
-    pickedGrip.addEventListener('pointercancel', finishPickedDrag);
-    $('#apPickedClose').addEventListener('click', function(){ setPickedDialog(false); });
-    $('#apPickedCancel').addEventListener('click', function(){ setPickedDialog(false, true); });
-    $('#apPickedDialog').addEventListener('click', function(e){
-      if(e.target === this) setPickedDialog(false, true);
-    });
-    $('#apPickedDialog').addEventListener('keydown', function(e){
-      if(e.key === 'Escape'){ e.preventDefault(); setPickedDialog(false, true); }
-    });
     $('#apSearch').addEventListener('input', function(){
       renderPickList();
     });
@@ -836,36 +831,147 @@
       var row = cb.closest('.area-item'); if(!row) return;
       toggleArea(row.getAttribute('data-k'), cb.checked);
     });
+    var overlapDialog = $('#apOverlapDialog');
+    var overlapOptions = $('#apOverlapOptions');
+    var overlapSelectionSnapshot;
+    function closeAreaOverlap(restoreFocus = true){
+      overlapDialog.classList.remove('on');
+      overlapDialog.style.removeProperty('--ap-overlap-height');
+      overlapDialog.inert = true;
+      $('#apOverlapHighlight')?.remove();
+      $$('#apFrame .overlap-candidate').forEach(function(zone){
+        zone.classList.remove('overlap-candidate');
+      });
+      overlapSelectionSnapshot = null;
+      if(restoreFocus) $('#apSheetGrip').focus({preventScroll:true});
+    }
+    function cancelAreaOverlap(){
+      if(!overlapSelectionSnapshot) return;
+      S.areas = overlapSelectionSnapshot;
+      closeAreaOverlap();
+      refreshPick();
+    }
+    function syncOverlapSelection(){
+      $$('#apOverlapOptions input').forEach(function(checkbox){
+        var rank = S.areas.indexOf(checkbox.dataset.areaKey) + 1;
+        checkbox.checked = rank > 0;
+        var badge = checkbox.parentElement.querySelector('.ap-overlap-rank');
+        badge.hidden = !rank;
+        badge.textContent = rank || '';
+        badge.setAttribute('aria-label', rank ? '清洁顺序第 ' + rank + ' 位' : '');
+        var outline = $$('#apOverlapHighlight polygon').find(function(zone){
+          return zone.dataset.k === checkbox.dataset.areaKey;
+        });
+        outline?.classList.toggle('on', rank > 0);
+      });
+    }
+    function openAreaOverlap(zones, point){
+      var areaScreen = $('#sAreaPick');
+      if(areaScreen.dataset.sheetState !== 'overview'){
+        var screenBounds = areaScreen.getBoundingClientRect();
+        var sheetTop = $('#apSheet').getBoundingClientRect().top;
+        var scale = screenBounds.height / areaScreen.offsetHeight || 1;
+        overlapDialog.style.setProperty('--ap-overlap-height', (screenBounds.bottom - sheetTop) / scale + 'px');
+      }
+      overlapSelectionSnapshot = S.areas.slice();
+      $('#apOverlapHighlight')?.remove();
+      overlapOptions.replaceChildren();
+      var namespace = 'http://www.w3.org/2000/svg';
+      var highlight = document.createElementNS(namespace, 'g');
+      highlight.id = 'apOverlapHighlight';
+      highlight.setAttribute('aria-hidden', 'true');
+      zones.forEach(function(zone){
+        var key = zone.dataset.k;
+        zone.classList.add('overlap-candidate');
+        var outline = document.createElementNS(namespace, 'polygon');
+        outline.dataset.k = key;
+        outline.setAttribute('points', zone.getAttribute('points'));
+        highlight.append(outline);
+        var row = document.createElement('label');
+        var checkbox = document.createElement('input');
+        var name = document.createElement('span');
+        var area = document.createElement('small');
+        var rank = document.createElement('span');
+        checkbox.type = 'checkbox';
+        checkbox.dataset.areaKey = key;
+        row.className = 'task-setting-option ap-overlap-option';
+        name.className = 'ap-overlap-name';
+        name.textContent = areaInfo(key).z.n;
+        area.textContent = areaInfo(key).area + ' m²';
+        rank.className = 'ap-overlap-rank';
+        rank.role = 'img';
+        name.append(area);
+        var choice = document.createElement('span');
+        choice.className = 'ap-area-choice';
+        choice.append(checkbox, rank);
+        row.append(name, choice);
+        overlapOptions.append(row);
+      });
+      var parent = zones[0].parentElement;
+      var position = point.matrixTransform(parent.getScreenCTM().inverse());
+      var marker = document.createElementNS(namespace, 'circle');
+      marker.setAttribute('cx', position.x);
+      marker.setAttribute('cy', position.y);
+      marker.setAttribute('r', 4);
+      highlight.append(marker);
+      parent.append(highlight);
+      syncOverlapSelection();
+      overlapDialog.inert = false;
+      overlapDialog.classList.add('on');
+      overlapOptions.querySelector('input').focus({preventScroll:true});
+    }
+    overlapOptions.addEventListener('change', function(event){
+      var option = event.target.closest('[data-area-key]');
+      if(!option) return;
+      toggleArea(option.dataset.areaKey, option.checked);
+      syncOverlapSelection();
+    });
+    $('#apOverlapDone').addEventListener('click', closeAreaOverlap);
+    $('#apOverlapCancel').addEventListener('click', cancelAreaOverlap);
+    document.addEventListener('click', function(event){
+      if(APZ.moved && event.target.closest('#apStage')){
+        APZ.moved = false;
+        event.stopPropagation();
+        return;
+      }
+      if(!overlapDialog.inert && !overlapDialog.contains(event.target)){
+        closeAreaOverlap(false);
+        if(event.target.closest('#apStage')) event.stopPropagation();
+      }
+    }, true);
+    overlapDialog.addEventListener('keydown', function(event){
+      if(event.key === 'Escape') cancelAreaOverlap();
+    });
+    document.addEventListener('pudulink-screen', function(){
+      if(!overlapDialog.inert) closeAreaOverlap(false);
+    });
     $('#apFrame').addEventListener('click', function(e){
       if(APZ.moved){ APZ.moved = false; return; }
-      /* 非当前类别的点位拦截点击，避免误选下方区域。 */
+      /* 点位仅在设置点位步骤可选。 */
       var pt = e.target.closest('.ap-pt');
       if(pt){
         var type = pt.getAttribute('data-pt'), pid = pt.getAttribute('data-pid');
-        if(type !== S.pickTab) return;
-        S.pointSel[type] = S.pickMap + ':' + pid;
-        syncPointSel(); renderPickList();
+        if(areaStep !== 2) return;
+        selectAreaPoint(type, pid);
         return;
       }
-      /* 清洁区域多边形：仅「清洁区域」Tab 下可选 */
+      /* 清洁区域多边形：仅在选择区域步骤可选 */
       if(S.pickTab !== 'area') return;
       var z = e.target.closest('.fm-zone'); if(!z) return;
-      var key = z.getAttribute('data-k');
-      toggleArea(key, S.areas.indexOf(key) < 0);
-    });
-    /* 底部 Tab：清洁区域 / 返航点 / 维护点 */
-    $('#apTabs').addEventListener('click', function(e){
-      var b = e.target.closest('button[data-t]'); if(!b) return;
-      S.pickTab = b.getAttribute('data-t');
-      renderPickList();
+      var point = new DOMPoint(e.clientX, e.clientY);
+      var zones = $$('#apFrame .fm-zone').filter(function(zone){
+        var matrix = zone.getScreenCTM();
+        return zone === z || (matrix && zone.isPointInFill(point.matrixTransform(matrix.inverse())));
+      });
+      if(zones.length > 1) openAreaOverlap(zones, point);
+      else toggleArea(z.dataset.k);
     });
     /* 点位列表：单选 */
     $('#apAreaListItems').addEventListener('click', function(e){
       var row = e.target.closest('.pt-item'); if(!row) return;
       var type = row.getAttribute('data-pt'), pid = row.getAttribute('data-pid');
-      if(type !== S.pickTab) return;
-      S.pointSel[type] = S.pickMap + ':' + pid;
-      renderPickList();
+      if(areaStep !== 2) return;
+      selectAreaPoint(type, pid);
     });
     /* 缩放控件 / 滚轮 / 拖动平移 */
     $('#apStage').addEventListener('wheel', function(e){
@@ -873,31 +979,54 @@
       apzSet(APZ.z + (e.deltaY < 0 ? 0.4 : -0.4));
     }, {passive:false});
     (function(){
-      var st = $('#apStage'), drag = null;
+      var st = $('#apStage'), drag = null, pinch = null;
+      var pointers = new Map();
+      function distance(){
+        var pair = Array.from(pointers.values());
+        return Math.hypot(pair[0].clientX - pair[1].clientX, pair[0].clientY - pair[1].clientY);
+      }
       st.addEventListener('pointerdown', function(e){
-        if(APZ.z <= 1) return;
-        drag = {x:e.clientX, y:e.clientY, ox:APZ.x, oy:APZ.y, dist:0};
-        var el = $('#apZoom'); if(el) el.classList.add('nodrag');
-        try{ st.setPointerCapture(e.pointerId); }catch(_){}
+        if(e.button !== 0) return;
+        pointers.set(e.pointerId, e);
+        if(pointers.size === 1){
+          APZ.moved = false;
+          drag = {x:e.clientX, y:e.clientY, ox:APZ.x, oy:APZ.y};
+        } else if(pointers.size === 2){
+          pinch = {distance:Math.max(1, distance()), zoom:APZ.z};
+          drag = null;
+          APZ.moved = true;
+        }
       });
       st.addEventListener('pointermove', function(e){
-        if(!drag) return;
+        if(!pointers.has(e.pointerId)) return;
+        pointers.set(e.pointerId, e);
+        if(pinch && pointers.size >= 2){
+          apzSet(pinch.zoom * distance() / pinch.distance);
+          return;
+        }
+        if(!drag || APZ.z <= 1) return;
         var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-        drag.dist = Math.max(drag.dist, Math.abs(dx) + Math.abs(dy));
+        if(!APZ.moved && Math.abs(dx) + Math.abs(dy) <= 8) return;
+        APZ.moved = true;
+        if(!st.hasPointerCapture(e.pointerId)) st.setPointerCapture(e.pointerId);
         APZ.x = drag.ox + dx; APZ.y = drag.oy + dy;
         apzApply();
       });
-      function up(){
-        if(!drag) return;
-        APZ.moved = drag.dist > 8;
+      function up(e){
+        if(!pointers.delete(e.pointerId)) return;
+        if(pointers.size >= 2){
+          pinch = {distance:Math.max(1, distance()), zoom:APZ.z};
+          return;
+        }
+        pinch = null;
+        if(pointers.size) return;
         drag = null;
-        var el = $('#apZoom'); if(el) el.classList.remove('nodrag');
       }
-      st.addEventListener('pointerup', up);
-      st.addEventListener('pointercancel', up);
+      window.addEventListener('pointerup', up);
+      window.addEventListener('pointercancel', up);
     })();
     /* 仅在已选区域分组内排序。 */
-    var list = $('#apPickedList'), dragEl = null;
+    var list = $('#apPickedList');
     list.addEventListener('keydown', function(e){
       var handle = e.target.closest('.ai-drag');
       var offset = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0;
@@ -911,34 +1040,10 @@
       refreshPick();
       list.querySelector('[data-k="' + key + '"] .ai-drag').focus();
     });
-    list.addEventListener('pointerdown', function(e){
-      var h = e.target.closest('.ai-drag'); if(!h) return;
-      dragEl = h.closest('.area-item'); if(!dragEl) return;
-      dragEl.classList.add('drag');
-      try{ list.setPointerCapture(e.pointerId); }catch(_){}
-      e.preventDefault();
-    });
-    list.addEventListener('pointermove', function(e){
-      if(!dragEl) return;
-      var container = dragEl.parentElement;
-      var items = Array.from(container.children).filter(function(x){ return x !== dragEl; });
-      var before = null;
-      for(var i = 0; i < items.length; i++){
-        var b = items[i].getBoundingClientRect();
-        if(e.clientY < b.top + b.height / 2){ before = items[i]; break; }
-      }
-      if(before) container.insertBefore(dragEl, before); else container.appendChild(dragEl);
-    });
-    function endSort(event){
-      if(!dragEl) return;
-      if(event.type !== 'pointercancel'){
-        S.areas = Array.from(dragEl.parentElement.children, function(row){ return row.dataset.k; });
-      }
-      dragEl = null;
+    bindSortDrag('#apPickedList', '.area-item', function(rows){
+      S.areas = rows.map(function(row){ return row.dataset.k; });
       refreshPick();
-    }
-    document.addEventListener('pointerup', endSort);
-    document.addEventListener('pointercancel', endSort);
+    });
   })();
 
   /* ---------- 提示条 / 运行 ---------- */
@@ -955,6 +1060,7 @@
   }
 
   function renderRun(){
+    if(curScreen === 'sTaskProgress') renderTaskProgress();
     var pct = Math.round(S.progress);
     $('#runPct').textContent = pct + '%';
     $('#runArc').setAttribute('stroke-dashoffset', (163.4*(1-S.progress/100)).toFixed(1));
@@ -1061,6 +1167,7 @@
     renderPanels();
     renderAlert();
     renderRun();
+    if(curScreen === 'sPinVideo' && pinVideoStage === 'queue') renderPinVideo();
     renderPinSel();
     renderStat();
     renderHome();
@@ -1070,8 +1177,11 @@
 
   }
   /* ---------- 任务动作 ---------- */
-  function startTask(label, area, min, water, tplId){
+  function startTask(label, area, min, water, tplId, schedule){
     S.activeTplId = tplId;
+    S.activeScheduleBindings = schedule?.binds?.length
+      ? schedule.binds.map(function(task){ return task.id; })
+      : schedule?.bindId ? [schedule.bindId] : [];
     S.status='running'; S.paused=false; S.progress=0; S.wasRun=true;
     S.taskLabel=label; S.taskArea=area; S.taskMin=min; S.taskWater=water;
     renderAll();
@@ -1136,14 +1246,6 @@
       paintAdvanced();
       return;
     }
-    var step = e.target.closest('[data-advstep]');
-    if(step){
-      var d = parseFloat(step.getAttribute('data-d')) || 0;
-      var v = (parseFloat(S.adv.obsHVal) || 0) + d;
-      S.adv.obsHVal = Math.round(Math.min(30, Math.max(0, v)) * 10) / 10;
-      paintAdvanced();
-      return;
-    }
     var sw = e.target.closest('.sw[data-key]');
     if(sw){
       var k = sw.getAttribute('data-key');
@@ -1162,15 +1264,43 @@
     S.advOpen = !S.advOpen;
     paintAdvanced();
   });
-  $('#advObsH').addEventListener('input', function(){
-    var v = parseFloat(this.value);
-    if(!isNaN(v)) S.adv.obsHVal = v;
-  });
-  $('#advObsH').addEventListener('change', function(){
-    var v = parseFloat(this.value);
-    if(isNaN(v)) v = 7.5;
-    S.adv.obsHVal = Math.round(Math.min(30, Math.max(0, v)) * 10) / 10;
+  var obstacleHeightMenu = $('#advObsHMenu');
+  var obstacleHeightOptions = $('#advObsHOptions');
+  var obstacleHeightTrigger = obstacleHeightMenu.querySelector('summary');
+  for(var height = 3; height <= 10; height += 0.5){
+    var option = document.createElement('button');
+    option.type = 'button';
+    option.dataset.height = height.toFixed(1);
+    option.textContent = option.dataset.height + ' cm';
+    obstacleHeightOptions.append(option);
+  }
+  obstacleHeightOptions.addEventListener('click', function(event){
+    var option = event.target.closest('button[data-height]');
+    if(!option) return;
+    S.adv.obsHVal = Number(option.dataset.height);
     paintAdvanced();
+    obstacleHeightMenu.open = false;
+    obstacleHeightTrigger.focus();
+  });
+  obstacleHeightMenu.addEventListener('toggle', function(){
+    if(!this.open) return;
+    var viewport = $('#csPageBody').getBoundingClientRect();
+    var trigger = obstacleHeightTrigger.getBoundingClientRect();
+    var scale = trigger.height / obstacleHeightTrigger.offsetHeight || 1;
+    var below = (viewport.bottom - trigger.bottom) / scale - 8;
+    var above = (trigger.top - viewport.top) / scale - 8;
+    var placeAbove = below < 180 && above > below;
+    this.classList.toggle('above', placeAbove);
+    obstacleHeightOptions.style.maxHeight = Math.min(228, Math.max(44, placeAbove ? above : below)) + 'px';
+    obstacleHeightOptions.scrollTop = (obstacleHeightOptions.querySelector('.on')?.offsetTop || 0) - 72;
+  });
+  obstacleHeightMenu.addEventListener('keydown', function(event){
+    if(event.key !== 'Escape' || !this.open) return;
+    this.open = false;
+    obstacleHeightTrigger.focus();
+  });
+  document.addEventListener('click', function(event){
+    if(!obstacleHeightMenu.contains(event.target)) obstacleHeightMenu.open = false;
   });
 
   $('#btnPinGo').addEventListener('click', function(){
@@ -1212,11 +1342,13 @@
     S.paused = !S.paused; renderAlert(); renderRun();
   });
   $('#btnEnd').addEventListener('click', function(){
+    var fromTaskProgress = curScreen === 'sTaskProgress';
+    finishPinVideoTask('已取消');
     S.status='idle'; S.paused=false; S.progress=0; S.wasRun=false;
     renderAll();
     if($('#dscroll').scrollTo) $('#dscroll').scrollTo({top:0, behavior:'smooth'});
     if(QUEUE.length){ tkNext(); }
-    else { toast('任务已结束，已返回任务配置'); }
+    else { toast(fromTaskProgress ? '任务已取消' : '任务已结束，已返回任务配置'); }
   });
 
   $('#btnFix').addEventListener('click', function(){ $('#fixMask').classList.add('on'); });
@@ -1243,10 +1375,10 @@
   }
   function schedDraftReset(){
     S.rep = 'daily'; S.days = [0,1,2,3,4,5,6]; S.dates = null;
-    S.time = '09:00'; S.timeStart = '09:00';
+    S.time = null; S.timeStart = null;
     S.workMode = 'cover';
     S.schedBind = []; S.schedBindFloor = null; S.bindOpen = false;
-    S.repeatDur = {on:false, h:0, m:30}; S.taskWindow = {on:false, min:30};
+    S.repeatDur = {on:false, h:0, m:null}; S.taskWindow = {on:false, min:30};
     if(typeof paintNp === 'function') paintNp();
   }
   function paintWorkMode(){
@@ -1321,11 +1453,67 @@
   function isSharedTask(t){ return !!t && !!t.shared; }
   function isCloudTask(t){ return !!t && !!t.shared && !t.downloaded; }
   /* 云端任务页只展示尚未下载到本机的云端任务；下载后自动进入本机任务 */
-  function sharedVisible(t){ return isCloudTask(t); }
+  var cloudDownloads = new Map();
+  var cloudDownloadTimer;
+  function sharedVisible(t){ return isCloudTask(t) || cloudDownloads.get(t.id)?.state === 'complete'; }
+  function cloudDownloadLabel(download){
+    if(download.state === 'complete') return '已下载';
+    return (download.state === 'paused' ? '已暂停 ' : '下载中 ') + download.progress + '%';
+  }
+  function refreshCloudProgress(){
+    var runningCount = Array.from(cloudDownloads.values()).filter(function(download){
+      return download.state === 'running';
+    }).length;
+    var badge = $('#tplCloudProgress');
+    var label = runningCount ? runningCount + ' 项下载中' : '';
+    badge.hidden = !runningCount;
+    badge.textContent = runningCount ? String(runningCount) : '';
+    $('#tplPageCloud').setAttribute('aria-label', label ? '云端任务，' + label : '云端任务');
+    $$('[data-cloud-progress]').forEach(function(row){
+      var download = cloudDownloads.get(row.dataset.cloudProgress);
+      if(!download) return;
+      row.querySelector('progress').value = download.progress;
+      row.querySelector('small').textContent = cloudDownloadLabel(download);
+    });
+  }
+  function tickCloudDownloads(){
+    var completed = false;
+    cloudDownloads.forEach(function(download, id){
+      if(download.state !== 'running') return;
+      download.progress = Math.min(100, download.progress + 4);
+      if(download.progress < 100) return;
+      var task = TPL.find(function(item){ return item.id === id; });
+      if(task){
+        task.downloaded = true;
+        task.dl = Math.max(1, task.dl || 1);
+      }
+      download.state = 'complete';
+      completed = true;
+    });
+    if(completed){
+      if((curScreen === 'sTplList' || curScreen === 'sTasks') && tkTab === 'tpl') renderTkList();
+      renderHub();
+    }
+    refreshCloudProgress();
+    if(!Array.from(cloudDownloads.values()).some(function(download){ return download.state === 'running'; })){
+      clearInterval(cloudDownloadTimer);
+      cloudDownloadTimer = null;
+    }
+  }
+  function startCloudDownload(task){
+    if(!isCloudTask(task)) return;
+    var download = cloudDownloads.get(task.id) || {progress:0, state:'running'};
+    download.state = 'running';
+    cloudDownloads.set(task.id, download);
+    if(!cloudDownloadTimer) cloudDownloadTimer = setInterval(tickCloudDownloads, 450);
+  }
   var SCH = [
     {id:'c1', name:'开档前洗地',   time:'09:00', rep:'daily', type:'wash',  sub:'wstd', floor:'1F', zone:'all',  bindId:'n3', on:true,  last:'今天 09:00'},
+    {id:'c4', name:'大厅日常扫地', time:'09:15', rep:'daily', type:'sweep', sub:'std', floor:'1F', zone:'hall', bindId:'n1', on:true, last:'尚未执行', binds:[
+      {...TPL.find(function(task){ return task.id === 'n1'; }), estimatedMinutes:300}
+    ]},
     {id:'c2', name:'午后餐区扫地', time:'14:00', rep:'work',  days:[1,2,3,4,5], type:'sweep', sub:'std',  floor:'2F', zone:'hall', bindId:'n1', on:true,  last:'昨天 14:00'},
-    {id:'c3', name:'闭店全场洗地', time:'22:00', rep:'daily', type:'wash',  sub:'wstd', floor:'1F', zone:'all',  bindId:'n3', on:false, last:'10-31 22:00', binds:[
+    {id:'c3', name:'闭店全场洗地', time:'22:00', rep:'daily', type:'wash',  sub:'wstd', floor:'1F', zone:'all',  bindId:'n3', on:true,  last:'10-31 22:00', binds:[
       {id:'n3', name:'闭店全场洗地', type:'wash', sub:'wstd', floor:'1F', zone:'all'},
       {...TPL.find(function(task){ return task.id === 'n2'; })}
     ]}
@@ -1419,7 +1607,7 @@
     if(o.areas && o.areas.length){
       a = o.areas.reduce(function(sum, key){ return sum + (areaInfo(key)?.area || 0); }, 0);
     } else if(o.zone !== 'all') f.zones.forEach(function(z){ if(z.k === o.zone) a = z.a; });
-    return {sqm:a, min:Math.max(2, Math.round(a/7.6)), water: o.type === 'sweep' ? 0 : Math.max(1, Math.round(a*0.0375))};
+    return {sqm:a, min:o.estimatedMinutes ?? Math.max(2, Math.round(a/7.6)), water: o.type === 'sweep' ? 0 : Math.max(1, Math.round(a*0.0375))};
   }
   function taskLabelOf(o){
     return TYPE[o.type] + ' · ' + (FLOORS[o.floor] ? FLOORS[o.floor].name : '1F 大厅') + ' · ' + zoneName(o.floor, o.zone);
@@ -1523,6 +1711,10 @@
     var el = document.getElementById(host || tkHost); if(!el) return;
     if(tkTab === 'sch'){
       var showCards = schView === 'cal';
+      if(el.id === 'schList'){
+        $('#schPageFilters').innerHTML = showCards ? '' : schSegHTML();
+        $('#schSearchPop').hidden = showCards;
+      }
       $$('#tkViewIcon,#schPageView').forEach(function(button){
         var label = showCards ? '切换到卡片视图' : '切换到日历视图';
         button.setAttribute('aria-label', label);
@@ -1533,7 +1725,7 @@
       });
     }
     el.innerHTML = tkTab === 'tpl' ? tplListHTML(el.id === 'tplList')
-      : (tkTab === 'sch' ? (schView === 'cal' ? schCalHTML() : schListHTML()) : hisListHTML());
+      : (tkTab === 'sch' ? (schView === 'cal' ? schCalHTML() : schListHTML(el.id === 'schList')) : hisListHTML());
     el.classList.toggle('sel-mode', tkSel.mode && (tkTab === 'tpl' || tkTab === 'sch'));
     tkRefreshSelBar();
   }
@@ -1582,9 +1774,36 @@
     refreshCurrentList(); renderHub();
     toast(ids.length === 1 ? '任务已删除' : '已删除 ' + ids.length + ' 个任务');
   }
+  var runningDeleteMessage = '该任务正在执行。删除后，本次执行仍会继续，下次起不再执行。';
+  function isRunningTaskIn(ids, source){
+    return tkBusy() && (S.taskSrc || 'tpl') === source && ids.includes(S.activeTplId);
+  }
+  function taskEditBlocked(id, source){
+    return isRunningTaskIn([id], source)
+      || (source === 'tpl' && tkBusy() && S.activeScheduleBindings?.includes(id));
+  }
+  function taskEditDisabledAttr(id, source){
+    return taskEditBlocked(id, source) ? ' aria-disabled="true"' : '';
+  }
+  function notifyTaskEditBlocked(){
+    toast('任务正在执行，暂不支持编辑');
+  }
   function tkDeleteIds(ids, name){
     ids = ids.filter(Boolean);
     if(!ids.length) return;
+    var scheduled = tkTab === 'sch';
+    if(isRunningTaskIn(ids, scheduled ? 'sch' : 'tpl')){
+      var title = scheduled ? '删除定时任务？' : '删除任务？';
+      askConfirm(title, runningDeleteMessage, '删除', function(){ doDeleteIds(ids); });
+      return;
+    }
+    if(tkTab === 'tpl' && ids.length === 1){
+      var taskName = name || TPL.find(function(task){ return task.id === ids[0]; })?.name;
+      if(taskName){
+        askConfirm('删除任务？', '将删除“' + taskName + '”任务，且无法恢复。', '删除', function(){ doDeleteIds(ids); });
+        return;
+      }
+    }
     askConfirm('确认删除', (name ? '将删除「' + name + '」' : '将删除 ' + ids.length + ' 个任务') + '，删除后无法恢复。', '删除', function(){ doDeleteIds(ids); });
   }
   function hisListHTML(){
@@ -1624,8 +1843,8 @@
   }
   var ICO_TPL_SWEEP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h4v5h5l2.5 12h-19L5 8h5zM4 12h16M8 16v4M16 16v4"/></svg>';
   var ICO_TPL_WASH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3c3.5 4.6 6.5 8.2 6.5 12A6.5 6.5 0 0 1 2.5 15C2.5 11.2 5.5 7.6 9 3zM11.8 15.5a3 3 0 0 1-1.8 2.8M19 4c1.6 2.1 2.8 3.6 2.8 5.1a2.8 2.8 0 0 1-5.6 0c0-1.5 1.2-3 2.8-5.1z"/></svg>';
-  var ICO_TPL_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5l10 6.5-10 6.5z"/></svg>';
   var ICO_TPL_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+  var ICO_TPL_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5l10 6.5-10 6.5z"/></svg>';
   var ICO_TPL_CLOCK = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.6V12l3 1.8"/></svg>';
   var ICO_TPL_AREA = '<svg viewBox="0 0 24 24"><path d="M5 5.5h14v13H5z"/><path d="M8 9h8M8 12h8M8 15h5"/></svg>';
   var ICO_TPL_STAR = '<svg viewBox="0 0 24 24"><path d="M12 3.4l2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.8l6.1-.9z"/></svg>';
@@ -1656,15 +1875,26 @@
     var hours = Math.floor(estimate.min / 60);
     var minutes = estimate.min % 60;
     var duration = (hours ? hours + '小时' : '') + (minutes || !hours ? minutes + '分' : '');
-    return '<div class="tk-card tpl-card' + (controls.classes || '') + '" data-tid="' + t.id + '">'
+    return '<div class="tk-card tpl-card' + (controls.classes || '') + '" data-tid="' + t.id + '"'
+      + (controls.cardEdit ? ' data-card-edit="tpl" tabindex="0"' : '') + '>'
       + '<span class="tpl-ico" aria-hidden="true">' + modeIcon + '</span>'
       + '<div class="tpl-heading"><div class="tpl-title-group"><div class="tpl-name"><b>' + t.name + '</b>'
-      + '</div><div class="tpl-map"><span>' + (controls.mapLabel || tplMapLabel(t)) + '</span>' + (controls.status || '') + '</div></div>'
+      + (controls.status || '') + '</div><div class="tpl-map"><span>' + (controls.mapLabel || tplMapLabel(t)) + '</span></div></div>'
       + (controls.more || '') + '</div>'
       + '<div class="tpl-meta"><span class="tpl-mode">' + modeIcon + modeLabel + '</span>'
       + '<span>' + ICO_TPL_CLOCK + duration + '</span>'
       + '<span>' + ICO_TPL_AREA + Math.round(estimate.sqm) + ' m²</span></div>'
-      + (controls.favorite || '') + (controls.primary ? '<div class="tpl-actions">' + controls.primary + '</div>' : '') + '</div>';
+      + (controls.favorite || '') + (controls.primary ? '<div class="tpl-actions">' + controls.primary + '</div>' : '')
+      + (controls.downloadProgress || '') + '</div>';
+  }
+  function taskEmptyHTML(emptyLabel){
+    return '<div class="tpl-empty-state"><svg viewBox="0 0 96 80" aria-hidden="true" focusable="false">'
+        + '<ellipse cx="48" cy="69" rx="31" ry="6" fill="#e1e9f5"/>'
+        + '<rect x="27" y="13" width="42" height="52" rx="9" fill="#fff" stroke="#a8c6ee" stroke-width="2"/>'
+        + '<rect x="37" y="9" width="22" height="12" rx="5" fill="#dceafe" stroke="#a8c6ee" stroke-width="2"/>'
+        + '<path d="M37 34h22M37 43h17M37 52h12" stroke="#c1d4ee" stroke-width="3" stroke-linecap="round"/>'
+        + '<path d="M17 28v8m-4-4h8m56 15v8m-4-4h8" stroke="#a5c8fb" stroke-width="2" stroke-linecap="round"/>'
+        + '</svg><p>' + emptyLabel + '</p></div>';
   }
   function tplListHTML(standalone){
     var nShared = TPL.filter(sharedVisible).length;
@@ -1674,52 +1904,67 @@
     list.sort(function(a, b){ return tplSortVal(b, tkFlt.dim) - tplSortVal(a, tkFlt.dim); });
     var dates = '<div class="tk-filters">' + chipHTML('tplR','all') + chipHTML('tplR','t') + chipHTML('tplR','w7') + chipHTML('tplR','w30') + '</div>';
     var h = standalone ? '' : dates;
-    if(!standalone || tkFlt.own !== 'shared'){
-      h += '<div class="sgmt own-seg ' + (standalone ? 'two' : 'three') + '" id="tplOwnSeg">'
+    if(standalone){
+      var tabs = $('#tplPageTabs');
+      tabs.hidden = tkFlt.own === 'shared';
+      $$('button[data-own]', tabs).forEach(function(button){
+        var active = button.dataset.own === tkFlt.own;
+        button.classList.toggle('on', active);
+        button.setAttribute('aria-pressed', String(active));
+        button.querySelector('.n').textContent = button.dataset.own === 'local' ? nLocal : nFav;
+      });
+    } else {
+      h += '<div class="sgmt own-seg three" id="tplOwnSeg">'
         + '<button data-own="local" class="' + (tkFlt.own === 'local' ? 'on' : '') + '">本机任务<span class="n">' + nLocal + '</span></button>'
-        + (standalone ? '' : '<button data-own="shared" class="' + (tkFlt.own === 'shared' ? 'on' : '') + '">云端任务<span class="n">' + nShared + '</span></button>')
+        + '<button data-own="shared" class="' + (tkFlt.own === 'shared' ? 'on' : '') + '">云端任务<span class="n">' + nShared + '</span></button>'
         + '<button data-own="fav" class="' + (tkFlt.own === 'fav' ? 'on' : '') + '">收藏任务<span class="n">' + nFav + '</span></button>'
         + '</div>';
     }
     var ownNote = tkFlt.own === 'shared'
-      ? '与云端任务为同一门店下同机型的共享任务，下载后可在本机进行使用。'
+      ? '同门店创建的清洁任务自动上传至云端'
       : (tkFlt.own === 'local'
         ? '若机器人端删除了任务，该列表也会同步删除'
         : '');
     if(ownNote) h += '<div class="tk-flt-note">' + ownNote + '</div>';
     var counts = {local:nLocal, shared:nShared, fav:nFav};
-    if(!counts[tkFlt.own]){
-      return h + '<div class="tpl-empty-state"><svg viewBox="0 0 96 80" aria-hidden="true" focusable="false">'
-        + '<ellipse cx="48" cy="69" rx="31" ry="6" fill="#e1e9f5"/>'
-        + '<rect x="27" y="13" width="42" height="52" rx="9" fill="#fff" stroke="#a8c6ee" stroke-width="2"/>'
-        + '<rect x="37" y="9" width="22" height="12" rx="5" fill="#dceafe" stroke="#a8c6ee" stroke-width="2"/>'
-        + '<path d="M37 34h22M37 43h17M37 52h12" stroke="#c1d4ee" stroke-width="3" stroke-linecap="round"/>'
-        + '<path d="M17 28v8m-4-4h8m56 15v8m-4-4h8" stroke="#a5c8fb" stroke-width="2" stroke-linecap="round"/>'
-        + '</svg><p>暂无任务</p></div>';
+    if(!list.length){
+      var emptyLabel = counts[tkFlt.own] ? '未找到匹配的任务' : '暂无任务';
+      return h + taskEmptyHTML(emptyLabel);
     }
-    if(!list.length){ return h + fltEmptyHTML(); }
     list.forEach(function(t){
       var picked = !!tkSel.set[t.id];
       var fav = isFav(t);
-      var cloudLock = isCloudTask(t);
-      var active = S.activeTplId === t.id && tkBusy();
-      var status = S.status === 'fault' ? '需处理' : (S.paused ? '已暂停' : '任务中');
-      var runLabel = active ? (S.paused ? '继续' : '暂停') : '开始';
+      var cloudLock = tkFlt.own === 'shared' || isCloudTask(t);
+      var download = cloudLock ? cloudDownloads.get(t.id) : null;
+      var downloading = download?.state === 'running';
+      var hasDownloadProgress = download && download.state !== 'complete';
+      var active = !cloudLock && isRunningTaskIn([t.id], 'tpl');
       var primary = cloudLock
-        ? '<button class="tk-btn dl" data-cdl aria-label="下载到本机">' + ICO_TPL_CLOUD_DL + '下载</button>'
+        ? (download?.state === 'complete'
+          ? '<span class="tpl-download-done">已下载</span>'
+          : (download ? '<button type="button" class="tpl-cancel-download" data-cdl="cancel">取消下载</button>' : '')
+            + '<button type="button" class="tk-btn dl" data-cdl>'
+            + (downloading ? '暂停' : download ? '继续' : ICO_TPL_CLOUD_DL + '下载') + '</button>')
         : '<button class="tk-btn pri tpl-run" data-ta="' + (active ? 'pause' : 'run') + '"'
           + (active && S.status === 'fault' ? ' disabled' : '')
+          + (!active && tkBusy() ? ' aria-disabled="true"' : '')
           + ' aria-label="' + (active ? (S.paused ? '继续任务' : '暂停任务') : '启动任务') + '">'
-          + (active && !S.paused ? ICO_TPL_PAUSE : ICO_TPL_PLAY) + runLabel + '</button>';
-      var statusAction = active ? '<button class="tpl-text-action" data-ta="detail">' + status + ' ›</button>' : '';
+          + (active && !S.paused ? ICO_TPL_PAUSE : ICO_TPL_PLAY)
+          + (active ? (S.paused ? '继续' : '暂停') : '') + '</button>';
+      var statusAction = active ? '<button type="button" class="tpl-task-status" data-ta="detail" aria-label="任务中，查看任务进度">任务中 <span aria-hidden="true">›</span></button>' : '';
       var more = cloudLock ? '' : '<details class="tpl-more"><summary aria-label="更多任务操作"><span aria-hidden="true">···</span></summary>'
-        + '<div class="tpl-menu"><button type="button" data-ta="edit">编辑任务</button>'
+        + '<div class="tpl-menu"><button type="button" data-ta="edit"' + taskEditDisabledAttr(t.id, 'tpl') + '>编辑任务</button>'
+        + '<button type="button" data-ta="copy">复制任务</button>'
         + '<button type="button" class="danger" data-ta="delete">删除任务</button></div></details>';
-      var favorite = '<button type="button" class="tpl-fav-mark' + (fav ? ' on' : '') + '" data-fav aria-pressed="' + fav
+      var favorite = cloudLock ? '' : '<button type="button" class="tpl-fav-mark' + (fav ? ' on' : '') + '" data-fav aria-pressed="' + fav
         + '" aria-label="收藏任务" title="' + (fav ? '取消收藏' : '收藏任务') + '">' + ICO_TPL_STAR + '</button>';
       h += '<div class="sw-wrap tpl-wrap' + (picked ? ' sel' : '') + '" data-kind="tpl" data-id="' + t.id + '">'
         + '<div class="sw-body"><span class="sw-check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>'
-        + tplCardHTML(t, {primary:primary, status:statusAction, more:more, favorite:favorite}) + '</div></div>';
+        + tplCardHTML(t, {primary:primary, status:statusAction, more:more, favorite:favorite, cardEdit:!cloudLock && !tkSel.mode,
+          classes:hasDownloadProgress ? ' tpl-card-transferring' : '',
+          downloadProgress:hasDownloadProgress
+            ? '<div class="tpl-download-progress" data-cloud-progress="' + t.id + '"><progress max="100" value="' + download.progress + '" aria-label="下载进度"></progress><small>' + cloudDownloadLabel(download) + '</small></div>'
+            : ''}) + '</div></div>';
     });
     return h;
   }
@@ -1734,7 +1979,7 @@
   function schedTaskNames(schedule){
     return schedule.binds?.length ? schedule.binds.map(function(task){ return task.name; }).join('、') : schedule.name;
   }
-  function schListHTML(){
+  function schListHTML(standalone){
     var kw = tkFlt.kw.toLowerCase();
     var list = SCH.filter(function(s){
       var tw = s.time;
@@ -1743,24 +1988,27 @@
       if(schOnFlt === 'off' && s.on) return false;
       return true;
     });
-    var h = schSegHTML();
-    h += '<div class="tk-sec"><b>定时任务</b><span>' + fltCnt(list.length, SCH.length) + ' 个</span></div>';
-    if(!SCH.length){
-      return h + '<div class="tk-card"><div class="tk-empty"><b>还没有定时任务</b><span>点右上角 + 新建定时任务</span></div></div>';
+    var h = standalone ? '' : schSegHTML();
+    h += '<div class="tk-sec"><b>定时任务</b><span>共 ' + list.length + ' 个</span></div>';
+    if(!list.length){
+      return h + taskEmptyHTML(SCH.length ? '未找到匹配的任务' : '暂无任务');
     }
-    if(!list.length){ return h + fltEmptyHTML(); }
     list.sort(function(a, b){ return a.time.localeCompare(b.time); });
+    var conflictDates = scheduleUpcomingConflictDates();
     list.forEach(function(task){
       var binds = task.binds?.length ? task.binds : [task];
-      var schedule = '<div><b>' + task.time + '</b><span>'
-        + schedRepText(task) + '</span></div>';
+      var conflictDate = conflictDates.get(task.id);
+      var schedule = '<div><div class="sch-list-time"><b>' + task.time + '</b>'
+        + (conflictDate && !tkSel.mode ? '<button type="button" class="sch-conflict-badge" data-conflict-date="' + conflictDate + '">时间冲突</button>' : '')
+        + '</div><span>' + schedRepText(task) + '</span></div>';
       var more = '<details class="tpl-more"><summary aria-label="更多定时任务操作"><span aria-hidden="true">···</span></summary>'
-        + '<div class="tpl-menu"><button type="button" data-sa="edit">编辑任务</button>'
+        + '<div class="tpl-menu"><button type="button" data-sa="edit"' + taskEditDisabledAttr(task.id, 'sch') + '>编辑任务</button>'
         + '<button type="button" class="danger" data-sa="del">删除任务</button></div></details>';
       var primary = '<button type="button" class="sw' + (task.on ? ' on' : '') + '" data-sa="sw" role="switch" aria-checked="' + !!task.on + '" aria-label="启用定时任务"></button>';
       h += '<div class="sw-wrap tpl-wrap' + (tkSel.set[task.id] ? ' sel' : '') + '" data-kind="sch" data-ids="' + task.id + '">'
         + '<div class="sw-body"><span class="sw-check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>'
-        + '<div class="tk-card sched-task-card" data-sid="' + task.id + '">'
+        + '<div class="tk-card sched-task-card" data-sid="' + task.id + '"'
+        + (tkSel.mode ? '' : ' data-card-edit="sch" tabindex="0"') + '>'
         + '<div class="tpl-schedule">' + schedule + '<div class="sched-card-controls">' + primary + more + '</div></div>'
         + '<ol class="sched-clean-list">' + binds.map(function(bind){
           return '<li>' + tplCardHTML(bind, {classes:' sched-clean-card', mapLabel:bind.mapLabel}) + '</li>';
@@ -1771,6 +2019,7 @@
 
   /* ---------- 定时任务：日历视图 ---------- */
   var schView = 'list'; /* list / cal */
+  var schCalendarOptionTwo = false;
   var schCalDate = scdISO(new Date());
   var schCalMonth = new Date().getFullYear() * 12 + new Date().getMonth(); /* 年*12+月 */
   var schCalExpanded = false; /* 日历默认只显示一周，展开后显示整月 */
@@ -1786,7 +2035,7 @@
     return days.indexOf(wd) >= 0;
   }
   function schCalHTML(){
-    var kw = tkFlt.kw.toLowerCase();
+    var kw = tkHost === 'schList' ? '' : tkFlt.kw.toLowerCase();
     var year = Math.floor(schCalMonth / 12), mon = schCalMonth % 12;
     var h = '<div class=" sch-cal">';
     h += '<div class="sch-cal-m"><button type="button" data-calmo="-1" aria-label="上月"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>'
@@ -1821,31 +2070,173 @@
         cells.push({iso:scdISO(cd), d:cd.getDate(), mut:(cd.getMonth() !== mon || cd.getFullYear() !== year)});
       }
     }
+    var today = scdISO(new Date());
     h += '<div class="sch-cal-days">' + cells.map(function(c){
-      var has = SCH.some(function(s){ return s.on && schTaskOnDate(s, c.iso); });
+      var has = scheduleCalendarWindows(c.iso).length > 0;
       var isSel = c.iso === schCalDate;
-      return '<button data-caldate="' + c.iso + '" class="' + (c.mut ? 'mut ' : '') + (isSel ? 'sel' : '') + '">' + c.d + (has ? '<i></i>' : '') + '</button>';
+      var isToday = c.iso === today;
+      return '<button data-caldate="' + c.iso + '" class="' + (c.mut ? 'mut ' : '') + (isSel ? 'sel' : '') + (isToday ? ' today' : '') + '"'
+        + (isToday ? ' aria-current="date"' : '') + '>' + c.d
+        + (has ? '<i></i>' : '') + '</button>';
     }).join('') + '</div>';
     h += '<button class="sch-cal-expand" data-calexp>' + (schCalExpanded ? '收起 ∧' : '展开 ∨') + '</button>';
-    /* 时间轴：完整展示 0:00–24:00 每小时，空小时也显示 */
-    var dayTasks = SCH.filter(function(s){
-      if(!schTaskOnDate(s, schCalDate)) return false;
-      if(!s.on) return false;
-      var tw = s.time;
-      if(kw && schedTaskNames(s).toLowerCase().indexOf(kw) < 0 && tw.indexOf(kw) < 0 && schedRepText(s).indexOf(kw) < 0) return false;
-      return true;
-    }).sort(function(a, b){ return (a.time || '').localeCompare(b.time || ''); });
-    h += '<div class="sch-tl">';
-    for(var hh = 0; hh < 24; hh++){
-      var inHour = dayTasks.filter(function(s){ return parseInt((s.time || '0').split(':')[0], 10) === hh; });
-      h += '<div class="sch-tl-row"><div class="sch-tl-h">' + pad2(hh) + ':00'
-        + (inHour.length ? '<i aria-hidden="true"></i>' : '') + '</div><div class="sch-tl-c">'
-        + inHour.map(function(s){
-          return '<button class="sch-blk" data-sid="' + s.id + '" data-sa="edit">' + s.time + ' · ' + schedTaskNames(s) + '</button>';
-        }).join('') + '</div></div>';
-    }
-    h += '</div></div>';
+    var windows = scheduleCalendarWindows(schCalDate);
+    var visibleWindows = windows.filter(function(window){
+      var task = window.task;
+      return !kw || schedTaskNames(task).toLowerCase().includes(kw)
+        || task.time.includes(kw) || schedRepText(task).toLowerCase().includes(kw);
+    });
+    var warnings = scheduleWarningWindows(visibleWindows);
+    h += (schCalendarOptionTwo ? renderScheduleTimeline(visibleWindows, schCalDate, kw, warnings)
+      : renderScheduleStartGroups(visibleWindows, schCalDate, kw, warnings)) + '</div>';
     return h;
+  }
+  function scheduleTimelineLanes(windows){
+    var groups = [], group, laneEnds;
+    windows.forEach(function(window){
+      var start = Math.max(0, window.start);
+      var end = Math.min(1440, window.end);
+      if(!group || start >= Math.max(...laneEnds)){
+        group = [];
+        laneEnds = [];
+        groups.push(group);
+      }
+      var lane = laneEnds.findIndex(function(laneEnd){ return start >= laneEnd; });
+      if(lane < 0) lane = laneEnds.length;
+      laneEnds[lane] = end;
+      group.push({window:window, start:start, end:end, lane:lane});
+    });
+    return groups;
+  }
+  function escapeScheduleText(text){
+    return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+  }
+  function scheduleWarningWindows(windows){
+    var warnings = new Set();
+    windows.forEach(function(later, index){
+      var delay = later.task.taskWindow;
+      for(var i = 0; i < index; i++){
+        var earlier = windows[i];
+        var wait = earlier.end - later.start;
+        if(wait <= 0 || (delay?.on && wait <= delay.min)) continue;
+        warnings.add(earlier);
+        warnings.add(later);
+      }
+    });
+    return warnings;
+  }
+  function scheduleUpcomingConflictDates(){
+    var today = scdISO(new Date());
+    var anchors = new Set([today]);
+    SCH.forEach(function(task){
+      if(task.on && task.rep === 'custom' && task.dates?.[0] >= today) anchors.add(task.dates[0]);
+    });
+    var dates = new Set();
+    anchors.forEach(function(anchor){
+      for(var day = 0; day < 7; day++) dates.add(scheduleDateOffset(anchor, day));
+    });
+    var conflicts = new Map();
+    Array.from(dates).sort().forEach(function(date){
+      scheduleWarningWindows(scheduleCalendarWindows(date)).forEach(function(window){
+        if(!conflicts.has(window.task.id)) conflicts.set(window.task.id, date);
+      });
+    });
+    return conflicts;
+  }
+  function renderScheduleStartGroups(windows, date, query, warnings){
+    if(!windows.length) return taskEmptyHTML(query ? '未找到匹配的任务' : '暂无任务');
+    var groups = new Map();
+    windows.forEach(function(window){
+      var start = window.start;
+      if(!groups.has(start)) groups.set(start, []);
+      groups.get(start).push(window);
+    });
+    var rows = Array.from(groups, function([start, items]){
+      var cards = items.map(function(window){
+        var task = window.task;
+        var overlaps = warnings.has(window);
+        var range = scheduleCalendarTime(date, window.start) + '–' + scheduleCalendarTime(date, window.end);
+        var icons = new Set((task.binds?.length ? task.binds : [task]).map(function(bind){
+          return bind.type === 'wash' ? ICO_TPL_WASH : ICO_TPL_SWEEP;
+        }));
+        return '<button type="button" class="sch-hour-card" data-sid="' + task.id + '" data-sa="edit"'
+          + (overlaps ? ' aria-label="' + escapeScheduleText(range + ' ' + schedTaskNames(task) + '，时间重叠') + '"' : '')
+          + taskEditDisabledAttr(task.id, 'sch') + '><span class="sch-hour-range">' + range
+          + (overlaps ? '<span class="sch-conflict-badge">时间冲突</span>' : '') + '</span>'
+          + '<span class="sch-blk-task"><span class="sch-blk-icons" aria-hidden="true">' + Array.from(icons).join('') + '</span>'
+          + '<span>' + escapeScheduleText(schedTaskNames(task)) + '</span></span></button>';
+      }).join('');
+      return '<div class="sch-hour-group"><span class="sch-hour-label">' + scheduleCalendarTime(date, start) + '</span>'
+        + '<div class="sch-hour-items">' + cards + '</div></div>';
+    }).join('');
+    return '<div class="sch-hour-groups">' + rows + '</div>';
+  }
+  var expandedScheduleGaps = new Set();
+  function renderScheduleTimeline(windows, date, query, warnings){
+    if(!windows.length) return taskEmptyHTML(query ? '未找到匹配的任务' : '暂无任务');
+    var minuteHeight = 1.4;
+    var occupiedHours = Array.from({length:24}, function(_, hour){ return hour; }).filter(function(hour){
+      return windows.some(function(window){ return window.start < (hour + 1) * 60 && window.end > hour * 60; });
+    });
+    var hourOffsets = new Map(), timelineHeight = 0;
+    function timelineTick(hour, top){
+      return '<div class="sch-tl-tick" style="top:' + top + 'px"><span>' + pad2(hour) + ':00</span></div>';
+    }
+    var ticks = occupiedHours.map(function(hour, index){
+      hourOffsets.set(hour, timelineHeight);
+      var markup = timelineTick(hour, timelineHeight);
+      timelineHeight += 60 * minuteHeight;
+      var nextHour = occupiedHours[index + 1];
+      if(nextHour === undefined || nextHour === hour + 1) return markup;
+
+      var key = date + ':' + (hour + 1) + ':' + nextHour;
+      var expanded = expandedScheduleGaps.has(key);
+      if(!expanded){
+        var hourEnd = (hour + 1) * 60;
+        var lastTaskEnd = Math.max(...windows.filter(function(window){
+          return window.start < hourEnd && window.end > hour * 60;
+        }).map(function(window){ return Math.min(window.end, hourEnd); }));
+        timelineHeight -= (hourEnd - lastTaskEnd) * minuteHeight;
+      }
+      var label = (expanded ? '折叠' : '展开') + '空档 ' + pad2(hour + 1) + ':00–' + pad2(nextHour) + ':00';
+      markup += '<button type="button" class="sch-tl-gap" data-cal-gap="' + key + '" aria-expanded="' + expanded
+        + '" aria-label="' + label + '" title="' + label + '" style="top:' + (timelineHeight + 3) + 'px">'
+        + '<span aria-hidden="true">' + (expanded ? '⌃' : '⌄') + '</span></button>';
+      timelineHeight += 34;
+      if(expanded){
+        for(var emptyHour = hour + 1; emptyHour < nextHour; emptyHour++){
+          markup += timelineTick(emptyHour, timelineHeight + (emptyHour - hour - 1) * 60 * minuteHeight);
+        }
+      }
+      if(expanded) timelineHeight += (nextHour - hour - 1) * 60 * minuteHeight;
+      return markup;
+    }).join('');
+    var blocks = scheduleTimelineLanes(windows).map(function(group){
+      var columns = Math.max(...group.map(function(slot){ return slot.lane; })) + 1;
+      return group.map(function(slot){
+        var window = slot.window, task = window.task;
+        var overlaps = warnings.has(window);
+        var range = scheduleCalendarTime(date, window.start) + '–' + scheduleCalendarTime(date, window.end);
+        var name = schedTaskNames(task);
+        var label = escapeScheduleText(range + ' ' + name + (overlaps ? '，时间重叠' : ''));
+        var icons = new Set((task.binds?.length ? task.binds : [task]).map(function(bind){
+          return bind.type === 'wash' ? ICO_TPL_WASH : ICO_TPL_SWEEP;
+        }));
+        var hour = Math.floor(slot.start / 60);
+        var top = hourOffsets.get(hour) + (slot.start % 60) * minuteHeight;
+        var style = 'top:' + top + 'px;height:' + (slot.end - slot.start) * minuteHeight
+          + 'px;--lane-start:' + slot.lane / columns * 100 + '%;--lane-width:' + 100 / columns + '%';
+        var layout = columns === 1 ? '' : slot.end - slot.start >= 28 ? ' sch-blk-narrow' : ' sch-blk-short';
+        return '<button type="button" class="sch-blk' + layout + '" data-sid="' + task.id
+          + '" data-sa="edit" title="' + label + '" aria-label="' + label + '"' + taskEditDisabledAttr(task.id, 'sch')
+          + ' style="' + style + '"><span class="sch-blk-task"><span class="sch-blk-icons" aria-hidden="true">'
+          + Array.from(icons).join('') + '</span><span class="sch-blk-name">' + escapeScheduleText(name) + '</span></span>'
+          + '<small class="sch-blk-range">' + range
+          + (overlaps ? '<span class="sch-conflict-badge">时间冲突</span>' : '') + '</small></button>';
+      }).join('');
+    }).join('');
+    return '<div class="sch-tl" style="height:' + timelineHeight + 'px">'
+      + ticks + '<div class="sch-tl-track">' + blocks + '</div></div>';
   }
   function openTasks(tab){
     if(tab) tkTab = tab;
@@ -1868,6 +2259,7 @@
     $('#tplSearch').value = '';
     $('#tplSearchBox').classList.remove('has-val');
     var cloud = filter === 'shared';
+    $('#sTplList').classList.toggle('tpl-cloud', cloud);
     $('#tplPageTitle').textContent = cloud ? '云端任务' : '清洁任务';
     $('#tplPageBack').setAttribute('aria-label', cloud ? '返回清洁任务' : '返回设备详情');
     $('#tplPageCloud').hidden = cloud;
@@ -1883,7 +2275,6 @@
   function openSchPage(){
     tkTab = 'sch'; tkHost = 'schList';
     tkFlt.kw = ''; tkSel.mode = false; tkSel.set = {};
-    var sp = $('#schSearchPop'); if(sp) sp.classList.remove('on');
     var si = $('#schSearch'); if(si){ si.value = ''; var sb = si.closest('.tk-search'); if(sb) sb.classList.remove('has-val'); }
     renderTkList();
     only('sSchList');
@@ -1913,20 +2304,20 @@
     loadCleanOptions(o);
     applyCfg(o);
     S.taskSrc = o.src || 'tpl';
-    startTask(label, e.sqm, e.min, e.water, o.id);
+    startTask(label, e.sqm, e.min, e.water, o.id, o.src === 'sch' ? o : null);
     renderHub(); renderPinQueue(); renderTasks();
-    toast('任务已下发：' + label);
   }
   function pushPinTask(o){
     if(tkBusy()){
       QUEUE.push({id:uid('q'), label:o.label, src:'pin', area:o.area, min:o.min, water:o.water,
         floor:S.floor, zone:S.zone, type:S.type, sub:(S.type === 'sweep' ? S.sweepMode : S.washMode),
-        pin:o.pin, pinLabel:o.pinLabel});
+        pin:o.pin, pinLabel:o.pinLabel, video:o.video});
       renderPinQueue(); renderHub(); renderTasks();
       toast('已加入队列（第 ' + QUEUE.length + ' 位）');
-      return;
+      return QUEUE[QUEUE.length - 1];
     }
     S.taskSrc = 'pin';
+    pinVideoExecuting = o.video ? {...o.video, floor:S.floor, startedAt:Date.now()} : null;
     startTask(o.label, o.area, o.min, o.water);
     renderPinQueue(); renderHub(); renderTasks();
   }
@@ -1935,6 +2326,11 @@
     var q = QUEUE.shift();
     S.taskSrc = q.src || 'tpl';
     if(q.src === 'pin' && q.pin){
+      pinVideoExecuting = q.video ? {...q.video, floor:q.floor, startedAt:Date.now()} : null;
+      if(q.video){
+        applyCfg(q);
+        pinVideoArrivalUntil = Date.now() + 3000;
+      }
       S.mode = 'pin'; S.floor = q.floor || S.floor; S.pin = q.pin; S.pinLabel = q.pinLabel || '视频识别';
       $$('#floorSeg button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-f') === S.floor); });
       renderAll();
@@ -1943,7 +2339,7 @@
       if(q.config?.areaMap) restoreArea(q.config);
       loadCleanOptions(q.config || q);
       applyCfg(q);
-      startTask(q.label, q.area, q.min, q.water, q.tplId);
+      startTask(q.label, q.area, q.min, q.water, q.tplId, q.src === 'sch' ? q.config : null);
     }
     renderPinQueue(); renderHub(); renderTasks();
     toast('已开始队列中的下一个任务');
@@ -1974,10 +2370,27 @@
     ['lv','sw','adv'].forEach(function(key){
       S[key] = Object.assign({}, defaultCleanOptions[key], task[key]);
     });
+    delete S.adv.obsH;
+    S.adv.obsHVal = normalizeObstacleHeight(S.adv.obsHVal);
     S.carpet = task.carpet || defaultCleanOptions.carpet;
     S.advOpen = false;
   }
+  function copyTpl(task){
+    if(!requireRobotOnline()) return;
+    var {shared, downloaded, dl, fav, ...copy} = structuredClone(task);
+    var index = 1;
+    do {
+      var suffix = index === 1 ? ' 副本' : ' 副本 ' + index;
+      copy.name = task.name.slice(0, 30 - suffix.length) + suffix;
+      index++;
+    } while(TPL.some(function(item){ return item.name === copy.name; }));
+    Object.assign(copy, {id:uid('n'), created:nowStamp(), last:'尚未执行'});
+    TPL.push(copy);
+    tkFlt.own = 'local';
+    refreshCurrentList(); renderHub(); renderTplBadge();
+  }
   function editTpl(id){
+    if(taskEditBlocked(id, 'tpl')){ notifyTaskEditBlocked(); return; }
     var t = TPL.filter(function(x){ return x.id === id; })[0]; if(!t) return;
     formOrigin = curScreen;
     TPLEDIT = id;
@@ -1993,6 +2406,7 @@
     openCreate('normal');
   }
   function editSched(id){
+    if(taskEditBlocked(id, 'sch')){ notifyTaskEditBlocked(); return; }
     var s = SCH.filter(function(x){ return x.id === id; })[0]; if(!s) return;
     scheduleNoCleanPreview = false;
     formOrigin = curScreen;
@@ -2004,7 +2418,7 @@
     S.days = s.days ? s.days.slice() : (s.rep === 'work' ? [1,2,3,4,5] : [0,1,2,3,4,5,6]);
     S.dates = s.dates ? s.dates.slice() : null;
     S.workMode = s.workMode || 'cover';
-    S.repeatDur = s.repeatDur ? {on:s.repeatDur.on, h:s.repeatDur.h, m:s.repeatDur.m} : {on:false, h:0, m:30};
+    S.repeatDur = s.repeatDur ? {on:s.repeatDur.on, h:s.repeatDur.h, m:s.repeatDur.m} : {on:false, h:0, m:null};
     S.taskWindow = s.taskWindow ? {on:s.taskWindow.on, min:s.taskWindow.min} : {on:false, min:30};
     if(s.binds && s.binds.length){
       S.schedBind = s.binds.map(function(task){ return {...task, _uid:uid('b')}; });
@@ -2016,7 +2430,15 @@
     S.bindOpen = false;
     renderAll(); openCreate('sched');
   }
+  var robotOnline = true;
+  function requireRobotOnline(){
+    // The prototype has no live robot connection. Preview routes simulate robot offline.
+    if(robotOnline && navigator.onLine !== false) return true;
+    toast('机器人已离线，请检查机器人网络后重试。');
+    return false;
+  }
   function newTask(m, previewWithoutCleanTasks){
+    if(m !== 'pin' && !requireRobotOnline()) return;
     formOrigin = curScreen;
     scheduleEditId = null;
     exitTplEdit();
@@ -2090,8 +2512,23 @@
   scMakeWheel(scSH, 24, 9);
   scMakeWheel(scSM, 60, 0);
   var schedTimeTrigger = null;
+  var defaultRobotTimeZone = 'Asia/Shanghai';
+  var robotTimeZone = defaultRobotTimeZone;
+  function scheduleTimeZoneHint(robotZone, phoneZone){
+    if(!robotZone) return '暂无法获取机器人时区，将按机器人时区执行。';
+    if(robotZone === phoneZone) return '';
+    var formatter = new Intl.DateTimeFormat('en', {timeZone:robotZone, timeZoneName:'longOffset'});
+    var offset = formatter.formatToParts(new Date()).find(function(part){ return part.type === 'timeZoneName'; }).value.replace('GMT', 'UTC');
+    return '将按机器人时区 ' + offset + ' 执行。';
+  }
   function paintSchedTime(){
-    $('#schedTimeStart').textContent = S.timeStart;
+    var value = $('#schedTimeStart');
+    value.textContent = S.timeStart || '请选择';
+    value.classList.toggle('is-placeholder', !S.timeStart);
+    var hint = $('#schedTimezoneHint');
+    var phoneZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    hint.textContent = scheduleTimeZoneHint(robotTimeZone, phoneZone);
+    hint.hidden = !hint.textContent;
   }
   function closeSchedTime(){
     var mask = $('#schedTimeMask');
@@ -2108,7 +2545,7 @@
       mask.inert = false;
       mask.classList.add('on');
       $('#sCreate').inert = true;
-      var time = S.timeStart.split(':').map(Number);
+      var time = (S.timeStart || '00:00').split(':').map(Number);
       scWheelSet(scSH, time[0]); scWheelSet(scSM, time[1]);
       $('#schedTimeCancel').focus({preventScroll:true});
     });
@@ -2195,14 +2632,22 @@
     var nameEl = $('#schedBindName'), subEl = $('#schedBindSub');
     var sel = S.schedBind || [];
     if(nameEl) nameEl.textContent = '选择清洁任务';
-    if(subEl) subEl.textContent = sel.length
-      ? '已选（' + sel.length + '）：' + sel.map(function(task){ return task.name; }).join('、')
-      : '未选择';
+    if(subEl) subEl.textContent = sel.length ? '已选 ' + sel.length + ' 项' : '未选择';
+    var selList = $('#bpSelList');
+    selList.hidden = !sel.length;
+    selList.innerHTML = sel.map(function(x, i){
+      if(!x._uid) x._uid = uid('b');
+      return '<div class="bsi" data-uid="' + x._uid + '">'
+        + '<button type="button" class="picked-remove" data-bpr="' + x._uid + '" aria-label="移除 ' + x.name + '"><span aria-hidden="true"></span></button>'
+        + '<span class="ai-rank">' + (i + 1) + '</span><div class="bp-picked-info"><b>' + x.name + '</b>'
+        + '<small>' + (x.mapLabel || tplMapLabel(x)) + '</small></div>'
+        + '<button type="button" class="ai-drag" aria-label="调整顺序，可用上下方向键" title="拖拽排序">☰</button></div>';
+    }).join('');
     $('#btnSchedBind').classList.remove('needs-selection');
   }
 
   /* ---------- 选择清洁任务：独立页 ---------- */
-  var BPD = [], BPKW = '', bpPickedSnapshot = null;
+  var BPD = [], BPKW = '';
   function openBindPick(preview){
     if(preview !== true && (scheduleNoCleanPreview || !TPL.length) && !S.schedBind.length){ openScheduleQuickClean(); return; }
     BPD = S.schedBind.map(function(task){ return {...task, _uid:task._uid || uid('b')}; });
@@ -2218,15 +2663,14 @@
     var floor = BPD[0]?.floor;
     if(!arr.length){ list.innerHTML = '<div class="bp-empty">没有匹配的清洁任务</div>'; }
     else list.innerHTML = arr.map(function(t){
-      var ranks = [];
-      BPD.forEach(function(task, index){ if(task.id === t.id) ranks.push(index + 1); });
-      var selected = ranks.length > 0;
+      var count = BPD.filter(function(task){ return task.id === t.id; }).length;
+      var selected = count > 0;
       var blocked = !selected && (floor && t.floor !== floor ? 'map' : (BPD.length >= 5 ? 'limit' : ''));
       var primary;
       if(selected){
         primary = '<div class="bp-stepper"><button type="button" data-bp-remove="' + t.id + '" aria-label="移除 ' + t.name + ' 的最后一次执行" title="移除该任务的最后一次执行">−</button>'
           + '<button type="button" data-bp-append="' + t.id + '" aria-label="再次添加 ' + t.name
-          + '" title="追加到执行顺序末尾"' + (BPD.length >= 5 ? ' disabled' : '') + '>+</button></div>';
+          + '" title="追加到执行顺序末尾"' + (BPD.length >= 5 ? ' aria-disabled="true"' : '') + '>+</button></div>';
       } else {
         primary = '<input type="checkbox" class="bp-check" data-bpt="' + t.id + '" aria-label="选择清洁任务"'
           + (blocked ? ' disabled' : '') + '>';
@@ -2234,40 +2678,13 @@
       if(blocked){
         primary += '<button type="button" class="bp-blocked-hit" data-bp-blocked="' + blocked + '" aria-label="查看任务无法选择的原因"></button>';
       }
-      var order = selected ? '<span class="ai-rank bp-card-rank" aria-label="清洁顺序 ' + ranks.join('、') + '">' + ranks.join('、') + '</span>' : '';
-      return tplCardHTML(t, {classes:' bp-task-card' + (selected ? ' on' : '') + (blocked ? ' dis' : ''), primary:primary, more:order});
+      var countBadge = selected ? '<span class="ai-rank bp-card-rank">' + count + ' 次</span>' : '';
+      return tplCardHTML(t, {classes:' bp-task-card' + (selected ? ' on' : '') + (blocked ? ' dis' : ''), primary:primary, more:countBadge});
     }).join('');
-    var selList = $('#bpSelList');
-    if(selList) selList.innerHTML = BPD.map(function(x, i){
-      return '<div class="bsi" data-uid="' + x._uid + '">'
-        + '<button type="button" data-bpr="' + x._uid + '" aria-label="移除 ' + x.name + '">×</button>'
-        + '<span class="ai-rank">' + (i + 1) + '</span><div class="bp-picked-info"><b>' + x.name + '</b>'
-        + '<small>' + (x.mapLabel || tplMapLabel(x)) + '</small></div>'
-        + '<button type="button" class="ai-drag" aria-label="调整顺序，可用上下方向键" title="拖拽排序">☰</button></div>';
-    }).join('') || '<p class="ap-empty">暂无已选任务</p>';
     var c = $('#bpCount'); if(c) c.textContent = '已选 ' + BPD.length + ' / 5';
-    $('#bpPickedToggle').disabled = !BPD.length;
-  }
-  function setBpPicked(open, cancel){
-    var mask = $('#bpPickedDialog');
-    var toggle = $('#bpPickedToggle');
-    if(open) bpPickedSnapshot = BPD.slice();
-    else {
-      if(cancel && bpPickedSnapshot) BPD = bpPickedSnapshot;
-      bpPickedSnapshot = null;
-    }
-    mask.classList.toggle('on', open);
-    mask.inert = !open;
-    $('#bpBody').inert = open;
-    toggle.closest('.bp-foot').inert = open;
-    $('#sBindPick .dnav').inert = open;
-    $('#bpSearchBar').inert = open;
-    toggle.setAttribute('aria-expanded', String(open));
-    renderBindPick();
-    (open ? $('#bpPickedDone') : (toggle.disabled ? $('#bpOk') : toggle)).focus({preventScroll:true});
   }
   function bpAdd(id){
-    if(BPD.length >= 5){ toast('最多只能绑定 5 个清洁任务'); return; }
+    if(BPD.length >= 5){ toast('最多选择 5 个清洁任务'); return; }
     var cand = bindCandidates().filter(function(x){ return x.id === id; })[0]; if(!cand) return;
     if(BPD.length && cand.floor !== BPD[0].floor){ toast('只能绑定同一地图下的清洁任务'); return; }
     BPD.push({...cand, mapLabel:tplMapLabel(cand), _uid:uid('b')});
@@ -2281,6 +2698,7 @@
     renderBindPick();
   }
   function bpCommit(){
+    if(!requireRobotOnline()) return;
     S.schedBind = BPD.slice(0, 5);
     S.schedBindFloor = S.schedBind[0]?.floor || null;
     renderSchedBind(); only('sCreate');
@@ -2294,8 +2712,8 @@
   }
 
   /* ---------- 定时任务新增参数：清洁持续时长 / 允许延迟执行 ---------- */
-  var NPD = {h:0, m:30}, npWheelReady = false;
-  function npDurText(){ return scPad2(S.repeatDur.h) + ' 时 ' + scPad2(S.repeatDur.m) + ' 分'; }
+  var npWheelReady = false;
+  function npDurText(){ return S.repeatDur.m == null ? '请选择' : scPad2(S.repeatDur.h) + ' 时 ' + scPad2(S.repeatDur.m) + ' 分'; }
   function paintNp(){
     var rc = $('#npRepeat'), wc = $('#npWindow');
     if(!rc || !wc) return;
@@ -2304,7 +2722,26 @@
     var rs = $('#npRepeatSw'), ws = $('#npWindowSw');
     if(rs){ rs.classList.toggle('on', !!S.repeatDur.on); rs.setAttribute('aria-checked', S.repeatDur.on ? 'true' : 'false'); }
     if(ws){ ws.classList.toggle('on', !!S.taskWindow.on); ws.setAttribute('aria-checked', S.taskWindow.on ? 'true' : 'false'); }
-    var vt = $('#npRepeatValText'); if(vt) vt.textContent = npDurText();
+    var vt = $('#npRepeatValText');
+    if(vt){
+      vt.textContent = npDurText();
+      vt.classList.toggle('is-placeholder', S.repeatDur.m == null);
+    }
+    var durationHint = $('#npRepeatHint');
+    var durationSelected = S.repeatDur.m != null;
+    durationHint.hidden = !durationSelected;
+    if(durationSelected){
+      var duration = [S.repeatDur.h ? S.repeatDur.h + ' 小时' : '', S.repeatDur.m ? S.repeatDur.m + ' 分钟' : ''].filter(Boolean).join(' ');
+      var durationText = '清洁 ' + duration + '后，机器人即停止并返航。';
+      if(durationHint.textContent !== durationText) durationHint.textContent = durationText;
+    }
+    var waitingMinutes = Number(S.taskWindow.min);
+    var hours = Math.floor(waitingMinutes / 60), minutes = waitingMinutes % 60;
+    var waitText = [hours ? hours + ' 小时' : '', minutes ? minutes + ' 分钟' : ''].filter(Boolean).join(' ');
+    var hint = $('#npWindowHint');
+    var hintText = '到点无法执行时，最多等待 ' + waitText
+      + '。超时则跳过本次清洁。';
+    if(hint.textContent !== hintText) hint.textContent = hintText;
     $$('#npWindowChips .np-chip').forEach(function(b){
       var on = +b.getAttribute('data-min') === +S.taskWindow.min;
       b.classList.toggle('on', on);
@@ -2315,15 +2752,16 @@
   }
   function initNpWheels(){
     if(npWheelReady) return; npWheelReady = true;
-    scMakeWheel($('#npDurH'), 24, 0, function(i){ NPD.h = i; });
-    scMakeWheel($('#npDurM'), 60, 30, function(i){ NPD.m = i; });
+    scMakeWheel($('#npDurH'), 24, 0);
+    scMakeWheel($('#npDurM'), 60, 30);
   }
   function openNpDur(){
-    if(!S.repeatDur.on){ toast('请先开启「清洁持续时长」'); return; }
-    NPD.h = S.repeatDur.h; NPD.m = S.repeatDur.m;
+    if(!S.repeatDur.on){ toast('请先开启「限定清洁时长」'); return; }
+    var hours = S.repeatDur.h;
+    var minutes = S.repeatDur.m ?? 10;
     initNpWheels();
     $('#npDurMask').classList.add('on');
-    setTimeout(function(){ scWheelSet($('#npDurH'), NPD.h); scWheelSet($('#npDurM'), NPD.m); }, 30);
+    setTimeout(function(){ scWheelSet($('#npDurH'), hours); scWheelSet($('#npDurM'), minutes); }, 30);
   }
   function closeNpDur(){ $('#npDurMask').classList.remove('on'); }
   $$('.np-help').forEach(function(help){
@@ -2332,7 +2770,7 @@
       $$('.np-help[open]').forEach(function(other){ if(other !== help) other.open = false; });
       var body = $('#csPageBody');
       var viewport = body.getBoundingClientRect();
-      var card = help.closest('.np-card').getBoundingClientRect();
+      var card = help.closest('.np-card, .dcard').getBoundingClientRect();
       var bubble = help.querySelector('.np-help-text');
       var scale = viewport.height / body.offsetHeight || 1;
       var above = (card.top - viewport.top) / scale - 8;
@@ -2357,6 +2795,7 @@
   $('#npRepeatSw').addEventListener('click', function(){
     S.repeatDur.on = !S.repeatDur.on;
     paintNp();
+    if(S.repeatDur.on) openNpDur();
   });
   $('#npWindowSw').addEventListener('click', function(){
     S.taskWindow.on = !S.taskWindow.on;
@@ -2380,26 +2819,17 @@
   $('#btnSchedBind').addEventListener('click', openBindPick);
   $('#bpBack').addEventListener('click', function(){ only('sCreate'); renderSchedBind(); });
   $('#bpOk').addEventListener('click', bpCommit);
-  $('#bpPickedToggle').addEventListener('click', function(){ setBpPicked(true); });
-  $('#bpPickedCancel').addEventListener('click', function(){ setBpPicked(false, true); });
-  $('#bpPickedDone').addEventListener('click', function(){ setBpPicked(false); });
-  $('#bpPickedDialog').addEventListener('click', function(e){
-    if(e.target === this) setBpPicked(false, true);
-  });
-  $('#bpPickedDialog').addEventListener('keydown', function(e){
-    if(e.key === 'Escape'){ e.preventDefault(); setBpPicked(false, true); }
-  });
   $('#bpSelList').addEventListener('keydown', function(e){
     var handle = e.target.closest('.ai-drag');
     var offset = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0;
     if(!handle || !offset) return;
     e.preventDefault();
     var uid = handle.closest('[data-uid]').dataset.uid;
-    var from = BPD.findIndex(function(task){ return task._uid === uid; });
+    var from = S.schedBind.findIndex(function(task){ return task._uid === uid; });
     var to = from + offset;
-    if(to < 0 || to >= BPD.length) return;
-    BPD.splice(to, 0, BPD.splice(from, 1)[0]);
-    renderBindPick();
+    if(to < 0 || to >= S.schedBind.length) return;
+    S.schedBind.splice(to, 0, S.schedBind.splice(from, 1)[0]);
+    renderSchedBind();
     this.querySelector('[data-uid="' + uid + '"] .ai-drag').focus();
   });
   var bpBlockedTrigger = null;
@@ -2436,10 +2866,9 @@
     }
     var append = e.target.closest('[data-bp-append]');
     if(append){
-      if(append.disabled) return;
       var id = append.dataset.bpAppend;
       bpAdd(id);
-      (this.querySelector('[data-bp-append="' + id + '"]:enabled') || this.querySelector('[data-bp-remove="' + id + '"]'))?.focus({preventScroll:true});
+      this.querySelector('[data-bp-append="' + id + '"]')?.focus({preventScroll:true});
       return;
     }
     var blocked = e.target.closest('[data-bp-blocked]');
@@ -2468,8 +2897,9 @@
   $('#bpSelList').addEventListener('click', function(e){
     var rm = e.target.closest('[data-bpr]'); if(!rm) return;
     var u = rm.getAttribute('data-bpr');
-    BPD = BPD.filter(function(x){ return x._uid !== u; });
-    renderBindPick();
+    S.schedBind = S.schedBind.filter(function(x){ return x._uid !== u; });
+    S.schedBindFloor = S.schedBind[0]?.floor || null;
+    renderSchedBind();
   });
   $('#bpSearch').addEventListener('input', function(){ BPKW = this.value.trim(); $('#bpSearchBox').classList.toggle('has-val', !!BPKW); renderBindPick(); });
   $('#bpSClear').addEventListener('click', function(){ $('#bpSearch').value=''; $('#bpSearch').focus(); BPKW=''; $('#bpSearchBox').classList.remove('has-val'); renderBindPick(); });
@@ -2478,37 +2908,113 @@
     var map = {}; arr.forEach(function(x){ map[x._uid] = x; });
     return uids.map(function(u){ return map[u]; }).filter(Boolean);
   }
-  function bindSortDrag(listSel, itemSel, apply){
-    var list = $(listSel), dragEl = null;
+  function bindSortDrag(listSel, itemSel, apply, handleSel){
+    var list = $(listSel), drag = null;
     if(!list) return;
-    list.addEventListener('pointerdown', function(e){
-      var h = e.target.closest('.ai-drag'); if(!h) return;
-      dragEl = h.closest(itemSel); if(!dragEl) return;
-      dragEl.classList.add('drag');
-      try{ h.setPointerCapture(e.pointerId); }catch(_){}
-      e.preventDefault();
+    list.addEventListener('pointerdown', function(event){
+      if(event.button !== 0 || drag || event.target.closest('.picked-remove')) return;
+      if(handleSel && !event.target.closest(handleSel)) return;
+      var row = event.target.closest(itemSel);
+      var rows = $$(itemSel, list);
+      if(!row || rows.length < 2) return;
+      drag = {row:row, rows:rows, id:event.pointerId, startY:event.clientY, active:false};
+      list.setPointerCapture(event.pointerId);
     });
-    list.addEventListener('pointermove', function(e){
-      if(!dragEl) return;
-      var items = Array.prototype.slice.call(list.querySelectorAll(itemSel)).filter(function(x){ return x !== dragEl; });
-      var before = null;
-      for(var i = 0; i < items.length; i++){
-        var b = items[i].getBoundingClientRect();
-        if(e.clientY < b.top + b.height / 2){ before = items[i]; break; }
-      }
-      if(before) list.insertBefore(dragEl, before); else list.appendChild(dragEl);
+    list.addEventListener('pointermove', function(event){
+      if(!drag || drag.id !== event.pointerId) return;
+      if(!drag.active && Math.abs(event.clientY - drag.startY) < 5) return;
+      drag.active = true;
+      drag.row.classList.add('drag');
+      var bounds = list.getBoundingClientRect();
+      if(event.clientY < bounds.top + 24) list.scrollTop -= 10;
+      else if(event.clientY > bounds.bottom - 24) list.scrollTop += 10;
+      var before = $$(itemSel, list).find(function(row){
+        if(row === drag.row) return false;
+        var box = row.getBoundingClientRect();
+        return event.clientY < box.top + box.height / 2;
+      });
+      list.insertBefore(drag.row, before || null);
     });
-    function end(){
-      if(!dragEl) return;
-      dragEl.classList.remove('drag');
-      var uids = Array.prototype.map.call(list.querySelectorAll(itemSel), function(x){ return x.getAttribute('data-uid'); });
-      apply(uids); dragEl = null;
+    function end(event){
+      if(!drag || drag.id !== event.pointerId) return;
+      var finished = drag;
+      drag = null;
+      if(!finished.active) return;
+      finished.row.classList.remove('drag');
+      if(event.type === 'pointerup') apply($$(itemSel, list));
+      else list.append(...finished.rows);
     }
     list.addEventListener('pointerup', end);
     list.addEventListener('pointercancel', end);
+    list.addEventListener('lostpointercapture', end);
   }
-  bindSortDrag('#bpSelList', '.bsi', function(uids){ BPD = reorderByUid(BPD, uids); renderBindPick(); });
+  bindSortDrag('#bpSelList', '.bsi', function(rows){
+    S.schedBind = reorderByUid(S.schedBind, rows.map(function(row){ return row.dataset.uid; }));
+    renderSchedBind();
+  });
+  function scheduleDuration(task){
+    if(task.repeatDur?.on) return task.repeatDur.h * 60 + task.repeatDur.m;
+    return scheduleEstimatedDuration(task);
+  }
+  function scheduleEstimatedDuration(task){
+    var binds = task.binds?.length ? task.binds : [task];
+    return binds.reduce(function(total, bind){ return total + estOf(bind).min; }, 0);
+  }
+  function scheduleStartMinute(task){
+    var time = task.time.split(':').map(Number);
+    return time[0] * 60 + time[1];
+  }
+  function scheduleDateOffset(iso, offset){
+    var date = new Date(iso + 'T12:00:00');
+    date.setDate(date.getDate() + offset);
+    return scdISO(date);
+  }
+  function scheduleCalendarWindows(date){
+    var windows = [];
+    SCH.forEach(function(task){
+      if(!task.on) return;
+      var start = scheduleStartMinute(task);
+      var duration = scheduleEstimatedDuration(task);
+      for(var offset = 0; start - offset * 1440 + duration > 0; offset++){
+        if(!schTaskOnDate(task, scheduleDateOffset(date, -offset))) continue;
+        var relativeStart = start - offset * 1440;
+        windows.push({task:task, start:relativeStart, end:relativeStart + duration});
+      }
+    });
+    return windows.sort(function(a, b){ return a.start - b.start; });
+  }
+  function scheduleCalendarTime(date, minutes){
+    var dayOffset = Math.floor(minutes / 1440);
+    var minuteOfDay = minutes - dayOffset * 1440;
+    var time = pad2(Math.floor(minuteOfDay / 60)) + ':' + pad2(minuteOfDay % 60);
+    return dayOffset ? scheduleDateOffset(date, dayOffset).slice(5).replace('-', '/') + ' ' + time : time;
+  }
+  function schedulesConflict(task, other){
+    var delta = scheduleStartMinute(other) - scheduleStartMinute(task);
+    var duration = scheduleDuration(task), otherDuration = scheduleDuration(other);
+    var today = scdISO(new Date());
+    // Compare overlapping execution windows, including tasks that run past midnight.
+    for(var offset = Math.ceil((-otherDuration - delta) / 1440);
+        offset <= Math.floor((duration - delta) / 1440); offset++){
+      var firstDate = today;
+      if(task.rep === 'custom' && task.dates?.[0] > firstDate) firstDate = task.dates[0];
+      if(other.rep === 'custom' && other.dates?.[0]){
+        var otherStart = scheduleDateOffset(other.dates[0], -offset);
+        if(otherStart > firstDate) firstDate = otherStart;
+      }
+      // Once both date ranges start, the weekday pattern repeats every seven days.
+      for(var day = 0; day < 7; day++){
+        var date = scheduleDateOffset(firstDate, day);
+        if(schTaskOnDate(task, date) && schTaskOnDate(other, scheduleDateOffset(date, offset))) return true;
+      }
+    }
+    return false;
+  }
+  function confirmScheduleConflict(save){
+    askConfirm('时间冲突', '当前创建的任务与邻近任务开始或预计结束时间过于接近，两个任务间可能产生冲突，导致靠后的任务无法执行，确定要创建吗？', '确认', save, {danger:false});
+  }
   $('#btnSaveSched').addEventListener('click', function(){
+    if(!requireRobotOnline()) return;
     if(!S.schedBind?.length){
       var entry = $('#btnSchedBind');
       entry.scrollIntoView({block:'nearest'});
@@ -2521,6 +3027,8 @@
     } else if(!(S.days && S.days.length)){
       toast('请至少选择一天'); return;
     }
+    if(!S.timeStart){ toast('请选择开始时间'); $('[data-sched-time]').click(); return; }
+    if(S.repeatDur.on && S.repeatDur.m == null){ toast('请选择清洁时长'); openNpDur(); return; }
     if(S.repeatDur.on && S.repeatDur.h * 60 + S.repeatDur.m < 10){
       toast('最小持续时间为 10 分钟');
       return;
@@ -2535,12 +3043,20 @@
       type:b.type, sub:b.sub, spec:b.spec, floor:b.floor, zone:b.zone, bindId:b.id,
       on:true, last:'尚未执行'};
     var original = SCH.find(function(task){ return task.id === scheduleEditId; });
+    function save(){
+      if(!requireRobotOnline()) return;
+      if(original) Object.assign(original, s);
+      else SCH.push(s);
+      finishTaskForm('sched');
+    }
     if(original){
       s.id = original.id; s.on = original.on; s.last = original.last;
-      Object.assign(original, s);
-    } else SCH.push(s);
-    finishTaskForm('sched', original ? '定时任务已更新' : '定时任务已保存');
-
+    }
+    if(s.on && SCH.some(function(other){
+      return other !== original && other.on && schedulesConflict(s, other);
+    })){
+      confirmScheduleConflict(save);
+    } else save();
   });
 
   /* ---------- 存档为常规任务 ---------- */
@@ -2548,9 +3064,15 @@
     var b = $('#createTplBadge'); if(b) b.textContent = TPL.length;
   }
   $('#btnSaveTpl').addEventListener('click', function(){
+    if(!requireRobotOnline()) return;
     var draft = cleanDraft();
     if(!draft.name){ toast('请输入任务名称'); $('#taskNameInput').focus(); return; }
-    if(!draft.areas.length){ toast('请先选择地图与清洁区域'); return; }
+    if(!draft.areas.length){
+      var entry = $('#btnSetArea');
+      entry.scrollIntoView({block:'nearest'});
+      toast('请先选择地图与清洁区域', entry);
+      return;
+    }
     var original = TPL.find(function(task){ return task.id === TPLEDIT; });
     var saved = original;
     if(original) Object.assign(original, draft);
@@ -2562,7 +3084,7 @@
       tkFlt.own = 'local';
     }
     if(scheduleQuickClean){ returnFromScheduleQuickClean(saved); return; }
-    finishTaskForm('normal', original ? '清洁任务已更新' : '清洁任务已保存');
+    finishTaskForm('normal', original ? '清洁任务已更新' : '');
   });
   $('#tplEditExit').addEventListener('click', function(){
     exitTplEdit(); renderTasks(); toast('已退出编辑');
@@ -2673,8 +3195,8 @@
   /* 独立列表页：搜索浮层（与任务中心共用 tkFlt.kw） */
   function bindListSearch(cfg){
     var icon = $(cfg.icon), pop = $(cfg.pop), input = $(cfg.input), clear = $(cfg.clear);
-    if(!icon || !pop || !input) return;
-    icon.addEventListener('click', function(){
+    if(!input) return;
+    if(icon && pop) icon.addEventListener('click', function(){
       var on = !pop.classList.contains('on');
       $$('.tk-search-pop, .tk-sort-pop').forEach(function(p){ if(p !== pop) p.classList.remove('on'); });
       pop.classList.toggle('on', on);
@@ -2684,10 +3206,6 @@
       tkFlt.kw = input.value.trim();
       var box = input.closest('.tk-search');
       if(box) box.classList.toggle('has-val', !!tkFlt.kw);
-      /* 定时列表在日历视图下搜索无结果展示，自动切回列表 */
-      if(tkHost === 'schList' && schView === 'cal'){
-        schView = 'list';
-      }
       renderTkList();
     });
     if(clear) clear.addEventListener('click', function(){
@@ -2697,10 +3215,17 @@
       renderTkList();
     });
   }
-  bindListSearch({icon:'#tplPageSearch', pop:'#tplSearchPop', input:'#tplSearch', clear:'#tplSClear'});
-  bindListSearch({icon:'#schPageSearch', pop:'#schSearchPop', input:'#schSearch', clear:'#schSClear'});
+  bindListSearch({input:'#tplSearch', clear:'#tplSClear'});
+  $('#tplPageTabs').addEventListener('click', function(event){
+    var button = event.target.closest('[data-own]');
+    if(!button || tkSel.mode) return;
+    tkFlt.own = button.dataset.own;
+    $('#tplList').scrollTop = 0;
+    renderTkList();
+  });
+  bindListSearch({input:'#schSearch', clear:'#schSClear'});
   document.addEventListener('click', function(e){
-    if(e.target.closest('.tk-search-pop,#tkSearchIcon,#tplPageSearch,#schPageSearch')) return;
+    if(e.target.closest('.tk-search-pop,#tkSearchIcon')) return;
     $$('.tk-search-pop.on').forEach(function(pop){ pop.classList.remove('on'); });
   }, true);
   /* 底部选择操作栏（任务中心 + 两个独立列表页） */
@@ -2724,10 +3249,11 @@
     if(act === 'bulkdl'){
       var ids = Object.keys(tkSel.set), cnt = 0;
       TPL.forEach(function(t){
-        if(ids.indexOf(t.id) >= 0 && isCloudTask(t)){ t.downloaded = true; t.dl = Math.max(1, t.dl || 1); cnt++; }
+        if(ids.indexOf(t.id) >= 0 && isCloudTask(t)){ startCloudDownload(t); cnt++; }
       });
       tkExitSel(); renderHub();
-      toast(cnt ? ('已下载 ' + cnt + ' 个任务到本机') : '所选任务无需下载');
+      refreshCloudProgress();
+      if(!cnt) toast('所选任务无需下载');
       return;
     }
     if(act === 'del'){ tkDeleteIds(Object.keys(tkSel.set)); return; }
@@ -2793,6 +3319,25 @@
       schCalMonth = selectedDate.getFullYear() * 12 + selectedDate.getMonth();
       renderTkList(); return;
     }
+    var conflict = e.target.closest('[data-conflict-date]');
+    if(conflict){
+      schCalDate = conflict.dataset.conflictDate;
+      var date = scdParse(schCalDate);
+      schCalMonth = date.getFullYear() * 12 + date.getMonth();
+      schView = 'cal';
+      renderTkList();
+      notifyReviewScreen();
+      this.scrollTop = 0;
+      return;
+    }
+    var gap = e.target.closest('[data-cal-gap]');
+    if(gap){
+      var key = gap.dataset.calGap;
+      if(!expandedScheduleGaps.delete(key)) expandedScheduleGaps.add(key);
+      renderTkList();
+      this.querySelector('[data-cal-gap="' + key + '"]')?.focus({preventScroll:true});
+      return;
+    }
     if(e.target.closest('[data-calexp]')){ schCalExpanded = !schCalExpanded; renderTkList(); return; }
     var dchip = e.target.closest('[data-tkdim]');
     if(dchip){ tkFlt.dim = dchip.getAttribute('data-tkdim'); renderTkList(); return; }
@@ -2801,10 +3346,15 @@
       var cdlRow = e.target.closest('[data-tid]'); if(!cdlRow) return;
       var cdlTask = TPL.filter(function(x){ return x.id === cdlRow.getAttribute('data-tid'); })[0];
       if(!cdlTask || !isCloudTask(cdlTask)) return;
-      cdlTask.downloaded = true;
-      cdlTask.dl = Math.max(1, cdlTask.dl || 1);
-      refreshCurrentList(); renderHub();
-      toast('已下载到本机');
+      var download = cloudDownloads.get(cdlTask.id);
+      if(cdlBtn.dataset.cdl === 'cancel') cloudDownloads.delete(cdlTask.id);
+      else if(download?.state === 'running') download.state = 'paused';
+      else startCloudDownload(cdlTask);
+      renderTkList();
+      refreshCloudProgress();
+      if(e.detail === 0) $$('[data-cdl]:not([data-cdl=cancel])', this).find(function(button){
+        return button.closest('[data-tid]').dataset.tid === cdlTask.id;
+      })?.focus({preventScroll:true});
       return;
     }
     var more = e.target.closest('.tpl-more');
@@ -2864,14 +3414,20 @@
       var tid = trow.getAttribute('data-tid');
       var t = TPL.filter(function(x){ return x.id === tid; })[0]; if(!t) return;
       if(isCloudTask(t)){ toast('本体无该任务，请先下载到本机使用'); return; }
-      if(a2 === 'run'){ runTask(t); refreshCurrentList(); }
-      else if(a2 === 'edit' || a2 === 'delete'){
+      if(a2 === 'run'){
+        if(tkBusy()){ toast('机器人执行任务中，请取消后重试'); return; }
+        runTask(t);
+        refreshCurrentList();
+      }
+      else if(a2 === 'edit' || a2 === 'copy' || a2 === 'delete'){
+        if(a2 === 'edit' && taskEditBlocked(tid, 'tpl')){ notifyTaskEditBlocked(); return; }
         if(more){ more.open = false; more.querySelector('summary').focus(); }
         if(a2 === 'edit') editTpl(tid);
+        else if(a2 === 'copy') copyTpl(t);
         else tkDeleteIds([tid], t.name);
       }
-      else if(a2 === 'detail') showDetail();
-      else if(a2 === 'pause' && S.activeTplId === tid && S.status === 'running'){
+      else if(a2 === 'detail' && isRunningTaskIn([tid], 'tpl')) openTaskProgress();
+      else if(a2 === 'pause' && isRunningTaskIn([tid], 'tpl') && S.status === 'running'){
         S.paused = !S.paused;
         renderAll();
         refreshCurrentList();
@@ -2885,22 +3441,34 @@
       var srow = e.target.closest('[data-sid]'); if(!srow) return;
       var sid = srow.getAttribute('data-sid');
       var s = SCH.filter(function(x){ return x.id === sid; })[0]; if(!s) return;
+      if(a3 === 'edit' && taskEditBlocked(sid, 'sch')){ notifyTaskEditBlocked(); return; }
       if(more){
         more.open = false;
         more.querySelector('summary').focus();
       }
       if(a3 === 'sw'){ s.on = !s.on; refreshCurrentList(); renderHub(); renderSchedPanel(); }
-      else if(a3 === 'run'){ runTask({type:s.type, sub:s.sub, floor:s.floor, zone:s.zone, src:'sch'}); }
+      else if(a3 === 'run'){ runTask({...s, src:'sch'}); }
       else if(a3 === 'edit'){ editSched(sid); }
       else if(a3 === 'del'){
-        askConfirm('确认删除', '将删除这条定时任务，删除后无法恢复。', '删除', function(){
+        var message = isRunningTaskIn([sid], 'sch') ? runningDeleteMessage : '删除后将无法恢复';
+        askConfirm('删除定时任务？', message, '删除', function(){
           SCH = SCH.filter(function(x){ return x.id !== sid; });
           refreshCurrentList(); renderHub(); renderSchedPanel(); toast('定时任务已删除');
         });
       }
       return;
     }
-  }); });
+    if(e.target.closest('button,summary,details,a,input,select,textarea')) return;
+    var card = e.target.closest('[data-card-edit]');
+    if(card?.dataset.cardEdit === 'tpl') editTpl(card.dataset.tid);
+    else if(card?.dataset.cardEdit === 'sch') editSched(card.dataset.sid);
+  });
+    host.addEventListener('keydown', function(e){
+      if(!e.target.matches('[data-card-edit]') || (e.key !== 'Enter' && e.key !== ' ')) return;
+      e.preventDefault();
+      e.target.click();
+    });
+  });
 
   /* ---------- 执行中快速排队 ---------- */
   $('#runAddPin').addEventListener('click', function(){
@@ -2933,13 +3501,19 @@
     var mask = $('#confirmMask'); if(mask) mask.classList.remove('on');
     confirmCb = null;
   }
-  function askConfirm(title, msg, okText, cb){
+  function askConfirm(title, msg, okText, cb, {cancelText = '取消', showClose = true, danger = true} = {}){
     var mask = $('#confirmMask');
     if(!mask){ if(cb) cb(); return; }
     var t = $('#confirmTitle'), m = $('#confirmMsg'), ok = $('#confirmOk');
     if(t) t.textContent = title || '确认删除';
     if(m) m.textContent = msg || '删除后无法恢复，请确认继续。';
-    if(ok) ok.textContent = okText || '删除';
+    if(ok){
+      ok.textContent = okText || '删除';
+      ok.classList.toggle('danger', danger);
+      ok.classList.toggle('primary', !danger);
+    }
+    $('#confirmNo').textContent = cancelText;
+    $('#confirmCancel').hidden = !showClose;
     confirmCb = cb;
     mask.classList.add('on');
   }
@@ -3147,7 +3721,7 @@
   })();
 
   /* ---------- 屏幕切换 ---------- */
-  var SCREENS = ['sList','sDetail','sCreate','sBindPick','sMapList','sAreaPick','sTasks','sTplList','sSchList','sCons','sConsDetail','sMap','sCleanList','sCleanRpt'];
+  var SCREENS = ['sList','sDetail','sCreate','sBindPick','sMapList','sAreaPick','sTasks','sTplList','sPinVideo','sTaskProgress','sSchList','sCons','sConsDetail','sMap','sCleanList','sCleanRpt'];
   var curScreen = 'sList';
   var scheduleEditId = null;
   var scheduleQuickClean = null;
@@ -3156,14 +3730,340 @@
   var formInitial = '';
 
   function only(id){
+    if(curScreen === 'sPinVideo' && id !== 'sPinVideo') clearInterval(pinVideoTimer);
     curScreen = id;
     SCREENS.forEach(function(x){
       var el = document.getElementById(x);
       if(el) el.classList.toggle('on', x === id);
     });
+    notifyReviewScreen();
+  }
+  function notifyReviewScreen(){
     document.dispatchEvent(new CustomEvent('pudulink-screen', {
-      detail: { screen: id, mode: S.mode, editing: S.mode === 'sched' ? Boolean(scheduleEditId) : Boolean(TPLEDIT), quickClean: Boolean(scheduleQuickClean), scheduleNoCleanPreview: scheduleNoCleanPreview }
+      detail: { screen: curScreen, scheduleView: schView, mode: S.mode, editing: S.mode === 'sched' ? Boolean(scheduleEditId) : Boolean(TPLEDIT), quickClean: Boolean(scheduleQuickClean), scheduleNoCleanPreview: scheduleNoCleanPreview, scheduleCalendarOptionTwo: schCalendarOptionTwo }
     }));
+  }
+  var pinVideoStage = 'capture', pinVideoTimer, pinVideoOrigin;
+  var pinQueueFromCapture = false;
+  var pinVideoSeconds = 0, pinVideoLength = 0, pinVideoStep = 0;
+  var pinVideoPlaying = false, pinVideoHistoryTab = false;
+  var pinVideoExecuting = null;
+  var pinQueueExamplesAdded = false;
+  var pinQueueSelecting = false;
+  var pinQueueSelected = new Set();
+  var pinVideoHistory = [
+    {name:'拍哪扫哪 · 入口通道', map:'1F 大厅', floor:'1F', min:12, area:90, status:'已完成', startedAt:new Date(2026, 11, 15, 9, 30).getTime(), endedAt:new Date(2026, 11, 15, 9, 42).getTime(), water:4.5, energy:0.12},
+    {name:'拍哪扫哪 · 餐区外侧', map:'2F 餐区', min:8, area:60, status:'已取消'},
+  ];
+  var pinVideoSteps = ['同步数据', '提取环境特征', '匹配地图位置'];
+
+  function finishPinVideoTask(status){
+    if(!pinVideoExecuting) return;
+    pinVideoHistory.unshift({...pinVideoExecuting, status:status, pct:Math.round(S.progress), endedAt:Date.now()});
+    pinVideoExecuting = null;
+  }
+  function renderPinVideo(){
+    var floor = FLOORS[S.floor];
+    var stage = pinVideoStage;
+    var sampleFrame = '<img class="pin-sample-scene" src="assets/supermarket-viewfinder.png" alt="从购物车后方拍摄的超市通道">';
+    var time = '<span id="pinVideoTime">00:' + String(pinVideoSeconds).padStart(2, '0') + '</span>';
+    $('#sPinVideo').classList.toggle('pin-video-camera', stage === 'capture' || stage === 'recording' || stage === 'preview');
+    $('#pinVideoTitle').textContent = stage === 'queue' ? '任务列表' : '拍哪扫哪';
+    var content;
+    if(stage === 'capture' || stage === 'recording'){
+      var recording = stage === 'recording';
+      content = '<div class="pin-camera-image">' + sampleFrame + '</div><div class="pin-camera-guide"><b>请拍摄当前地图内的区域</b><span>当前地图 · ' + floor.name + '</span></div><div class="pin-viewfinder" aria-hidden="true"></div><div class="pin-pan-guide"><div class="pin-pan-track" aria-hidden="true"><span>‹</span><i></i><span>›</span></div><p>缓慢向左、向右旋转手机</p></div>'
+        + '<div class="pin-camera-controls"><div class="pin-camera-timer"><span>' + time + ' / 00:15</span></div><button type="button" class="pin-record" data-pin-video="' + (recording ? 'stop' : 'record') + '" aria-label="' + (recording ? '结束拍摄' : '开始拍摄') + '"><i></i></button></div>';
+    } else if(stage === 'preview'){
+      content = '<div class="pin-camera-image' + (pinVideoPlaying ? ' playing' : '') + '">' + sampleFrame + '</div><div class="pin-camera-controls"><div class="pin-camera-timer">' + time
+        + ' / 00:' + String(pinVideoLength).padStart(2, '0')
+        + '</div><div class="pin-preview-actions">'
+        + '<button type="button" data-pin-video="retake" aria-label="清空重拍" title="清空重拍">×</button>'
+        + '<button type="button" data-pin-video="play" aria-label="' + (pinVideoPlaying ? '暂停视频' : '播放视频') + '" title="' + (pinVideoPlaying ? '暂停视频' : '播放视频') + '">'
+        + (pinVideoPlaying ? ICO_TPL_PAUSE : ICO_TPL_PLAY) + '</button>'
+        + '<button type="button" data-pin-video="match" aria-label="确认视频" title="确认视频">✓</button>'
+        + '</div></div>';
+    } else if(stage === 'queue'){
+      var rows = pinVideoHistoryTab ? pinVideoHistory.map(function(task, index){ return {...task, reportIndex:index}; }) : QUEUE.filter(function(task){ return task.video; }).map(function(task){ return {...task.video, id:task.id, status:'待执行'}; });
+      if(pinQueueSelecting){
+        var pendingIds = new Set(rows.map(function(task){ return task.id; }));
+        pinQueueSelected.forEach(function(id){ if(!pendingIds.has(id)) pinQueueSelected.delete(id); });
+      }
+      function queueCard(task){
+        var running = task.status === '执行中' || task.status === '已暂停';
+        var selecting = pinQueueSelecting && Boolean(task.id);
+        var endControl = selecting
+          ? '<label class="pin-queue-check"><input type="checkbox" data-pin-queue-select aria-label="选择' + (task.name || '拍哪扫哪任务') + '"' + (pinQueueSelected.has(task.id) ? ' checked' : '') + '></label>'
+          : task.id
+          ? '<button type="button" class="pin-queue-order" aria-label="拖动调整任务顺序，或按上下方向键" title="拖动调整顺序">≡</button>'
+          : running ? '<button class="tpl-task-status" data-pin-video="progress">' + task.status + ' ›</button>'
+          : '<span class="pin-queue-status">' + task.status + ' ›</span>';
+        var action = !selecting && (task.id || running)
+          ? '<div class="tpl-actions"><button class="tk-btn pri tpl-run" data-pin-video="' + (running ? 'pause-task' : 'run-task') + '"' + (!running && tkBusy() ? ' aria-disabled="true"' : '') + ' aria-label="' + (running ? (S.paused ? '继续任务' : '暂停任务') : '启动任务') + '">' + (running && !S.paused ? ICO_TPL_PAUSE : ICO_TPL_PLAY) + '</button></div>'
+          : '';
+        return '<article class="tk-card tpl-card pin-queue-card"' + (task.id ? ' data-pin-queue-id="' + task.id + '"' : '')
+          + (task.reportIndex != null ? ' tabindex="0" role="button" data-pin-report="' + task.reportIndex + '"' : '') + '>'
+          + '<span class="tpl-ico" aria-hidden="true">' + $('#dd2NewPin .pin-camera-icon').outerHTML + '</span>'
+          + '<div class="tpl-heading"><div class="tpl-title-group"><div class="tpl-name"><b>' + (task.name || '拍哪扫哪') + '</b></div><div class="tpl-map">' + task.map + '</div></div>' + endControl + '</div>'
+          + '<div class="tpl-meta"><span class="tpl-mode">' + ICO_TPL_WASH + '洗地</span><span>' + ICO_TPL_CLOCK + (task.min || 14) + '分</span><span>' + ICO_TPL_AREA + (task.area || 100) + ' m²</span></div>' + action + '</article>';
+      }
+      content = '<div class="pin-queue"><div class="sgmt own-seg two pin-queue-tabs" role="group" aria-label="任务分类"><button class="' + (pinVideoHistoryTab ? '' : 'on') + '" data-pin-video="current" aria-pressed="' + !pinVideoHistoryTab + '">当前任务</button><button class="' + (pinVideoHistoryTab ? 'on' : '') + '" data-pin-video="history" aria-pressed="' + pinVideoHistoryTab + '">历史任务</button></div>'
+        + (!pinVideoHistoryTab && tkBusy() && pinVideoExecuting ? '<h4>执行中</h4>'
+          + queueCard({...pinVideoExecuting, status:S.paused ? '已暂停' : '执行中'}) : '')
+        + (!pinVideoHistoryTab ? '<div class="pin-queue-section"><h4>待执行（' + rows.length + '）</h4>'
+          + (pinQueueSelecting ? '<div class="pin-queue-select-actions"><button data-pin-video="exit-selection">退出</button>'
+            + '<button data-pin-video="confirm-selection"' + (pinQueueSelected.size ? '' : ' disabled') + '>取消所选（' + pinQueueSelected.size + '）</button></div>'
+            : rows.length ? '<button data-pin-video="cancel-waiting">批量取消</button>' : '') + '</div>' : '')
+        + (rows.length ? '<div id="pinQueueRows">' + rows.map(queueCard).join('') + '</div>' : taskEmptyHTML('暂无' + (pinVideoHistoryTab ? '历史' : '待执行') + '任务')) + '</div>';
+    } else {
+      var matched = stage === 'matched';
+      content = '<div class="pin-match"><h3>' + (matched ? '位置匹配完成' : '正在匹配地图位置') + '</h3>'
+        + '<div class="pin-match-frame' + (matched ? '' : ' scanning') + '">' + sampleFrame + '</div>'
+        + (matched ? '<div class="pin-target-map"><img src="assets/map-1f.jpg" alt=""><span>● 目标位置</span></div><div class="pin-match-footer"><span>洗地 · 10 m × 10 m</span><button class="go" data-pin-video="start">开始清洁</button></div>'
+          : '<p>正在与「' + floor.name + '」进行比对</p><ol>' + pinVideoSteps.map(function(label,index){
+            return '<li data-status="' + (index < pinVideoStep ? 'done' : index === pinVideoStep ? 'active' : 'pending') + '">' + label + '<span>' + (index < pinVideoStep ? '✓' : index === pinVideoStep ? '进行中' : '待处理') + '</span></li>';
+          }).join('') + '</ol>') + '</div>';
+    }
+    $('#pinVideoBody').dataset.stage = stage;
+    $('#pinVideoBody').innerHTML = content;
+    if(stage === 'queue' && !pinVideoHistoryTab && !pinQueueSelecting){
+      bindSortDrag('#pinQueueRows', '[data-pin-queue-id]', function(cards){
+        applyPinQueueOrder(cards.map(function(card){ return card.dataset.pinQueueId; }));
+      }, '.pin-queue-order');
+    }
+  }
+  function setPinVideoStage(stage){
+    clearInterval(pinVideoTimer);
+    pinVideoStage = stage;
+    renderPinVideo();
+    if(stage === 'recording' || (stage === 'preview' && pinVideoPlaying)){
+      pinVideoTimer = setInterval(function(){
+        if(stage === 'preview' && pinVideoSeconds >= pinVideoLength) pinVideoSeconds = 0;
+        else pinVideoSeconds++;
+        $('#pinVideoTime').textContent = '00:' + String(pinVideoSeconds).padStart(2,'0');
+        if(stage === 'recording' && pinVideoSeconds >= 15) stopPinVideo();
+      },1000);
+    }
+    if(stage === 'matching'){
+      pinVideoTimer = setInterval(function(){
+        pinVideoStep++;
+        if(pinVideoStep >= pinVideoSteps.length) setPinVideoStage('matched');
+        else renderPinVideo();
+      },850);
+    }
+  }
+  function stopPinVideo(){
+    pinVideoLength = Math.max(1,pinVideoSeconds);
+    pinVideoSeconds = 0;
+    pinVideoPlaying = true;
+    setPinVideoStage('preview');
+  }
+  function openPinVideo(){
+    pinVideoOrigin = curScreen;
+    pinVideoSeconds = 0;
+    only('sPinVideo');
+    setPinVideoStage('capture');
+  }
+  function closePinQueueSelection(){
+    pinQueueSelecting = false;
+    pinQueueSelected.clear();
+  }
+  function openPinQueue(fromCapture){
+    closePinQueueSelection();
+    pinQueueFromCapture = fromCapture === true;
+    if(!pinQueueFromCapture){
+      pinVideoOrigin = curScreen;
+      if(!pinQueueExamplesAdded){
+        pinQueueExamplesAdded = true;
+        if(!QUEUE.some(function(task){ return task.video; }) && !pinVideoExecuting && !pinVideoHistory.some(function(task){ return task.recorded; })){
+          ['主通道', '冷柜区', '收银区'].forEach(function(name,index){
+            var area = 100 - index * 15, min = 14 - index * 2;
+            QUEUE.push({id:uid('q'), label:'拍哪扫哪 · ' + name, src:'pin', area:area, min:min, water:4,
+              floor:'1F', zone:'all', type:'wash', sub:'wstd', pin:{floor:'1F', x:168 + index * 20, y:150},
+              pinLabel:'目标位置', video:{name:'拍哪扫哪 · ' + name, map:'1F 大厅', area:area, min:min}});
+          });
+          renderTasks(); renderHub(); renderPinQueue();
+        }
+      }
+    }
+    pinVideoHistoryTab = false;
+    only('sPinVideo');
+    setPinVideoStage('queue');
+  }
+  $('#pinVideoBack').addEventListener('click', function(){
+    if(pinVideoStage === 'queue' && pinQueueSelecting){
+      closePinQueueSelection();
+      renderPinVideo();
+      return;
+    }
+    if(pinVideoStage === 'capture' || (pinVideoStage === 'queue' && !pinQueueFromCapture)) only(pinVideoOrigin || 'sDetail');
+    else { pinVideoSeconds = 0; setPinVideoStage('capture'); }
+  });
+  $('#pinVideoBody').addEventListener('change', function(event){
+    if(!pinQueueSelecting || !event.target.matches('[data-pin-queue-select]')) return;
+    var id = event.target.closest('[data-pin-queue-id]').dataset.pinQueueId;
+    if(event.target.checked) pinQueueSelected.add(id);
+    else pinQueueSelected.delete(id);
+    var confirmButton = $('[data-pin-video="confirm-selection"]');
+    confirmButton.disabled = pinQueueSelected.size === 0;
+    confirmButton.textContent = '取消所选（' + pinQueueSelected.size + '）';
+  });
+  function applyPinQueueOrder(ids){
+    var tasks = new Map(QUEUE.filter(function(task){ return task.video; }).map(function(task){ return [task.id, task]; }));
+    if(ids.length !== tasks.size || new Set(ids).size !== ids.length || ids.some(function(id){ return !tasks.has(id); })) return;
+    var next = 0;
+    QUEUE = QUEUE.map(function(task){ return task.video ? tasks.get(ids[next++]) : task; });
+    renderAll();
+  }
+  $('#pinVideoBody').addEventListener('keydown', function(event){
+    if(event.target.matches('.pin-queue-order') && ['ArrowUp','ArrowDown'].includes(event.key)){
+      event.preventDefault();
+      var id = event.target.closest('[data-pin-queue-id]').dataset.pinQueueId;
+      var ids = QUEUE.filter(function(task){ return task.video; }).map(function(task){ return task.id; });
+      var from = ids.indexOf(id);
+      var to = from + (event.key === 'ArrowUp' ? -1 : 1);
+      if(from >= 0 && to >= 0 && to < ids.length){
+        ids.splice(to, 0, ids.splice(from, 1)[0]);
+        applyPinQueueOrder(ids);
+        $('[data-pin-queue-id="' + id + '"] .pin-queue-order')?.focus();
+      }
+      return;
+    }
+    if(!event.target.matches('[data-pin-report]') || !['Enter',' '].includes(event.key)) return;
+    event.preventDefault();
+    event.target.click();
+  });
+  $('#pinVideoBody').addEventListener('click', function(event){
+    var report = event.target.closest('[data-pin-report]');
+    if(report){
+      openPinCleanReport(pinVideoHistory[Number(report.dataset.pinReport)]);
+      return;
+    }
+    var button = event.target.closest('[data-pin-video]');
+    if(!button) return;
+    switch(button.dataset.pinVideo){
+      case 'record': pinVideoSeconds = 0; setPinVideoStage('recording'); break;
+      case 'stop': stopPinVideo(); break;
+      case 'retake': pinVideoSeconds = 0; setPinVideoStage('capture'); break;
+      case 'play': pinVideoPlaying = !pinVideoPlaying; setPinVideoStage('preview'); break;
+      case 'match': pinVideoStep = 0; setPinVideoStage('matching'); break;
+      case 'current': pinVideoHistoryTab = false; renderPinVideo(); break;
+      case 'history': closePinQueueSelection(); pinVideoHistoryTab = true; renderPinVideo(); break;
+      case 'progress': if(pinVideoExecuting && tkBusy()) openTaskProgress(); break;
+      case 'pause-task':
+        if(!pinVideoExecuting || S.status !== 'running') break;
+        S.paused = !S.paused;
+        renderAll();
+        break;
+      case 'cancel-waiting':
+        pinQueueSelecting = true;
+        pinQueueSelected.clear();
+        renderPinVideo();
+        break;
+      case 'exit-selection':
+        closePinQueueSelection();
+        renderPinVideo();
+        break;
+      case 'confirm-selection':
+        if(!pinQueueSelected.size) break;
+        var selectedIds = new Set(pinQueueSelected);
+        askConfirm('取消选中的任务？', '将取消选中的 ' + selectedIds.size + ' 项待执行任务。', '确认取消', function(){
+          QUEUE = QUEUE.filter(function(task){
+            if(!task.video || !selectedIds.has(task.id)) return true;
+            pinVideoHistory.unshift({...task.video, status:'已取消'});
+            return false;
+          });
+          closePinQueueSelection();
+          renderAll();
+        }, {cancelText:'返回'});
+        break;
+      case 'run-task':
+        if(tkBusy()){ toast('机器人正在执行任务，本任务将按队列顺序执行'); break; }
+        var queueId = button.closest('[data-pin-queue-id]')?.dataset.pinQueueId;
+        var from = QUEUE.findIndex(function(task){ return task.id === queueId && task.video; });
+        if(from < 0) break;
+        QUEUE.unshift(QUEUE.splice(from, 1)[0]);
+        tkNext();
+        break;
+      case 'start':
+        var floor = FLOORS[S.floor];
+        var target = {floor:S.floor, x:168, y:150};
+        if(!tkBusy()) {
+          applyCfg({type:'wash', floor:S.floor, zone:'all'});
+          S.pin = target;
+        }
+        var queued = pushPinTask({label:'拍哪扫哪', area:100, min:14, water:4, pin:target, pinLabel:'目标位置', video:{map:floor.name, area:100, min:14, recorded:true}});
+        if(queued){
+          queued.type = 'wash';
+          queued.sub = 'wstd';
+          openPinQueue(true);
+          var row = $('#pinVideoBody [data-pin-queue-id="' + queued.id + '"]');
+          row?.classList.add('pin-queue-new');
+          row?.scrollIntoView({block:'nearest'});
+          toast('机器人正在执行任务，本任务已加入队列，空闲后将按顺序自动执行');
+        } else {
+          pinVideoArrivalUntil = Date.now() + 3000;
+          openTaskProgress();
+          setTimeout(function(){ if(curScreen === 'sTaskProgress') renderTaskProgress(); },3000);
+        }
+        break;
+    }
+  });
+
+  var pinVideoArrivalUntil = 0;
+  var taskProgressOrigin = 'sTplList';
+  var taskProgressFromPinQueue = false;
+  function closeTaskProgress(){
+    only(taskProgressOrigin);
+    if(taskProgressOrigin === 'sPinVideo'){ pinVideoSeconds = 0; setPinVideoStage(taskProgressFromPinQueue ? 'queue' : 'capture'); }
+    else refreshCurrentList();
+  }
+  function renderTaskProgress(){
+    if(!tkBusy()){ closeTaskProgress(); return; }
+    var floor = FLOORS[S.floor];
+    var percent = Math.round(S.progress);
+    $('#taskProgressTitle').textContent = TPL.find(function(task){ return task.id === S.activeTplId; })?.name || S.taskLabel;
+    $('#taskProgressMapName').textContent = floor.name;
+    $('#taskProgressMap').className = $('#mapImg').className;
+    var route = $('#taskProgressRoute');
+    route.setAttribute('d', floor.path);
+    route.setAttribute('pathLength', '100');
+    route.setAttribute('stroke-dasharray', percent + ' 100');
+    var position = route.getPointAtLength(route.getTotalLength() * S.progress / 100);
+    $('#taskProgressRobot').setAttribute('cx', position.x);
+    $('#taskProgressRobot').setAttribute('cy', position.y);
+    var target = $('#taskProgressTarget');
+    target.style.display = pinVideoExecuting && S.pin ? '' : 'none';
+    if(pinVideoExecuting && S.pin){
+      target.setAttribute('x', S.pin.x - 16);
+      target.setAttribute('y', S.pin.y - 16);
+    }
+    var arriving = Boolean(pinVideoExecuting) && Date.now() < pinVideoArrivalUntil;
+    $('#taskProgressValue').hidden = arriving;
+    $('#taskProgressPercent').textContent = arriving ? '前往目标区域中' : percent + '%';
+    $('#taskProgressValue').value = percent;
+    $('#taskProgressArea').textContent = Math.round(S.taskArea) + ' ㎡';
+    $('#taskProgressCleaned').textContent = Math.round(S.taskArea * S.progress / 100) + ' ㎡';
+    $('#taskProgressTime').textContent = Math.round(S.taskMin * S.progress / 100) + ' 分钟';
+    $('#taskProgressMode').textContent = modeText({type:S.type, sub:S.type === 'wash' ? S.washMode : S.sweepMode, spec:S.type === 'wash' ? S.washSpec : S.spec});
+    $('#taskProgressPause').textContent = S.paused ? '继续' : '暂停';
+    $('#taskProgressPause').disabled = S.status === 'fault';
+  }
+  function openTaskProgress(){
+    taskProgressOrigin = curScreen;
+    taskProgressFromPinQueue = curScreen === 'sPinVideo' && pinVideoStage === 'queue';
+    only('sTaskProgress');
+    renderTaskProgress();
+  }
+  $('#taskProgressBack').addEventListener('click', closeTaskProgress);
+  $('#taskProgressPause').addEventListener('click', function(){ $('#btnPauseTop').click(); });
+  $('#taskProgressCancel').addEventListener('click', function(){
+    askConfirm('取消任务？', '取消后，机器人将结束本次清洁。', '取消任务', function(){ $('#btnEnd').click(); }, {cancelText:'返回'});
+  });
+  function previewRunningTask(task, source){
+    var estimate = estOf(task);
+    S.taskSrc = source;
+    startTask(taskLabelOf(task), estimate.sqm, estimate.min, estimate.water, task.id, source === 'sch' ? task : null);
   }
   document.addEventListener('pudulink-preview', function(e){
     closeConfirm();
@@ -3172,19 +4072,94 @@
     $('#ptoast').classList.remove('on');
     scheduleQuickClean = null;
     scheduleNoCleanPreview = false;
+    schCalendarOptionTwo = e.detail === 'schedule-calendar-option-2';
+    robotTimeZone = defaultRobotTimeZone;
+    robotOnline = true;
+    noMapsPreview = e.detail === 'clean-map-empty';
     var actions = {
       'devices': function(){ only('sList'); },
       'device-detail': showDetail,
       'pin-task': function(){ $('#dd2NewPin').click(); },
       'clean-list': openTplPage,
+      'clean-delete-confirm': function(){
+        openTplPage();
+        setTplPageFilter('local');
+        var button = $('#tplList [data-tid="n1"] [data-ta="delete"]') || $('#tplList [data-ta="delete"]');
+        button?.click();
+      },
+      'clean-edit-running': function(){
+        openTplPage(); setTplPageFilter('local');
+        var task = TPL.find(isLocalTask);
+        if(!task) return;
+        previewRunningTask(task, 'tpl');
+        var card = $$('#tplList [data-tid]').find(function(row){ return row.dataset.tid === task.id; });
+        if(card){
+          card.scrollIntoView({block:'nearest'});
+          card.querySelector('.tpl-more').open = true;
+          card.querySelector('[data-ta="edit"]').click();
+        }
+      },
+      'schedule-edit-running': function(){
+        openSchPage();
+        var task = SCH[0];
+        if(!task) return;
+        schView = 'list'; schOnFlt = 'all';
+        previewRunningTask(task, 'sch'); renderTkList();
+        var card = $$('#schList [data-sid]').find(function(row){ return row.dataset.sid === task.id; });
+        if(card){
+          card.scrollIntoView({block:'nearest'});
+          card.querySelector('.tpl-more').open = true;
+          card.querySelector('[data-sa="edit"]').click();
+        }
+      },
+      'clean-delete-running': function(){
+        openTplPage();
+        setTplPageFilter('local');
+        var task = TPL.find(isLocalTask);
+        if(!task) return;
+        previewRunningTask(task, 'tpl');
+        tkDeleteIds([task.id], task.name);
+      },
+      'schedule-delete-running': function(){
+        openSchPage();
+        var task = SCH[0];
+        if(!task) return;
+        schView = 'list';
+        schOnFlt = 'all';
+        previewRunningTask(task, 'sch');
+        renderTkList();
+        var row = $$('#schList [data-sid]').find(function(row){ return row.dataset.sid === task.id; });
+        row?.querySelector('[data-sa="del"]')?.click();
+      },
       'clean-create': function(){ openTplPage(); newTask('normal'); },
       'clean-edit': function(){ openTplPage(); var task = TPL.find(isLocalTask); if(task) editTpl(task.id); },
       'clean-area': function(){ openTplPage(); newTask('normal'); openMapList(); },
-      'schedule-list': openSchPage,
+      'clean-area-pick': function(){ openTplPage(); newTask('normal'); openAreaPick('2F'); },
+      'clean-map-empty': function(){ openTplPage(); newTask('normal'); openMapList(); },
+      'clean-map-unselected': function(){ openTplPage(); newTask('normal'); openMapList(); $('#mlNext').click(); },
+      'schedule-list': function(){ schView = 'list'; openSchPage(); },
+      'schedule-calendar': function(){ schView = 'cal'; openSchPage(); },
+      'schedule-calendar-option-2': function(){ schView = 'cal'; openSchPage(); },
       'schedule-create': function(){ openSchPage(); newTask('sched'); },
       'schedule-create-no-clean-task': function(){ openSchPage(); newTask('sched', true); },
-      'schedule-edit': function(){ openSchPage(); if(SCH.length) editSched(SCH[0].id); },
+      'schedule-edit': function(){
+        openSchPage();
+        var task = SCH.find(function(item){ return !taskEditBlocked(item.id, 'sch'); });
+        if(task) editSched(task.id);
+      },
       'schedule-bind': function(){ openSchPage(); newTask('sched'); openBindPick(); },
+      'clean-offline-create': function(){
+        openTplPage(); robotOnline = false; $('#tplPageAdd').click();
+      },
+      'clean-offline-save': function(){
+        openTplPage(); newTask('normal'); robotOnline = false; $('#btnSaveTpl').click();
+      },
+      'schedule-offline-create': function(){
+        openSchPage(); robotOnline = false; $('#schPageAdd').click();
+      },
+      'schedule-offline-save': function(){
+        openSchPage(); newTask('sched'); robotOnline = false; $('#btnSaveSched').click();
+      },
       'clean-missing-area': function(){ openTplPage(); newTask('normal'); $('#btnSaveTpl').click(); },
       'clean-discard': function(){
         openTplPage(); newTask('normal');
@@ -3197,6 +4172,26 @@
         openBpMapNotice($('#bpList').querySelector('[data-bp-blocked="map"]'));
       },
       'schedule-missing-task': function(){ openSchPage(); newTask('sched'); $('#btnSaveSched').click(); },
+      'schedule-timezone-mismatch': function(){
+        robotTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone === 'Asia/Tokyo' ? 'Asia/Shanghai' : 'Asia/Tokyo';
+        openSchPage(); newTask('sched');
+      },
+      'schedule-timezone-unavailable': function(){
+        robotTimeZone = null;
+        openSchPage(); newTask('sched');
+      },
+      'schedule-time-conflict': function(){
+        openSchPage(); newTask('sched');
+        var existing = SCH.find(function(task){ return task.on; });
+        var bind = TPL.find(isLocalTask);
+        if(!existing || !bind){ confirmScheduleConflict(); return; }
+        S.schedBind = [{...bind}];
+        S.time = S.timeStart = existing.time;
+        renderSchedBind(); paintSchedTime();
+        if(SCH.some(function(task){ return task.on && task.rep === 'daily' && task.time === S.timeStart; })){
+          $('#btnSaveSched').click();
+        } else confirmScheduleConflict();
+      },
       'schedule-min-duration': function(){
         openSchPage(); newTask('sched');
         S.repeatDur.on = true; paintNp(); openNpDur();
@@ -3272,9 +4267,10 @@
   });
   /* 进度推进 */
   setInterval(function(){
-    if(S.status !== 'running' || S.paused) return;
+    if(S.status !== 'running' || S.paused || (pinVideoExecuting && Date.now() < pinVideoArrivalUntil)) return;
     S.progress = Math.min(100, S.progress + 0.5);
     if(S.progress >= 100){
+      finishPinVideoTask('已完成');
       S.status='idle'; S.progress=0; S.wasRun=false;
       renderAll();
       if(QUEUE.length) tkNext();
@@ -3308,7 +4304,7 @@
   function finishTaskForm(mode, message){
     renderHub();
     returnFromForm(mode, true);
-    toast(message);
+    if(message) toast(message);
   }
   function closeCreate(){
     var mode = S.mode;
@@ -3317,7 +4313,10 @@
       else returnFromForm(mode, false);
     }
     if(formInitial && formDraft() !== formInitial){
-      askConfirm('放弃修改？', '当前修改尚未保存。', '放弃', leave);
+      askConfirm('放弃修改？', '退出后，将不保存本次修改。', '放弃并退出', leave, {
+        cancelText: '继续编辑',
+        showClose: false
+      });
     } else leave();
   }
   var TASKNAME = {pin:'拍哪扫哪任务', normal:'清洁任务', sched:'定时任务'};
@@ -3522,7 +4521,11 @@
   function crMapSvg(){
     if(!crCur) return;
     var svg = $('#crMapSvg');
-    if(crTab === 'trail'){
+    if(crCur.pin){
+      var floor = FLOORS[crCur.floor] || FLOORS['1F'];
+      svg.innerHTML = '<image href="assets/map-1f.jpg" width="360" height="216" opacity=".46"/>'
+        + (crCur.pct > 0 ? '<path d="' + floor.path + '" transform="scale(1.07 .675)" pathLength="100" stroke-dasharray="' + crCur.pct + ' 100" fill="none" stroke="#167aff" stroke-width="3" stroke-linecap="round"/>' : '');
+    } else if(crTab === 'trail'){
       svg.innerHTML = '<g fill="none" stroke="#a7c8f3" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity=".95">'
         + '<path d="M52 132h64v-22h46v16h34v-34h30v-26"/>'
         + '<path d="M226 66l34-20M200 96l38-14M118 112l52-6"/></g>'
@@ -3546,6 +4549,35 @@
     crCur = null;
     CLEANLOGS.forEach(function(c){ if(String(c.id) === String(id)) crCur = c; });
     if(!crCur) return;
+    renderCleanReport();
+  }
+  function openPinCleanReport(task){
+    if(!task) return;
+    var pct = task.pct ?? (task.status === '已完成' ? 100 : 0);
+    var elapsed = task.startedAt && task.endedAt ? Math.max(0, Math.round((task.endedAt - task.startedAt) / 60000)) : 0;
+    var area = Math.round((task.area || 0) * pct) / 100;
+    function reportTime(value){
+      return value ? new Intl.DateTimeFormat('zh-CN', {dateStyle:'medium', timeStyle:'short'}).format(value) : '—';
+    }
+    crFrom = 'pin-history';
+    crCur = {
+      name:task.name || '拍哪扫哪', task:task.map, status:'任务' + task.status,
+      statusCls:task.status === '已完成' ? 'ok' : '', mode:'洗地',
+      batt:task.energy == null ? '—' : task.energy + ' kWh',
+      eff:elapsed ? Math.round(area * 60 / elapsed) + ' m²/h' : '—',
+      dur:elapsed + ' 分钟', start:reportTime(task.startedAt), end:reportTime(task.endedAt),
+      pct:pct, plan:(task.area || 0) + ' m²', act:area + ' m²',
+      water:task.water == null ? '—' : task.water + ' L',
+      buckets:task.water == null ? '—' : (task.water / 18).toFixed(2) + ' 桶（18 L/桶）',
+      records:[], pin:true, floor:task.floor,
+    };
+    renderCleanReport();
+  }
+  function renderCleanReport(){
+    var pinReport = Boolean(crCur.pin);
+    $('#sCleanRpt').classList.toggle('pin-clean-report', pinReport);
+    $('#crPinWorkMode').hidden = !pinReport;
+    $('#crTabs').hidden = pinReport;
     crTab = 'trail';
     $$('#crTabs button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-t') === 'trail'); });
     $('#crTaskTag').textContent = crCur.task;
@@ -3561,11 +4593,13 @@
     $('#crEnd').textContent = crCur.end;
     $('#crPct').textContent = crCur.pct + '%';
     $('#crBarFill').style.width = crCur.pct + '%';
+    $('#crBarFill').parentElement.style.setProperty('--clean-report-progress', crCur.pct + '%');
     $('#crPlan').textContent = crCur.plan;
     $('#crAct').textContent = crCur.act;
     $('#crWater').textContent = crCur.water;
     $('#crBuckets').textContent = crCur.buckets;
-    $('#crBucketsN').textContent = '×' + (parseInt(crCur.buckets, 10) || 0);
+    $('#crBucketsN').textContent = pinReport ? (crCur.buckets === '—' ? '—' : '×' + crCur.buckets.split(' ')[0]) : '×' + (parseInt(crCur.buckets, 10) || 0);
+    $('#crRecords').parentElement.hidden = pinReport;
     $('#crRecords').innerHTML = crCur.records.map(function(r){
       return '<div class="tl-item' + (r.cls ? ' ' + r.cls : '') + '"><i></i><b>' + r.title + '</b>'
         + (r.sub ? '<small class="' + (r.subCls || '') + '">' + r.sub + '</small>' : '')
@@ -3576,7 +4610,8 @@
     $('.cr-body').scrollTop = 0;
   }
   $('#crBack').addEventListener('click', function(){
-    if(crFrom === 'history'){ crFrom = null; openTasks('his'); }
+    if(crFrom === 'pin-history'){ crFrom = null; only('sPinVideo'); setPinVideoStage('queue'); }
+    else if(crFrom === 'history'){ crFrom = null; openTasks('his'); }
     else openCleanList();
   });
   $('#crTabs').addEventListener('click', function(e){
@@ -3590,8 +4625,8 @@
   /* ---------- 设备详情（截图复刻层）交互 ---------- */
   $('#dd2Back').addEventListener('click', function(){ only('sList'); });
   $('#dd2More').addEventListener('click', function(){ toast('更多设备操作（原型演示）'); });
-  $('#dd2NewPin').addEventListener('click', function(){ newTask('pin'); });
-  $('#dd2PinList').addEventListener('click', function(){ openTplPage(); });
+  $('#dd2NewPin').addEventListener('click', openPinVideo);
+  $('#dd2PinList').addEventListener('click', openPinQueue);
   $('#dd2Tpl').addEventListener('click', function(){ openTplPage(); });
   $('#dd2Sch').addEventListener('click', function(){ openSchPage(); });
   $('#dd2Charge').addEventListener('click', function(){ var b = $('#cmdCharge'); if(b) b.click(); });
@@ -3612,9 +4647,16 @@
   $('#tplPageAdd').addEventListener('click', function(){ newTask('normal'); });
   $('#schPageBack').addEventListener('click', showDetail);
   $('#schPageAdd').addEventListener('click', function(){ newTask('sched'); });
+  $('#schPageFilters').addEventListener('click', function(event){
+    var button = event.target.closest('[data-schon]');
+    if(!button) return;
+    schOnFlt = button.dataset.schon;
+    renderTkList();
+  });
   $('#schPageView').addEventListener('click', function(){
     schView = (schView === 'list') ? 'cal' : 'list';
     renderTkList();
+    notifyReviewScreen();
   });
 
   /* 初始化 */

@@ -2533,16 +2533,71 @@
         .map-switch-mode-option strong { font-size:15px; }
         .map-switch-mode-option small { color:var(--text-sub); font-size:12px; line-height:1.35; }
         .map-switch-mode-option.active { border-color:var(--primary); background:var(--primary-light); color:var(--primary); }
+        .map-switch-sources { list-style:none; padding:0 12px; margin:0; background:var(--bg-input, #f5f7fa); border-radius:10px; }
+        .map-switch-sources li { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:8px 0; }
+        .map-switch-sources li + li { border-top:1px solid var(--border-light); }
+        .map-switch-source-relation { display:flex; align-items:center; gap:10px; flex-shrink:0; white-space:nowrap; }
+        .map-switch-source-relation > small { color:var(--text-sub); }
+        .map-switch-sources li > span { min-width:0; overflow-wrap:anywhere; }
         .map-switch-candidates { display:grid; gap:8px; margin-top:10px; }
         .map-switch-candidate { min-height:58px; border:1.5px solid var(--border); border-radius:11px; background:#fff; padding:10px 12px; display:grid; grid-template-columns:20px 1fr; column-gap:10px; align-items:center; text-align:left; cursor:pointer; }
         .map-switch-candidate::before { content:''; width:16px; height:16px; border:2px solid #AAB4C0; border-radius:50%; box-sizing:border-box; grid-row:1 / span 2; }
         .map-switch-candidate strong { font-size:15px; color:var(--text); }
         .map-switch-candidate small { font-size:12px; color:var(--text-sub); }
+        .map-switch-multi > .lp-editor-label:not(:first-child) { margin-top:20px; }
+        .map-switch-multi .map-switch-mode-option { align-content:start; grid-template-rows:auto 1fr; }
+        .map-switch-candidate-card { min-width:0; border:1.5px solid var(--border); border-radius:11px; background:#fff; }
+        .map-switch-candidate-card:has(.map-switch-candidate.active) { border-color:var(--primary); background:var(--primary-light); }
+        .map-switch-candidate-card .map-switch-candidate { width:100%; border:0; background:transparent; }
+        .map-switch-direction { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:8px 12px; border:1px solid var(--border); border-radius:8px; }
+        .map-switch-direction-label { display:flex; align-items:center; gap:10px; min-width:0; }
+        .map-switch-direction-label span { min-width:0; overflow-wrap:anywhere; color:var(--text-sub); line-height:1.4; }
+        .map-switch-direction-arrow { flex:none; width:36px; height:30px; padding:4px; border-radius:6px; background:var(--primary-light); color:var(--primary); }
+        .map-switch-direction-arrow path { fill:none; stroke:currentColor; stroke-width:2.8; stroke-linecap:round; stroke-linejoin:round; }
+        .map-switch-direction button { flex:none; min-height:40px; padding:4px 12px; border:1px solid var(--border); border-radius:8px; color:var(--primary); background:#fff; white-space:nowrap; }
+        #confirmOverlay:has(.map-switch-confirm-section) { z-index:10040; }
+        #confirmOverlay:has(.map-switch-confirm-section) .dialog-body { max-height:55vh; overflow-y:auto; }
+        #confirmOverlay:has(.map-switch-confirm-section) h4 { margin:12px 0 0; }
+        #confirmBody > h4 ~ .map-switch-confirm-section > strong { font-size:0.82em; font-weight:500; }
+        #confirmOverlay:has(.map-switch-confirm-section) .dialog { max-width:620px; }
+        #confirmBody:has(.map-switch-confirm-section) { max-height:50vh; overflow:auto; }
+        .map-switch-confirm-section { margin-top:12px; }
+        .map-switch-confirm-section ul { margin:6px 0 0; padding:0; list-style:none; display:grid; gap:8px; }
+        .map-switch-confirm-relation { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:12px; padding:8px 12px; border:1px solid var(--border); border-radius:8px; }
+        .map-switch-confirm-relation > span { overflow-wrap:anywhere; }
+        .map-switch-confirm-relation > span:first-child { text-align:right; }
+        .map-switch-confirm-direction { display:grid; justify-items:center; color:var(--primary); line-height:1; }
+        .map-switch-confirm-direction small { font-size:13px; font-weight:600; }
+        .map-switch-confirm-direction b { font-size:30px; }
         .map-switch-candidate:focus { outline:2px solid var(--primary); outline-offset:2px; }
         .map-switch-candidate.active { border-color:var(--primary); background:var(--primary-light); }
         .map-switch-candidate.active::before { border-color:var(--primary); background:var(--primary); box-shadow:inset 0 0 0 3px #fff; }
         .map-switch-offset-tip { margin-top:10px; color:var(--text-sub); font-size:13px; line-height:1.45; }
         .map-switch-bound-value { padding-top:4px; color:var(--text); font-size:16px; font-weight:650; line-height:1.45; }
+        .map-switch-choose {
+            width:100%; min-height:48px; padding:10px 14px; display:flex; align-items:center; gap:12px;
+            justify-content:space-between; text-align:left; border:1.5px solid var(--border);
+            border-radius:10px; background:#fff; color:var(--text);
+        }
+        .map-switch-choose small, .map-switch-sources li > span > small { display:block; color:var(--text-sub); }
+        .map-switch-choose svg { flex:none; width:16px; height:16px; stroke:currentColor; fill:none; }
+        #mapSwitchPicker { position:fixed; inset:auto; margin:0; max-width:none; max-height:none; padding:0; border:1px solid var(--border); border-radius:20px; color:var(--text); overflow:hidden; box-sizing:border-box; }
+        #mapSwitchPicker::backdrop { background:rgba(0,0,0,.32); }
+        .map-switch-picker-form { height:100%; display:flex; flex-direction:column; }
+        .map-switch-picker-title { flex:none; margin:0; padding:18px 24px; text-align:center; font-size:var(--type-panel-title); border-bottom:1px solid var(--border); }
+        .map-switch-picker-body { flex:1; min-height:0; padding:18px 28px; display:flex; flex-direction:column; }
+        .map-switch-picker-list { overflow-y:auto; overscroll-behavior:contain; }
+        .map-switch-picker-list .map-switch-candidate { width:100%; }
+        .map-switch-picker-list .map-switch-candidate:has(input:disabled) { background:var(--bg); cursor:default; }
+        .map-switch-source-hint { grid-column:2; }
+        .map-switch-picker-list .map-switch-candidate::before { display:none; }
+        .map-switch-picker-point-title { display:flex; align-items:center; flex-wrap:wrap; gap:6px; }
+        .map-switch-picker-bound-tag { padding:2px 6px; border-radius:4px; background:#eaf0f7; color:#536579; font-size:12px; font-weight:500; }
+        .map-switch-picker-list input { grid-row:1 / span 2; width:16px; height:16px; margin:0; accent-color:var(--primary); }
+        .map-switch-picker-empty { text-align:center; color:var(--text-sub); }
+        .map-switch-picker-actions { flex:none; display:flex; justify-content:flex-end; gap:12px; padding:14px 28px; border-top:1px solid var(--border); background:#f6f8fa; }
+        .map-switch-picker-actions .dialog-btn { flex:0 1 136px; }
+        .map-switch-picker-actions .dialog-btn:disabled { opacity:.5; cursor:default; }
         .map-switch-bind-action { width:100%; margin-top:12px; }
         .ios-select { position: relative; }
         .ios-select-trigger {
@@ -15872,7 +15927,7 @@
             }
 
             isPositionLockedElement(el) {
-                return !!el && (this.isRobotPlacedPoint(el) || POSITION_LOCKED_DEVICE_TYPES.has(el.type) || !!el.properties?.positionLocked);
+                return !!el && (el.type === 'map-switch' || this.isRobotPlacedPoint(el) || POSITION_LOCKED_DEVICE_TYPES.has(el.type) || !!el.properties?.positionLocked);
             }
 
             canFineAdjustElement(el) {
@@ -16064,6 +16119,7 @@
 
             getDeleteBlockReason(selected = this.state.elements.find(item => item.id === this.state.selectedId)) {
                 if (!selected) return '请先选择要删除的内容';
+                if (selected.type === 'map-switch') return '请前往机器端删除多地图切换点';
                 if (this.state.selectionFromCreatedList || !['pen', 'curve'].includes(selected.shape)) return '';
                 const anchorCount = selected.anchors?.length || 0;
                 if (this.state.selectedAnchorIndex >= 0 && this.state.selectedAnchorType === 'anchor') {
@@ -17226,6 +17282,7 @@
             }
 
             renderSegmentActions(el, index) {
+                if (el?.type === 'map-switch') return;
                 const propertyOnlyRobotPoint = this.isRobotPlacedPoint(el);
                 if (!el || (!propertyOnlyRobotPoint && !el.parkingParentId && this._pcElementEdit?.id !== el.id) || !['point', 'rect', 'line', 'pen', 'curve', 'circle'].includes(el.shape)) return;
                 if (propertyOnlyRobotPoint) {
@@ -18348,7 +18405,7 @@
                         const elevatorRidePoint = this.isElevatorRidePoint(el);
                         const headingEditable = el.elevatorParentId
                             ? this.isElevatorRideAngleEditable(el)
-                            : !positionLocked || this.isRobotPlacedPoint(el) || el.properties?.headingEditable;
+                            : el.type !== 'map-switch' && (!positionLocked || this.isRobotPlacedPoint(el) || el.properties?.headingEditable);
                         const placementError = this.getPointPlacementValidation(el);
                         const waitPointError = el.type === 'self-dump-wait-point' ? this.getSelfDumpWaitPointValidation(el) : '';
                         const compatibleTool = el.type === this.state.currentTool || (el.type === 'self-dump-wait-point' && this.state.currentTool === 'self-dump-station');
@@ -20623,9 +20680,15 @@
                                 detailHtml += '<span class="lp-detail-chip icon-only" title="' + pathStyleTitle + '">' + pathStyleIcon + '</span>';
                             }
                         } else if (el.type === 'map-switch') {
-                            detailHtml = el.properties?.boundSwitchName
-                                ? '已绑定切换点：' + this.escapeHtml(el.properties.boundSwitchName)
-                                : '';
+                            const bindings = this.getMapSwitchBindings(el);
+                            const twoWay = this.getMapSwitchBindingType(el) === 'two-way';
+                            detailHtml = bindings.map(binding => {
+                                const arrow = twoWay ? '↔' : binding.direction === 'inbound' ? '←' : '→';
+                                return arrow + ' ' + this.escapeHtml(binding.map || '关联地图');
+                            }).join('<br>');
+                            if (el.properties?.bindingSources?.length) {
+                                detailHtml += (detailHtml ? '<br>' : '') + `已被 ${el.properties.bindingSources.length} 个切换点绑定`;
+                            }
                         } else if (el.type === 'forbidden' || el.type === 'virtual-wall') {
                             if (el.type === 'virtual-wall') detailHtml = el.properties?.drawMethod === 'push' ? '手推' : '手绘';
                             else if (el.properties?.autoGenerated) {
@@ -20691,6 +20754,7 @@
                             + '<div class="lp-actions">'
                             + (el.type === 'self-dump-station' ? '<button type="button" class="lp-act" onclick="event.stopPropagation(); app.toggleLayerMenu(' + el.id + ')" aria-label="工作站操作" aria-expanded="' + (this.state.layerMenuId === el.id) + '">'
                             + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg></button>'
+                            : el.type === 'map-switch' ? '<button type="button" class="lp-act switch-details" title="查看详情" aria-label="查看详情" onclick="event.stopPropagation(); app.openLayerEditor(' + el.id + ')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>'
                             : '<button class="lp-act" onclick="event.stopPropagation(); app.openLayerEditor(' + el.id + ', true)" title="编辑">'
                             + '<svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>'
                             + '</button>')
@@ -21015,7 +21079,7 @@
                 return selected;
             }
 
-            closeLayerEditor() {
+            closeLayerEditor(mapSwitchConfirmed = false) {
                 const editing = this.state.elements.find(e => e.id === this.state.layerEditId);
                 if (editing?.type === 'gate' && !editing.properties?.matched) {
                     this.matchGate();
@@ -21040,7 +21104,7 @@
                     this.hideTopToast();
                     this.setMode('edit');
                 }
-                if (!this.commitLayerEditor(false, parkingPreviewEditor)) return;
+                if (!this.commitLayerEditor(mapSwitchConfirmed, parkingPreviewEditor)) return;
                 if (parkingPreviewEditor) {
                     this.updateShapeSelector();
                     this.render();
@@ -21258,7 +21322,7 @@
             }
 
             canOpenPcElementPanel(el) {
-                return !!el && el.type !== 'parking-lot' && !this.isRobotPlacedPoint(el) && !this.usesPcDeviceDialog(el) && !el.elevatorParentId && !el.properties?.autoGenerationRange;
+                return !!el && el.type !== 'map-switch' && el.type !== 'parking-lot' && !this.isRobotPlacedPoint(el) && !this.usesPcDeviceDialog(el) && !el.elevatorParentId && !el.properties?.autoGenerationRange;
             }
 
             openPcElementPanel(el) {
@@ -21270,6 +21334,10 @@
                     snapshots: targets.map(target => ({id:target.id, value:JSON.stringify(target)})),
                     isNew: false
                 };
+                if (el.type === 'map-switch') {
+                    this._layerEditorEntryContext = { kind:'edit' };
+                    this._layerEditElementsSnapshot = JSON.parse(JSON.stringify(this.state.elements));
+                }
                 this.state.layerEditId = owner.id;
                 this.setLayerOpen(true);
             }
@@ -21282,7 +21350,7 @@
                 this.hideLayerEditorToast();
             }
 
-            confirmPcElement() {
+            confirmPcElement(mapSwitchConfirmed = false) {
                 const session = this._pcElementEdit;
                 const element = this.state.elements.find(item => item.id === session?.id);
                 if (!element) return;
@@ -21300,7 +21368,7 @@
                     return;
                 }
                 this._pcConfirmingElement = true;
-                const valid = this.commitLayerEditor();
+                const valid = this.commitLayerEditor(mapSwitchConfirmed);
                 this._pcConfirmingElement = false;
                 if (!valid) return;
                 this.clearPcElementPanel();
@@ -21356,6 +21424,10 @@
                     this.layerFooter.className = 'lp-footer';
                     this.layerFooter.innerHTML = '';
                 }
+                if (el.type === 'map-switch') {
+                    this.layerList.innerHTML = this.renderMapSwitchDetails(el);
+                    return;
+                }
                 let html = '<div class="lp-editor">';
                 if (isCommStop) {
                     const name = this.getCommStopName(el, this._layerEditorEntryContext.index);
@@ -21396,34 +21468,6 @@
                         + '</div>'
                         + '<div class="lp-editor-help" style="margin-top:8px">机器人将在车道内靠' + (trafficRule === 'left' ? '左' : '右') + '通行。</div>'
                         + '</div>';
-                } else if (el.type === 'map-switch') {
-                    const webMapSwitch = document.documentElement.classList.contains('web-embed');
-                    const mode = el.properties?.mapSwitchMode === 'bind' ? 'bind' : 'new';
-                    const boundId = el.properties?.boundSwitchId || '';
-                    const selectedBoundId = webMapSwitch ? (this._webMapSwitchCandidateId || boundId) : boundId;
-                    const bindingLocked = !!boundId;
-                    const candidates = this.getMapSwitchCandidates();
-                    if (terminalModal && !el.properties?.mapSwitchConfiguring) {
-                        if (boundId) {
-                            html += '<div class="lp-editor-section">'
-                                + '<div class="lp-editor-label">绑定切换点</div>'
-                                + '<div class="map-switch-bound-value">' + this.escapeHtml(el.properties?.boundSwitchName || '—') + '</div>'
-                                + '</div>';
-                        }
-                    } else {
-                        html += '<div class="lp-editor-section">'
-                            + '<div class="lp-editor-label">创建方式</div>'
-                            + '<div class="map-switch-mode-options">'
-                            + '<button type="button" class="map-switch-mode-option ' + (mode === 'new' ? 'active' : '') + '" onclick="app.setMapSwitchMode(\'new\')"' + (bindingLocked ? ' disabled' : '') + '><strong>新建</strong><small>在当前地图创建切换点</small></button>'
-                            + '<button type="button" class="map-switch-mode-option ' + (mode === 'bind' ? 'active' : '') + '" onclick="app.setMapSwitchMode(\'bind\')"><strong>绑定其他切换点</strong><small>绑定其他地图的切换点，用于执行多地图任务</small></button>'
-                            + '</div>'
-                            + (mode === 'bind' ? '<div class="map-switch-offset-tip">绑定的切换点之间需满足：距离偏差不超过 0.4 m，朝向偏差不超过 20°</div><div class="map-switch-candidates">'
-                                + candidates.map(candidate => '<button type="button" class="map-switch-candidate ' + (selectedBoundId === candidate.id ? 'active' : '') + '" onclick="app.selectMapSwitchCandidate(\'' + candidate.id + '\')"' + (bindingLocked && boundId !== candidate.id ? ' disabled' : '') + '><strong>' + this.escapeHtml(candidate.name) + '</strong><small>此处展示地图名称</small></button>').join('')
-                                + '</div>'
-                                + (webMapSwitch ? '<button type="button" class="dialog-btn primary map-switch-bind-action" onclick="app.bindSelectedMapSwitchCandidate()"' + (!this._webMapSwitchCandidateId ? ' disabled' : '') + '>绑定</button>' : '')
-                                : '')
-                            + '</div>';
-                    }
                 } else if (el.type === 'elevator' && !el.elevatorParentId) {
                     const p = el.properties || {};
                     const controllerType = p.editingControllerType || p.controllerType || 'cloud';
@@ -22628,91 +22672,41 @@
                 this.state.parkingDraftId = parent.id;
             }
 
-            getMapSwitchCandidates() {
-                return [
-                    { id:'switch-beijing-2f-01', name:'切换点 1', map:'北京体验店 2F' },
-                    { id:'switch-beijing-1f-lift', name:'电梯口切换点', map:'北京体验店 1F' },
-                    { id:'switch-showroom-b1-01', name:'地库入口切换点', map:'展厅地库 B1' }
-                ];
+            getMapSwitchBindings(el) {
+                const properties = el?.properties || {};
+                if (Array.isArray(properties.mapSwitchBindings)) return properties.mapSwitchBindings;
+                return properties.boundSwitchId ? [{
+                    id: properties.boundSwitchId,
+                    name: properties.boundSwitchName || '切换点',
+                    map: properties.boundMapName || '关联地图',
+                    direction: 'outbound'
+                }] : [];
             }
 
-            setMapSwitchMode(mode) {
-                const el = this.state.elements.find(e => e.id === this.state.layerEditId);
-                if (!el || el.type !== 'map-switch' || !['new', 'bind'].includes(mode)) return;
-                const currentName = document.getElementById('layerEditName')?.value.trim();
-                if (currentName) el.name = currentName;
-                if (el.properties?.boundSwitchId && mode === 'new') {
-                    this.showLayerEditorTip('已绑定的切换点只能通过删除解除关系');
-                    return;
-                }
-                el.properties = { ...(el.properties || {}), mapSwitchMode:mode };
-                if (mode === 'new') {
-                    this._webMapSwitchCandidateId = null;
-                    delete el.properties.boundSwitchId;
-                    delete el.properties.boundSwitchName;
-                    delete el.properties.boundMapName;
-                }
-                this._mapSwitchBindingChanged = false;
-                if (document.documentElement.classList.contains('web-embed')) {
-                    this.saveState();
-                    this.updateLayers();
-                }
-                this.renderLayerEditor(el);
+            getMapSwitchBindingType(el) {
+                const properties = el?.properties || {};
+                if (properties.mapSwitchBindingType) return properties.mapSwitchBindingType;
+                const sources = properties.bindingSources || [];
+                return sources.length && sources.every(source => source.bindingType === 'one-way') ? 'one-way' : 'two-way';
             }
 
-            selectMapSwitchCandidate(id) {
-                const el = this.state.elements.find(e => e.id === this.state.layerEditId);
-                const candidate = this.getMapSwitchCandidates().find(item => item.id === id);
-                if (!el || el.type !== 'map-switch' || !candidate) return;
-                const currentName = document.getElementById('layerEditName')?.value.trim();
-                if (currentName) el.name = currentName;
-                if (document.documentElement.classList.contains('web-embed')) {
-                    this._webMapSwitchCandidateId = candidate.id;
-                    this._mapSwitchBindingChanged = true;
-                    this.renderLayerEditor(el);
-                    return;
-                }
-                if (el.properties?.boundSwitchId && el.properties.boundSwitchId !== id) {
-                    this.showLayerEditorTip('已绑定的切换点不能更换绑定关系');
-                    return;
-                }
-                el.properties = {
-                    ...(el.properties || {}),
-                    mapSwitchMode:'bind',
-                    boundSwitchId:candidate.id,
-                    boundSwitchName:candidate.name,
-                    boundMapName:candidate.map
+            renderMapSwitchDetails(el) {
+                const escape = value => this.escapeHtml(value);
+                const local = '<span>本切换点</span>';
+                const group = (title, points, incoming) => {
+                    if (!points.length) return '';
+                    const rows = points.map(point => {
+                        const type = incoming ? point.bindingType : this.getMapSwitchBindingType(el);
+                        const arrow = type === 'two-way' ? '⇄' : point.direction === 'inbound' ? '←' : '→';
+                        const peer = '<span><strong>' + escape(point.name || '切换点') + '</strong><small>' + escape(point.map || point) + '</small></span>';
+                        const direction = '<span class="map-switch-confirm-direction"><small>' + (type === 'two-way' ? '双向' : '单向') + '</small><b>' + arrow + '</b></span>';
+                        return '<li>' + (incoming ? peer + direction + local : local + direction + peer) + '</li>';
+                    }).join('');
+                    return '<div class="lp-editor-label">' + title + '</div><ul class="map-switch-sources">' + rows + '</ul>';
                 };
-                this._mapSwitchBindingChanged = true;
-                if (document.documentElement.classList.contains('web-embed')) {
-                    this.saveState();
-                    this.updateLayers();
-                    this._mapSwitchBindingChanged = false;
-                    this.showTopToast('多地图切换点绑定成功');
-                }
-                this.renderLayerEditor(el);
-            }
-
-            bindSelectedMapSwitchCandidate() {
-                if (!document.documentElement.classList.contains('web-embed')) return;
-                const el = this.state.elements.find(e => e.id === this.state.layerEditId && e.type === 'map-switch');
-                const candidate = this.getMapSwitchCandidates().find(item => item.id === this._webMapSwitchCandidateId);
-                if (!el || !candidate) return;
-                const currentName = document.getElementById('layerEditName')?.value.trim();
-                if (currentName) el.name = currentName;
-                el.properties = {
-                    ...(el.properties || {}),
-                    mapSwitchMode:'bind',
-                    boundSwitchId:candidate.id,
-                    boundSwitchName:candidate.name,
-                    boundMapName:candidate.map
-                };
-                this._webMapSwitchCandidateId = null;
-                this._mapSwitchBindingChanged = false;
-                this.saveState();
-                this.updateLayers();
-                this.renderLayerEditor(el);
-                this.showTopToast('多地图切换点绑定成功');
+                const relations = group('已绑定', this.getMapSwitchBindings(el), false) + group('已被绑定', el.properties?.bindingSources || [], true);
+                return '<div class="lp-editor"><div class="lp-editor-section"><div class="lp-editor-label">名称</div><strong>' + escape(el.name)
+                    + '</strong></div><div class="lp-editor-section">' + (relations || '暂无绑定关系') + '</div></div>';
             }
 
             confirmWebMapSwitchMove(id) {
@@ -23198,6 +23192,10 @@
                     return true;
                 }
                 const el = this.state.elements.find(e => e.id === this.state.layerEditId);
+                if (el?.type === 'map-switch') {
+                    this.clearPcElementPanel();
+                    return true;
+                }
                 if ((el?.type === 'sensor-exempt' || el?.type === 'rgbd') && this.getRecognitionClosedCount(el) === 0) {
                     this.showLayerEditorToast('请至少勾选一项关闭项');
                     return false;
@@ -23227,12 +23225,6 @@
                     }
                     return true;
                 }
-                if (document.documentElement.classList.contains('web-embed')
-                    && el.type === 'map-switch'
-                    && this._webMapSwitchCandidateId) {
-                    this.showTopToast('请先点击“绑定”完成切换点绑定。');
-                    return false;
-                }
                 if (el.type === 'sound-light-zone') {
                     const properties = el.properties || {};
                     const voiceEnabled = properties.warningVoice ?? properties.cleaningVoice;
@@ -23242,21 +23234,6 @@
                         return false;
                     }
                     if (voiceEnabled) properties.warningAudio = this.getWarningAudio(properties);
-                }
-                let mapSwitchBindingSucceeded = false;
-                if (el.type === 'map-switch' && !document.documentElement.classList.contains('web-embed')) {
-                    const mode = el.properties?.mapSwitchMode === 'bind' ? 'bind' : 'new';
-                    if (mode === 'bind') {
-                        const candidate = this.getMapSwitchCandidates().find(item => item.id === el.properties?.boundSwitchId);
-                        if (!candidate) {
-                            const firstOption = this.layerList.querySelector('.map-switch-candidate:not(:disabled)');
-                            firstOption?.scrollIntoView({ behavior:'smooth', block:'center', inline:'nearest' });
-                            firstOption?.focus({ preventScroll:true });
-                            this.showLayerEditorToast('请选择要绑定的切换点');
-                            return false;
-                        }
-                        mapSwitchBindingSucceeded = !!this._mapSwitchBindingChanged;
-                    }
                 }
                 if (el.type === 'teaching-route'
                     && (el.properties?.routeType || 'clean') === 'clean'
@@ -23295,11 +23272,6 @@
                     return false;
                 }
                 if (this._cleanAreaExceptionBypassId === el.id) this._cleanAreaExceptionBypassId = null;
-                if (el.type === 'map-switch') {
-                    el.properties = el.properties || {};
-                    delete el.properties.mapSwitchConfiguring;
-                    el.properties.mapSwitchConfigured = true;
-                }
                 const shouldGenerateCleanPath = el.type === 'clean'
                     && el.properties?.cleanPath === 'bow'
                     && el.properties?.pathGenerated !== true;
@@ -23350,10 +23322,6 @@
                 this.saveState();
                 if (shouldGenerateCleanPath) this.beginCleanPathGeneration(el);
                 this.updateGlobalModeTip();
-                if (mapSwitchBindingSucceeded) {
-                    this._mapSwitchBindingChanged = false;
-                    this.showTopToast('多地图切换点绑定成功');
-                }
                 if (this._pcConfirmingElement || parkingPreviewEditorConfirmed) return true;
                 const invalidElement = this.state.elements.find(item => this.getBlockingValidationMessage(item));
                 if (invalidElement) {
@@ -24904,7 +24872,8 @@
                 ['.path-actions .path-action-btn.confirm', '确认'],
                 ['.path-actions .path-action-btn.cancel', '取消'],
                 ['#layerList .lp-item .lp-eye', button => button.classList.contains('on') ? '隐藏' : '显示'],
-                ['#layerList .lp-item .lp-act:not([aria-expanded]):not(.del)', '编辑属性']
+                ['#layerList .switch-details', '查看详情'],
+                ['#layerList .lp-item .lp-act:not([aria-expanded]):not(.del):not(.switch-details)', '编辑属性']
             ];
             const selector = labels.map(([target]) => target).join(',');
             let button;
@@ -24987,6 +24956,15 @@
         Object.assign(parking.properties, { pending:false, firstLanePropertiesConfirmed:true, parkingSpaceConfirmed:true,
             confirmedParkingLanePolygons:app.getParkingSpaceLanePolygons(parking) });
         app.addElement('return-point','point',420,540,0,0);
+        const switchPoint = app.addElement('map-switch','point',560,540,0,0);
+        Object.assign(switchPoint.properties ||= {}, {
+            placedAtRobot:true, mapSwitchConfigured:true,
+            bindingSources: [
+                { id: 'source-a-lift', name: '电梯口切换点', map: '地图 A', bindingType: 'two-way' },
+                { id: 'source-a-corridor', name: '走廊切换点', map: '地图 A', bindingType: 'one-way', direction: 'outbound' },
+                { id: 'source-c-entry', name: '入口切换点', map: '地图 C', bindingType: 'one-way', direction: 'outbound' }
+            ]
+        });
         const pcCloudSnapshot = app.captureMapChanges();
         if (typeof pcSaved?.snapshot === 'string') {
             app._savedMap = app.upgradePcParkingSnapshot(pcSaved.snapshot);

@@ -3071,9 +3071,9 @@
     const map=activeMapCard??[...mapCards.values()].find(item=>item.card.querySelector('.map-name').textContent.trim()===value);
     const scene=map2Editor.classList.contains('active')?sceneFromHash():null;
     const draftMapId=scene==='map2-elements'?map?.id:null;
-    map2Frame.contentWindow?.postMessage({type:'map2-editor-context',mapName:value,mapSettings:activeMapSettings,draftMapId,mapId:map?.id,uploadedMap:uploadedMapMetadata(map?.id),previewDraftRecovery:scene==='map2-draft-recovery',needsParking:Boolean(draftMapId&&map?.needsParking)},'*');
+    map2Frame.contentWindow?.postMessage({type:'map2-editor-context',mapName:scene==='map2-map-switch-bound-by-others'?'地图 B':value,mapSettings:activeMapSettings,draftMapId,mapId:map?.id,uploadedMap:uploadedMapMetadata(map?.id),previewDraftRecovery:scene==='map2-draft-recovery',needsParking:Boolean(draftMapId&&map?.needsParking)},'*');
   };
-  const resetMap2EditorView=()=>map2Frame.contentWindow?.postMessage({type:'map2-editor-reset-view'},'*');
+  const resetMap2EditorView=()=>map2Frame.contentWindow?.postMessage({type:'map2-editor-reset-view',boundByOthers:sceneFromHash()==='map2-map-switch-bound-by-others'},'*');
   const showMapElements=(name,settings=null)=>{if(name){activeMapName=name;activeMapSettings=settings;}noiseEditor.classList.remove('active');mapElements.classList.remove('active');map2Editor.classList.add('active');syncMap2EditorName(activeMapName);requestAnimationFrame(resetMap2EditorView);setTimeout(resetMap2EditorView,80);setInteractionNote('map2-elements');};
   const openMap2ElementAnomalies=()=>map2Frame.contentWindow?.postMessage({type:'map2-editor-open-element-anomalies'},'*');
   const map2BackPreviews={'map2-back-missing-required':'missing','map2-back-unsaved':'unsaved'};
@@ -3115,7 +3115,7 @@
       showMapSaving({mapId:map?.id??'sample-0',name:activeMapName,floor:map?.floor,revision:event.data.revision??Date.now()});
       return;
     }
-    if(event.data?.type==='map2-editor-scene'&&['map2-elements','map2-element-anomalies','map2-reachability-preview','map2-clean-area-too-small','map2-clean-area-planning-warning','map2-clean-area-overlap','map2-clean-area-path-failed','map2-map-switch-binding-failed','map2-workstation-search-empty','map2-workstation-connect-failed','map2-workstation-recognize-outside-map','map2-workstation-recognize-mismatch'].includes(event.data.scene)){
+    if(event.data?.type==='map2-editor-scene'&&['map2-elements','map2-element-anomalies','map2-reachability-preview','map2-clean-area-too-small','map2-clean-area-planning-warning','map2-clean-area-overlap','map2-clean-area-path-failed','map2-map-switch-binding-failed','map2-map-switch-bound-by-others','map2-workstation-search-empty','map2-workstation-connect-failed','map2-workstation-recognize-outside-map','map2-workstation-recognize-mismatch'].includes(event.data.scene)){
       const scene=event.data.scene;history.replaceState(null,'',`#/auto-mapping/${scene}${reviewRouteQuery()}`);setInteractionNote(scene);return;
     }
     if(event.data?.type!=='map2-editor-back')return;
@@ -5616,6 +5616,10 @@
       ['触发条件','确认清洁区域后，覆盖路径生成失败。'],
       ['操作结果','「确定」：关闭提示并返回地图元素编辑，可调整清洁区域后重试。']
     ],
+    'map2-map-switch-bound-by-others':[
+      ['绑定关系','地图 B 的切换点被地图 A 的两个点和地图 C 的一个点绑定。「已创建」列表显示「已被 3 个切换点绑定」。每个切换点最多主动绑定一个点，也可以被多个点绑定，两种状态互斥。'],
+      ['绑定其他切换点','选择一个目标切换点并点击「确认」，弹窗列出将解除的全部绑定和将建立的新绑定。点击「建立新绑定」后，本切换点只保留新绑定；取消操作则保留原关系。依赖原绑定的多地图任务将无法执行。']
+    ],
     'map2-map-switch-binding-failed':[
       ['触发条件','创建多地图切换点并绑定其他地图的切换点时，未满足绑定条件。'],
       ['操作结果','「确定」：关闭提示并返回地图编辑页，当前切换点保持选中且未保存，可再次点击“✓”重新绑定。']
@@ -5741,6 +5745,7 @@
       {group:'禁区',scene:'map2-clean-area-overlap',label:'元素重叠',requirement:'map2'},
       {group:'清洁区域',scene:'map2-clean-area-path-failed',label:'覆盖路径生成失败',requirement:'map2'},
       {group:'多地图切换点',scene:'map2-map-switch-binding-failed',label:'绑定失败',requirement:'map2'}
+      ,{group:'多地图切换点',scene:'map2-map-switch-bound-by-others',label:'被其他地图绑定',requirement:'map2'}
       ,{group:'工作站',scene:'map2-workstation-search-empty',label:'未搜索到蓝牙设备',requirement:'map2'}
       ,{group:'工作站',scene:'map2-workstation-connect-failed',label:'蓝牙连接失败',requirement:'map2'}
       ,{group:'工作站',scene:'map2-workstation-recognize-outside-map',label:'识别失败—设备不在地图内',requirement:'map2'}
@@ -6102,6 +6107,7 @@
     else if(scene==='map2-clean-area-overlap'){showMapElements();requestAnimationFrame(()=>openMap2CleanAreaException('overlap'));setTimeout(()=>openMap2CleanAreaException('overlap'),100);}
     else if(scene==='map2-clean-area-path-failed'){showMapElements();requestAnimationFrame(()=>openMap2CleanAreaException('path-failed'));setTimeout(()=>openMap2CleanAreaException('path-failed'),100);}
     else if(scene==='map2-carpet-empty'){showMapElements();setTimeout(openMap2CarpetEmpty,100);}
+    else if(scene==='map2-map-switch-bound-by-others'){showMapElements();}
     else if(scene==='map2-map-switch-binding-failed'){showMapElements();requestAnimationFrame(openMap2MapSwitchBindingFailure);setTimeout(openMap2MapSwitchBindingFailure,100);}
     else if(scene==='map2-workstation-search-empty'){showMapElements();requestAnimationFrame(()=>openMap2DeviceSetupException('search-empty'));setTimeout(()=>openMap2DeviceSetupException('search-empty'),100);}
     else if(scene==='map2-workstation-connect-failed'){showMapElements();requestAnimationFrame(()=>openMap2DeviceSetupException('connect-failed'));setTimeout(()=>openMap2DeviceSetupException('connect-failed'),100);}
@@ -6295,7 +6301,7 @@
       }
     }));
   });
-  const map2ExceptionScenes=new Set(['map2-carpet-empty','map2-element-anomalies','map2-reachability-preview','map2-clean-area-too-small','map2-clean-area-planning-warning','map2-clean-area-overlap','map2-clean-area-path-failed','map2-map-switch-binding-failed','map2-workstation-search-empty','map2-workstation-connect-failed','map2-workstation-recognize-outside-map','map2-workstation-recognize-mismatch']);
+  const map2ExceptionScenes=new Set(['map2-carpet-empty','map2-element-anomalies','map2-reachability-preview','map2-clean-area-too-small','map2-clean-area-planning-warning','map2-clean-area-overlap','map2-clean-area-path-failed','map2-map-switch-binding-failed','map2-map-switch-bound-by-others','map2-workstation-search-empty','map2-workstation-connect-failed','map2-workstation-recognize-outside-map','map2-workstation-recognize-mismatch']);
   Object.keys(map2SceneSwitchPreviews).forEach(scene=>map2ExceptionScenes.add(scene));
   const navigationEntry=performance.getEntriesByType?.('navigation')?.[0];
   const pageReloaded=navigationEntry?.type==='reload'||performance.navigation?.type===1;

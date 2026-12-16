@@ -88,6 +88,13 @@ body { display: block; padding: 0; }
   font-size: 13px;
   cursor: pointer;
 }
+.review-tree-exceptions > section + section { margin-top: 20px; }
+.review-tree-exceptions h4 { margin: 12px 0 8px; padding: 6px 9px; border-radius: 6px; background: #edf2f8; color: #29384c; font-size: 13px; font-weight: 750; }
+.review-page-group { margin-inline-start: 12px; }
+.review-page-group + .review-page-group { margin-block-start: 12px; }
+.review-page-group h5 { margin: 0 0 4px; padding: 3px 0; color: #4f5e72; font-size: 12px; font-weight: 700; }
+.review-page-entries { margin-inline-start: 4px; padding-inline-start: 6px; border-inline-start: 1px solid #dce4ee; }
+.review-tree-exceptions button { grid-template-columns: 12px minmax(0, 1fr); min-height: 31px; padding: 5px 6px; }
 .review-tree button span { font-size: 11px; color: #98a4b3; }
 .review-tree button:hover { background: #f2f6fb; }
 .review-tree button[aria-current] { background: #e7f0fd; color: #0879f9; font-weight: 650; }
@@ -105,7 +112,10 @@ body { display: block; padding: 0; }
 .review-note-list { display: grid; gap: 10px; margin-top: 16px; }
 .review-note-list article { padding: 14px 15px; border: 1px solid #e1e6ed; border-radius: 9px; background: #f6f7f9; }
 .review-note-list h3 { margin: 0 0 6px; color: #303844; font-size: 15px; }
-.review-note-list p { margin: 0; color: #68717e; font-size: 14px; line-height: 1.6; }
+.review-note-list :is(p, ul) { margin: 0; color: #68717e; font-size: 14px; line-height: 1.6; }
+.review-note-list ul { padding-inline-start: 18px; }
+.review-note-list li + li { margin-top: 6px; }
+.review-note-list .review-note-actions { margin-top: 6px; font-size: 12px; }
 .nav-collapsed { --nav-width: 0px; }
 .notes-collapsed { --notes-width: 0px; }
 .nav-collapsed .review-nav, .notes-collapsed .review-notes {

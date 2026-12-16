@@ -2560,6 +2560,12 @@
         .map-switch-mode-option strong { font-size:15px; }
         .map-switch-mode-option small { color:var(--text-sub); font-size:12px; line-height:1.35; }
         .map-switch-mode-option.active { border-color:var(--primary); background:var(--primary-light); color:var(--primary); }
+        .map-switch-sources { list-style:none; padding:0 12px; margin:0; background:var(--bg-input, #f5f7fa); border-radius:10px; }
+        .map-switch-sources li { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:8px 0; }
+        .map-switch-sources li + li { border-top:1px solid var(--border-light); }
+        .map-switch-source-relation { display:flex; align-items:center; gap:10px; flex-shrink:0; white-space:nowrap; }
+        .map-switch-source-relation > small { color:var(--text-sub); }
+        .map-switch-sources li > span { min-width:0; overflow-wrap:anywhere; }
         .map-switch-candidates { display:grid; gap:8px; margin-top:10px; }
         .map-switch-candidate { min-height:58px; border:1.5px solid var(--border); border-radius:11px; background:#fff; padding:10px 12px; display:grid; grid-template-columns:20px 1fr; column-gap:10px; align-items:center; text-align:left; cursor:pointer; }
         .map-switch-candidate::before { content:''; width:16px; height:16px; border:2px solid #AAB4C0; border-radius:50%; box-sizing:border-box; grid-row:1 / span 2; }
@@ -2577,6 +2583,9 @@
         .map-switch-direction-arrow path { fill:none; stroke:currentColor; stroke-width:2.8; stroke-linecap:round; stroke-linejoin:round; }
         .map-switch-direction button { flex:none; min-height:40px; padding:4px 12px; border:1px solid var(--border); border-radius:8px; color:var(--primary); background:#fff; white-space:nowrap; }
         #confirmOverlay:has(.map-switch-confirm-section) { z-index:10040; }
+        #confirmOverlay:has(.map-switch-confirm-section) .dialog-body { max-height:55vh; overflow-y:auto; }
+        #confirmOverlay:has(.map-switch-confirm-section) h4 { margin:12px 0 0; }
+        #confirmBody > h4 ~ .map-switch-confirm-section > strong { font-size:0.82em; font-weight:500; }
         #confirmOverlay:has(.map-switch-confirm-section) .dialog { max-width:620px; }
         #confirmBody:has(.map-switch-confirm-section) { max-height:50vh; overflow:auto; }
         .map-switch-confirm-section { margin-top:12px; }
@@ -2597,7 +2606,7 @@
             justify-content:space-between; text-align:left; border:1.5px solid var(--border);
             border-radius:10px; background:#fff; color:var(--text);
         }
-        .map-switch-choose small { display:block; color:var(--text-sub); }
+        .map-switch-choose small, .map-switch-sources li > span > small { display:block; color:var(--text-sub); }
         .map-switch-choose svg { flex:none; width:16px; height:16px; stroke:currentColor; fill:none; }
         #mapSwitchPicker { position:fixed; inset:auto; margin:0; max-width:none; max-height:none; padding:0; border:1px solid var(--border); border-radius:20px; color:var(--text); overflow:hidden; box-sizing:border-box; }
         #mapSwitchPicker::backdrop { background:rgba(0,0,0,.32); }
@@ -2606,6 +2615,8 @@
         .map-switch-picker-body { flex:1; min-height:0; padding:18px 28px; display:flex; flex-direction:column; }
         .map-switch-picker-list { overflow-y:auto; overscroll-behavior:contain; }
         .map-switch-picker-list .map-switch-candidate { width:100%; }
+        .map-switch-picker-list .map-switch-candidate:has(input:disabled) { background:var(--bg); cursor:default; }
+        .map-switch-source-hint { grid-column:2; }
         .map-switch-picker-list .map-switch-candidate::before { display:none; }
         .map-switch-picker-point-title { display:flex; align-items:center; flex-wrap:wrap; gap:6px; }
         .map-switch-picker-bound-tag { padding:2px 6px; border-radius:4px; background:#eaf0f7; color:#536579; font-size:12px; font-weight:500; }
@@ -5725,7 +5736,10 @@
                 return;
             }
             if (event.data?.type === 'map2-editor-reset-view') {
-                requestAnimationFrame(() => window.app?.resetReviewState());
+                requestAnimationFrame(() => {
+                    window.app?.resetReviewState();
+                    if (event.data.boundByOthers) window.app?.previewIncomingMapSwitchBindings();
+                });
                 return;
             }
             if (event.data?.type === 'map2-editor-open-reachability') {
@@ -15816,6 +15830,7 @@
             }
 
             getDeleteBlockReason(selected = this.state.elements.find(item => item.id === this.state.selectedId)) {
+                if (selected?.properties?.bindingSources?.length) return '请先前往发起绑定的地图解除绑定';
                 if (!selected) return '请先选择要删除的内容';
                 if (this.state.selectionFromCreatedList || !['pen', 'curve'].includes(selected.shape)) return '';
                 const anchorCount = selected.anchors?.length || 0;
@@ -20446,6 +20461,9 @@
                                 const arrow = twoWay ? '↔' : binding.direction === 'inbound' ? '←' : '→';
                                 return arrow + ' ' + this.escapeHtml(binding.map || '关联地图');
                             }).join('<br>');
+                            if (el.properties?.bindingSources?.length) {
+                                detailHtml += (detailHtml ? '<br>' : '') + `已被 ${el.properties.bindingSources.length} 个切换点绑定`;
+                            }
                         } else if (el.type === 'forbidden' || el.type === 'virtual-wall') {
                             if (el.type === 'virtual-wall') detailHtml = el.properties?.drawMethod === 'push' ? '手推' : '手绘';
                             else if (el.properties?.autoGenerated) {
@@ -20833,7 +20851,7 @@
                 return selected;
             }
 
-            closeLayerEditor() {
+            closeLayerEditor(mapSwitchChangeConfirmed = false) {
                 const editing = this.state.elements.find(e => e.id === this.state.layerEditId);
                 if (editing?.type === 'gate' && !editing.properties?.matched) {
                     this.matchGate();
@@ -20858,7 +20876,7 @@
                     this.hideTopToast();
                     this.setMode('edit');
                 }
-                if (!this.commitLayerEditor(false, parkingPreviewEditor)) return;
+                if (!this.commitLayerEditor(mapSwitchChangeConfirmed, parkingPreviewEditor)) return;
                 if (parkingPreviewEditor) {
                     this.updateShapeSelector();
                     this.render();
@@ -22372,20 +22390,40 @@
             }
 
             getMapSwitchBindingType(el) {
-                return el?.properties?.mapSwitchBindingType || 'two-way';
+                const properties = el?.properties || {};
+                if (properties.mapSwitchBindingType) return properties.mapSwitchBindingType;
+                const sources = properties.bindingSources || [];
+                return sources.length && sources.every(source => source.bindingType === 'one-way') ? 'one-way' : 'two-way';
+            }
+
+            getMapSwitchEditorMode(bindings) {
+                return this._layerEditorEntryContext?.mapSwitchMode || (bindings.length ? 'bind' : 'new');
             }
 
             renderMapSwitchBindingEditor(el) {
                 const bindings = this.getMapSwitchBindings(el);
                 const type = this.getMapSwitchBindingType(el);
-                const mode = el.properties?.mapSwitchMode === 'bind' || bindings.length ? 'bind' : 'new';
+                const mode = this.getMapSwitchEditorMode(bindings);
                 const previous = this._layerEditElementsSnapshot?.find(item => item.id === el.id);
-                const locked = this.getMapSwitchBindings(previous).length > 0;
                 const currentMap = this.escapeHtml(document.getElementById('currentMapName').textContent.trim());
                 const option = (value, label, description, active, action, disabled = false) =>
                     `<button type="button" class="map-switch-mode-option ${active ? 'active' : ''}" aria-pressed="${active}" onclick="app.${action}('${value}')" ${disabled ? 'disabled' : ''}><strong>${label}</strong><small>${description}</small></button>`;
-                let html = '<div class="lp-editor-section map-switch-multi"><div class="lp-editor-label">创建方式</div><div class="map-switch-mode-options">'
-                    + option('new', '新建', '在当前地图创建切换点', mode === 'new', 'setMapSwitchMode', locked)
+                let html = '<div class="lp-editor-section map-switch-multi">';
+                const sources = el.properties?.bindingSources || [];
+                if (sources.length) {
+                    const rows = sources.map(source => {
+                        const point = this.escapeHtml(source.name || '切换点');
+                        const map = this.escapeHtml(source.map || source);
+                        const typeLabel = { 'one-way': '单向', 'two-way': '双向' }[source.bindingType] || '';
+                        const arrow = source.bindingType === 'two-way' ? '⇄' : source.direction === 'inbound' ? '←' : '→';
+                        const relation = typeLabel ? `<span class="map-switch-source-relation" title="${this.escapeHtml(source.map)} ${arrow} ${currentMap}"><span class="map-switch-confirm-direction"><small>${typeLabel}</small><b aria-hidden="true">${arrow}</b></span><small>本切换点</small></span>` : '';
+                        return `<li><span><span class="map-switch-picker-point-title"><strong>${point}</strong></span><small>${map}</small></span>${relation}</li>`;
+                    }).join('');
+                    html += '<div class="lp-editor-label">已被绑定</div><ul class="map-switch-sources">' + rows
+                        + '</ul><div class="lp-editor-help">如需修改以上绑定，请前往对应地图。</div>';
+                }
+                html += '<div class="lp-editor-label">创建方式</div><div class="map-switch-mode-options">'
+                    + option('new', '新建', '在当前地图创建切换点', mode === 'new', 'setMapSwitchMode')
                     + option('bind', '绑定其他切换点', '绑定其他地图的切换点，用于执行多地图任务', mode === 'bind', 'setMapSwitchMode') + '</div>';
                 if (mode === 'bind') {
                     html += '<div class="lp-editor-label">绑定方式</div><div class="map-switch-mode-options">'
@@ -22393,19 +22431,22 @@
                         + option('one-way', '单向', '机器人只能按设定方向切换地图。', type === 'one-way', 'setMapSwitchBindingType') + '</div>';
                 }
                 if (mode === 'bind' && type) {
-                    const selected = bindings.length === 1 ? bindings[0] : null;
-                    const isCurrentBinding = selected && this.getMapSwitchBindings(previous).some(binding => binding.id === selected.id);
-                    const boundTag = isCurrentBinding ? '<span class="map-switch-picker-bound-tag">当前绑定</span>' : '';
+                    const savedBindings = this.getMapSwitchBindings(previous);
+                    const selectedPoints = bindings.map(binding => {
+                        const boundTag = savedBindings.some(saved => saved.id === binding.id)
+                            ? '<span class="map-switch-picker-bound-tag">当前绑定</span>' : '';
+                        return `<span class="map-switch-picker-point-title"><strong>${this.escapeHtml(binding.name)}</strong>${boundTag}</span><small>${this.escapeHtml(binding.map)}</small>`;
+                    }).join('');
                     html += '<div class="lp-editor-label">绑定切换点</div>'
                         + '<div class="map-switch-offset-tip">绑定的切换点之间需满足：距离偏差不超过 0.4 m，朝向偏差不超过 20°</div>'
-                        + `<button type="button" class="map-switch-choose" id="mapSwitchChoose" aria-haspopup="dialog" onclick="app.openMapSwitchPicker()"><span>${selected ? `<span class="map-switch-picker-point-title"><strong>${this.escapeHtml(selected.name)}</strong>${boundTag}</span><small>${this.escapeHtml(selected.map)}</small>` : '请选择'}</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" stroke-width="1.5"/></svg></button>`;
+                        + `<button type="button" class="map-switch-choose" id="mapSwitchChoose" aria-haspopup="dialog" onclick="app.openMapSwitchPicker()"><span>${selectedPoints || '请选择'}</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" stroke-width="1.5"/></svg></button>`;
                 }
                 if (mode === 'bind' && type === 'one-way' && bindings.length) {
                     html += '<div class="lp-editor-label">切换方向</div><div class="map-switch-candidates">'
                         + bindings.map(binding => {
                             const inbound = binding.direction === 'inbound';
                             const arrow = inbound ? 'M21 12H3m0 0 6-6m-6 6 6 6' : 'M3 12h18m0 0-6-6m6 6-6 6';
-                            return `<div class="map-switch-direction"><div class="map-switch-direction-label"><span>${currentMap}</span><svg class="map-switch-direction-arrow" viewBox="0 0 24 24" role="img" aria-label="${inbound ? '向左' : '向右'}"><path d="${arrow}"/></svg><span>${this.escapeHtml(binding.map)} · ${this.escapeHtml(binding.name)}</span></div><button type="button" data-switch-id="${this.escapeHtml(binding.id)}" onclick="app.toggleMapSwitchBindingDirection(this.dataset.switchId)">切换方向</button></div>`;
+                            return `<div class="map-switch-direction"><div class="map-switch-direction-label"><span>本切换点</span><svg class="map-switch-direction-arrow" viewBox="0 0 24 24" role="img" aria-label="${inbound ? '向左' : '向右'}"><path d="${arrow}"/></svg><span>${this.escapeHtml(binding.map)} · ${this.escapeHtml(binding.name)}</span></div><button type="button" data-switch-id="${this.escapeHtml(binding.id)}" onclick="app.toggleMapSwitchBindingDirection(this.dataset.switchId)">切换方向</button></div>`;
                         }).join('') + '</div>';
                 }
                 return html + '</div>';
@@ -22453,7 +22494,9 @@
                 const el = this.state.elements.find(item => item.id === draft.elementId);
                 const saved = this._layerEditElementsSnapshot?.find(item => item.id === draft.elementId);
                 const boundIds = new Set(this.getMapSwitchBindings(saved).map(binding => binding.id));
-                const candidates = this.getMapSwitchCandidates();
+                const sources = (el?.properties?.bindingSources || []).filter(source => source.id);
+                const sourceIds = new Set(sources.map(source => source.id));
+                const candidates = [...this.getMapSwitchCandidates().filter(point => !sourceIds.has(point.id)), ...sources];
                 const legacy = this.getMapSwitchBindings(el).filter(binding => !candidates.some(candidate => candidate.id === binding.id));
                 const search = document.getElementById('mapSwitchPickerSearch').value.trim().toLowerCase();
                 const matches = [...candidates, ...legacy].filter(candidate =>
@@ -22462,7 +22505,9 @@
                     ? matches.map(candidate => {
                         const selected = draft.selectedId === candidate.id;
                         const boundTag = boundIds.has(candidate.id) ? '<span class="map-switch-picker-bound-tag">当前绑定</span>' : '';
-                        return `<label class="map-switch-candidate ${selected ? 'active' : ''}"><input type="radio" name="mapSwitchPickerCandidate" value="${this.escapeHtml(candidate.id)}" ${selected ? 'checked' : ''} onchange="app.selectMapSwitchPickerCandidate(this)"><span class="map-switch-picker-point-title"><strong>${this.escapeHtml(candidate.name)}</strong>${boundTag}</span><small>${this.escapeHtml(candidate.map)}</small></label>`;
+                        const locked = sourceIds.has(candidate.id);
+                        const hint = locked ? `<small class="map-switch-source-hint">已被此点绑定，如需修改，请前往${this.escapeHtml(candidate.map)}。</small>` : '';
+                        return `<label class="map-switch-candidate ${selected ? 'active' : ''}"><input type="radio" name="mapSwitchPickerCandidate" ${locked ? 'disabled' : ''} value="${this.escapeHtml(candidate.id)}" ${selected ? 'checked' : ''} onchange="app.selectMapSwitchPickerCandidate(this)"><span class="map-switch-picker-point-title"><strong>${this.escapeHtml(candidate.name)}</strong>${boundTag}</span><small>${this.escapeHtml(candidate.map)}</small>${hint}</label>`;
                     }).join('')
                     : '<p class="map-switch-picker-empty" role="status">未找到匹配的切换点</p>';
                 document.getElementById('mapSwitchPickerConfirm').disabled = !draft.selectedId;
@@ -22505,33 +22550,49 @@
 
             confirmMapSwitchBindingTypeChange(previous, el) {
                 const type = this.getMapSwitchBindingType(el);
-                const currentMap = document.getElementById('currentMapName').textContent.trim();
                 const label = type === 'one-way' ? '单向' : '双向';
-                this.showConfirm('切换为' + label + '绑定？', '确认后，将解除原绑定并建立以下' + label + '绑定。', () => this.commitLayerEditor(true), '切换', '暂不切换');
+                const removing = el.properties?.mapSwitchMode === 'new';
+                const sources = previous.properties?.bindingSources || [];
+                const replacingSources = !removing && sources.length > 0;
+                const title = removing ? '切换为新建？' : replacingSources ? '解除原绑定并建立新绑定？' : '切换为' + label + '绑定？';
+                const message = removing ? '切换后，此切换点的所有绑定关系都将解除。依赖这些绑定的多地图任务将无法执行。' : replacingSources ? '将解除其他切换点与本切换点的绑定，并按当前选择建立新绑定。依赖原绑定的多地图任务将无法执行。' : '确认后，将解除原绑定并建立以下' + label + '绑定。';
+                this.showConfirm(title, message, () => queueMicrotask(() => this.closeLayerEditor(true)), removing ? '解除绑定并切换' : replacingSources ? '建立新绑定' : '切换', '暂不切换');
                 const body = document.getElementById('confirmBody');
-                for (const [heading, point] of [['将解除的绑定', previous], ['将建立的绑定', el]]) {
+                const previousBindings = this.getMapSwitchBindings(previous);
+                const previousType = this.getMapSwitchBindingType(previous);
+                const sections = removing
+                    ? [['发起的绑定', previousBindings, previousType, false], ['被绑定', sources, null, true]]
+                    : [['将解除的绑定', previousBindings, previousType, false], ['将解除的绑定', sources, null, true], ['将建立的绑定', this.getMapSwitchBindings(el), type, false]];
+                if (removing) {
+                    const heading = document.createElement('h4');
+                    heading.textContent = '将解除的绑定';
+                    body.appendChild(heading);
+                }
+                for (const [heading, bindings, bindingType, initiatedByPeer] of sections) {
+                    if (!bindings.length) continue;
                     const section = document.createElement('section');
                     section.className = 'map-switch-confirm-section';
                     const title = document.createElement('strong');
-                    title.textContent = heading;
+                    title.textContent = removing ? heading + '（' + bindings.length + '）' : heading;
                     const list = document.createElement('ul');
-                    for (const binding of this.getMapSwitchBindings(point)) {
+                    for (const binding of bindings) {
                         const row = document.createElement('li');
-                        const multiDirection = this.getMapSwitchBindingType(point) === 'two-way';
-                        const direction = multiDirection ? '↔' : binding.direction === 'inbound' ? '←' : '→';
+                        const mode = bindingType || binding.bindingType;
+                        const direction = mode === 'two-way' ? '⇄' : mode === 'one-way' ? (binding.direction === 'inbound' ? '←' : '→') : '';
                         row.className = 'map-switch-confirm-relation';
                         const source = document.createElement('span');
-                        source.textContent = currentMap;
+                        source.textContent = typeof binding === 'string' ? binding : [binding.name, binding.map].filter(Boolean).join(' · ');
                         const marker = document.createElement('span');
                         marker.className = 'map-switch-confirm-direction';
                         const modeLabel = document.createElement('small');
-                        modeLabel.textContent = multiDirection ? '双向' : '单向';
+                        modeLabel.textContent = mode === 'two-way' ? '双向' : mode === 'one-way' ? '单向' : '';
                         const arrow = document.createElement('b');
                         arrow.textContent = direction;
                         marker.append(modeLabel, arrow);
                         const target = document.createElement('span');
-                        target.textContent = binding.map + ' · ' + binding.name;
-                        row.append(source, marker, target);
+                        target.textContent = '本切换点';
+                        if (!initiatedByPeer) row.append(target, marker, source);
+                        else row.append(source, marker, target);
                         list.appendChild(row);
                     }
                     section.append(title, list);
@@ -22544,10 +22605,17 @@
                 if (!el || el.type !== 'map-switch' || !['new', 'bind'].includes(mode)) return;
                 const currentName = document.getElementById('layerEditName')?.value.trim();
                 if (currentName) el.name = currentName;
-                const previous = this._layerEditElementsSnapshot?.find(item => item.id === el.id);
-                if (mode === 'new' && (el.properties?.boundSwitchId || this.getMapSwitchBindings(previous).length)) {
-                    this.showLayerEditorTip('已绑定的切换点只能通过删除解除关系');
-                    return;
+                const entry = this._layerEditorEntryContext;
+                if (entry && !document.documentElement.classList.contains('web-embed')) {
+                    entry.mapSwitchMode = mode;
+                    if (mode === 'new' && (el.properties?.mapSwitchMode === 'bind' || this.getMapSwitchBindings(el).length)) {
+                        entry.mapSwitchDraft = {
+                            mapSwitchBindings: this.getMapSwitchBindings(el),
+                            mapSwitchBindingType: this.getMapSwitchBindingType(el)
+                        };
+                    } else if (mode === 'bind' && el.properties?.mapSwitchMode === 'new' && entry.mapSwitchDraft) {
+                        Object.assign(el.properties, entry.mapSwitchDraft);
+                    }
                 }
                 el.properties = { ...(el.properties || {}), mapSwitchMode:mode };
                 if (mode === 'new') {
@@ -23167,7 +23235,13 @@
                 let mapSwitchBindingSucceeded = false;
                 if (el.type === 'map-switch' && !document.documentElement.classList.contains('web-embed')) {
                     const bindings = this.getMapSwitchBindings(el);
-                    if (el.properties?.mapSwitchMode === 'bind' || bindings.length) {
+                    const previous = this._layerEditElementsSnapshot?.find(item => item.id === el.id);
+                    const previousBindings = this.getMapSwitchBindings(previous);
+                    if (this._layerEditorEntryContext?.mapSwitchMode === 'new' && (previousBindings.length || previous?.properties?.bindingSources?.length) && !mapSwitchChangeConfirmed) {
+                        this.confirmMapSwitchBindingTypeChange(previous, el);
+                        return false;
+                    }
+                    if (this.getMapSwitchEditorMode(bindings) === 'bind') {
                         const type = this.getMapSwitchBindingType(el);
                         if (!type || !bindings.length) {
                             this.showLayerEditorToast(type ? '请选择要绑定的切换点' : '请选择绑定方式');
@@ -23177,9 +23251,7 @@
                             this.showLayerEditorToast('请选择一个切换点');
                             return false;
                         }
-                        const previous = this._layerEditElementsSnapshot?.find(item => item.id === el.id);
-                        const previousBindings = this.getMapSwitchBindings(previous);
-                        if (previousBindings.length && this.getMapSwitchBindingType(previous) !== type && !mapSwitchChangeConfirmed) {
+                        if (!mapSwitchChangeConfirmed && (previous?.properties?.bindingSources?.length || (previousBindings.length && this.getMapSwitchBindingType(previous) !== type))) {
                             this.confirmMapSwitchBindingTypeChange(previous, el);
                             return false;
                         }
@@ -23231,6 +23303,8 @@
                     if (!document.documentElement.classList.contains('web-embed')) {
                         const bindings = this.getMapSwitchBindings(el);
                         const first = bindings[0];
+                        if (mapSwitchChangeConfirmed) delete el.properties.bindingSources;
+                        if (!first && el.properties.bindingSources?.length) delete el.properties.mapSwitchBindingType;
                         if (first) {
                             el.properties.mapSwitchMode = 'bind';
                             el.properties.mapSwitchBindings = bindings;
@@ -23616,7 +23690,7 @@
                 this.state.layerEditId = null;
                 this.state.selectedId = null;
                 this.state.elements = this.state.elements.filter(item =>
-                    !item.properties?.planCheckDemo && !item.properties?.cleanAreaExceptionDemo && !item.properties?.mapSwitchBindingFailureDemo
+                    !item.properties?.planCheckDemo && !item.properties?.cleanAreaExceptionDemo && !item.properties?.mapSwitchBindingFailureDemo && !item.properties?.incomingBindingDemo
                 );
                 document.querySelector('.anomaly-btn')?.classList.remove('active');
                 this.syncElementAnomalyCount();
@@ -24533,7 +24607,7 @@
                 this.clearPendingGeometry();
                 this.state.layerEditId = null;
                 this.state.elements = this.state.elements.filter(item =>
-                    !item.properties?.planCheckDemo && !item.properties?.cleanAreaExceptionDemo && !item.properties?.mapSwitchBindingFailureDemo
+                    !item.properties?.planCheckDemo && !item.properties?.cleanAreaExceptionDemo && !item.properties?.mapSwitchBindingFailureDemo && !item.properties?.incomingBindingDemo
                 );
                 const exceptionElement = {
                     id: demoId,
@@ -24642,6 +24716,30 @@
                         : 'map2-clean-area-path-failed'
                 }, '*');
             }
+            previewIncomingMapSwitchBindings() {
+                this.suppressOnboardingGuide();
+                const point = {
+                    id: -9302, type: 'map-switch', shape: 'point', name: '多地图切换点 1',
+                    visible: true, x: 730, y: 470, rotation: 0,
+                    properties: {
+                        incomingBindingDemo: true,
+                        mapSwitchConfigured: true,
+                        bindingSources: [
+                            { id: 'source-a-lift', name: '电梯口切换点', map: '地图 A', bindingType: 'two-way' },
+                            { id: 'source-a-corridor', name: '走廊切换点', map: '地图 A', bindingType: 'one-way', direction: 'outbound' },
+                            { id: 'source-c-entry', name: '入口切换点', map: '地图 C', bindingType: 'one-way', direction: 'outbound' }
+                        ]
+                    }
+                };
+                this.state.elements.push(point);
+                this.state.currentTool = point.type;
+                this.setMode('edit');
+                this.selectLayerElement(point.id, true);
+                this.setLayerOpen(true);
+                this.updateLayers();
+                document.querySelector('.lp-item.selected')?.scrollIntoView({ block: 'nearest' });
+            }
+
             prepareMapSwitchBindingFailureScenario() {
                 const demoId = -9301;
                 this.hideTopToast();
@@ -24656,7 +24754,7 @@
                 this.clearPendingGeometry();
                 this.state.layerEditId = null;
                 this.state.elements = this.state.elements.filter(item =>
-                    !item.properties?.planCheckDemo && !item.properties?.cleanAreaExceptionDemo && !item.properties?.mapSwitchBindingFailureDemo
+                    !item.properties?.planCheckDemo && !item.properties?.cleanAreaExceptionDemo && !item.properties?.mapSwitchBindingFailureDemo && !item.properties?.incomingBindingDemo
                 );
                 this.state.elements.push({
                     id: demoId,
