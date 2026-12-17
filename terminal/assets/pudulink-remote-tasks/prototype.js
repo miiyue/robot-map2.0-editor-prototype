@@ -421,7 +421,7 @@
     }
     host.innerHTML = list.map(function(m){
       return '<button type="button" class="ml-card" data-m="' + m.id + '"' + '>'
-        + '<span class="ml-thumb"><img class="map-img ' + m.imgCls + '" src="assets/map-1f.jpg" alt="" draggable="false"></span>'
+        + '<span class="ml-thumb"><img class="map-img ' + m.imgCls + '" src="assets/map-1f.jpg?v=8cd8c936459a" alt="" draggable="false"></span>'
         + '<span class="ml-info"><b>' + m.name + '</b>'
         + '<small>' + m.total + '㎡</small>'
         + '</span>'
@@ -633,7 +633,7 @@
         + '<text class="pt-lb" y="21">' + p.n + '</text></g>';
     });
     $('#apFrame').innerHTML = '<div class="ap-zoom" id="apZoom">'
-      + '<img class="map-img ' + m.imgCls + '" src="assets/map-1f.jpg" alt="' + m.name + '" draggable="false">'
+      + '<img class="map-img ' + m.imgCls + '" src="assets/map-1f.jpg?v=8cd8c936459a" alt="' + m.name + '" draggable="false">'
       + '<svg viewBox="0 0 336 320" preserveAspectRatio="none"><g>' + zs + '</g>'
       + '<g transform="translate(' + src.robot.x + ',' + src.robot.y + ')">'
       + '<circle r="22" fill="url(#botHalo)"/><circle r="14" fill="#fff" stroke="rgba(18,32,58,.10)"/>'
@@ -3664,7 +3664,7 @@
              + '<text class="zone-lb" x="' + z.lx + '" y="' + z.ly + '">' + z.n + '</text>';
       }).join('');
       html += '<div class="fm-slide"><div class="fm-frame">'
-        + '<img class="map-img ' + m.imgCls + '" src="assets/map-1f.jpg" alt="' + m.name + ' 地图" draggable="false">'
+        + '<img class="map-img ' + m.imgCls + '" src="assets/map-1f.jpg?v=8cd8c936459a" alt="' + m.name + ' 地图" draggable="false">'
         + '<svg viewBox="0 0 336 320" preserveAspectRatio="xMidYMid slice"><g>' + zs + '</g>'
         + '<g transform="translate(' + srcF.robot.x + ',' + srcF.robot.y + ')">'
         + '<circle r="26" fill="url(#botHalo)"/><circle r="17" fill="#fff" stroke="rgba(18,32,58,.10)"/>'
@@ -3812,7 +3812,7 @@
   function renderPinVideo(){
     var floor = FLOORS[S.floor];
     var stage = pinVideoStage;
-    var sampleFrame = '<img class="pin-sample-scene" src="assets/supermarket-viewfinder.png" alt="从购物车后方拍摄的超市通道">';
+    var sampleFrame = '<img class="pin-sample-scene" src="assets/supermarket-viewfinder.png?v=8cd8c936459a" alt="从购物车后方拍摄的超市通道">';
     var time = '<span id="pinVideoTime">00:' + String(pinVideoSeconds).padStart(2, '0') + '</span>';
     $('#sPinVideo').classList.toggle('pin-video-camera', stage === 'capture' || stage === 'recording' || stage === 'preview');
     $('#pinVideoTitle').textContent = stage === 'queue' ? '任务列表' : '拍哪扫哪';
@@ -3866,7 +3866,7 @@
       var matched = stage === 'matched';
       content = '<div class="pin-match"><h3>' + (matched ? '位置匹配完成' : '正在匹配地图位置') + '</h3>'
         + '<div class="pin-match-frame' + (matched ? '' : ' scanning') + '">' + sampleFrame + '</div>'
-        + (matched ? '<div class="pin-target-map"><img src="assets/map-1f.jpg" alt=""><span>● 目标位置</span></div><div class="pin-match-footer"><span>洗地 · 10 m × 10 m</span><button class="go" data-pin-video="start">开始清洁</button></div>'
+        + (matched ? '<div class="pin-target-map"><img src="assets/map-1f.jpg?v=8cd8c936459a" alt=""><span>● 目标位置</span></div><div class="pin-match-footer"><span>洗地 · 10 m × 10 m</span><button class="go" data-pin-video="start">开始清洁</button></div>'
           : '<p>正在与「' + floor.name + '」进行比对</p><ol>' + pinVideoSteps.map(function(label,index){
             return '<li data-status="' + (index < pinVideoStep ? 'done' : index === pinVideoStep ? 'active' : 'pending') + '">' + label + '<span>' + (index < pinVideoStep ? '✓' : index === pinVideoStep ? '进行中' : '待处理') + '</span></li>';
           }).join('') + '</ol>') + '</div>';
@@ -4625,7 +4625,7 @@
     var svg = $('#crMapSvg');
     if(crCur.pin){
       var floor = FLOORS[crCur.floor] || FLOORS['1F'];
-      svg.innerHTML = '<image href="assets/map-1f.jpg" width="360" height="216" opacity=".46"/>'
+      svg.innerHTML = '<image href="assets/map-1f.jpg?v=8cd8c936459a" width="360" height="216" opacity=".46"/>'
         + (crCur.pct > 0 ? '<path d="' + floor.path + '" transform="scale(1.07 .675)" pathLength="100" stroke-dasharray="' + crCur.pct + ' 100" fill="none" stroke="#167aff" stroke-width="3" stroke-linecap="round"/>' : '');
     } else if(crTab === 'trail'){
       svg.innerHTML = '<g fill="none" stroke="#a7c8f3" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity=".95">'
