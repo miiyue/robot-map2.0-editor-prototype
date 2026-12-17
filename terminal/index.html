@@ -533,9 +533,33 @@
     .library-main h1,.requirement-category-header>h1{margin:0 0 8px;font-size:32px;font-weight:700;line-height:1.2}.library-lead,.requirement-index-lead{margin:0 0 34px;font-size:16px;line-height:1.5}
     .manual-point-tools{display:none;position:absolute;z-index:4;right:28px;bottom:28px;align-items:center;gap:8px;padding:8px;border-radius:12px;background:rgba(255,255,255,.96);box-shadow:0 4px 14px rgba(30,40,55,.16)}.manual-point-tools.show{display:flex}.manual-point-label{padding:0 8px;color:#4b5563;font-size:16px;font-weight:600}.manual-point-tools button{width:46px;height:46px;border:1px solid #dce3eb;border-radius:9px;background:#fff;color:#0879f9;font-size:21px;cursor:pointer}.manual-point-tools button:not([data-point-source]):hover{border-color:#0879f9;background:#f2f7ff}.manual-map-point{position:absolute;z-index:3;width:30px;height:30px;margin:-15px 0 0 -15px;border:3px solid #fff;border-radius:50% 50% 50% 0;background:#0879f9;box-shadow:0 2px 7px rgba(20,70,130,.35);transform:rotate(-45deg)}.manual-map-point:after{content:'';position:absolute;left:8px;top:8px;width:8px;height:8px;border-radius:50%;background:#fff}.point-dialog-overlay{display:none;position:absolute;inset:0;z-index:45;align-items:center;justify-content:center;background:rgba(27,35,46,.42)}.point-dialog-overlay.open{display:flex}.point-dialog{width:430px;padding:28px;border-radius:13px;background:#fff;box-shadow:0 18px 46px rgba(20,30,45,.25)}.point-dialog h2{margin:0 0 8px;font-size:25px}.point-dialog p{margin:0 0 20px;color:#7a8490;font-size:17px}.point-dialog input{width:100%;height:48px;padding:0 14px;border:1px solid #d5dce5;border-radius:8px;font-size:18px}.point-dialog-actions{display:flex;justify-content:flex-end;gap:12px;margin-top:22px}.point-dialog-actions button{height:44px;padding:0 25px;border:1px solid #0879f9;border-radius:8px;background:#fff;color:#0879f9;font-size:17px;cursor:pointer}.point-dialog-actions .primary{background:#0879f9;color:#fff}.map-card-footer button[data-edit-map]{display:grid;place-items:center;width:60px;height:50px;padding:0;background:#eaf3ff;color:#0869d4}.map-card-footer button[data-edit-map]:before{content:'✎';font-size:22px;line-height:1}.map-card-footer button[data-edit-map]:hover{filter:brightness(.96)}.requirement-start-link{font-weight:600;color:#0879f9}
     .requirement-title-link{color:inherit;text-decoration:none}.requirement-title-link:hover{color:#0879f9;text-decoration:underline}.map-card-footer button[data-edit-map]:before{display:inline-block;transform:scaleX(-1)}.create-step[data-step="0"] .step-titlebar{position:sticky;top:0;z-index:10;background:#d9dee4}.basic-info-panel{max-width:1100px;margin:0 auto;padding:24px 28px 30px;border-radius:13px;background:#fff;box-shadow:0 7px 22px rgba(36,48,63,.08)}.basic-info-group{display:block}.basic-info-group+.basic-info-group{margin-top:30px}.basic-info-label{display:block;margin:0 0 12px;color:#556274;font-size:21px;font-weight:650}.basic-info-input{width:100%;height:62px;padding:0 18px;border:2px solid #d8dfe8;border-radius:10px;background:#f3f5f8;color:#252b33;font-size:23px;font-weight:600;outline:none}.basic-info-input:focus{border-color:#0879f9;background:#fff}.floor-input-wrap{position:relative}.floor-input-wrap .basic-info-input{padding-right:62px}.floor-input-unit{position:absolute;right:20px;top:50%;transform:translateY(-50%);color:#596574;font-size:23px;font-weight:650;pointer-events:none}
-    .floor-input-wrap{display:grid;grid-template-columns:62px minmax(0,1fr) 62px;gap:10px}.floor-input-wrap .basic-info-input{padding:0 62px 0 18px;text-align:center;-moz-appearance:textfield}.floor-input-wrap .basic-info-input::-webkit-inner-spin-button,.floor-input-wrap .basic-info-input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.floor-step-button{width:62px;height:62px;border:2px solid #d8dfe8;border-radius:10px;background:#fff;color:#0879f9;font-size:32px;line-height:1;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.floor-step-button:active:not(:disabled){border-color:#0879f9;background:#e9f3ff}.floor-step-button:disabled{color:#b8c0ca;background:#f3f5f8;cursor:not-allowed}.floor-input-unit{right:154px}.floor-input-wrap{position:relative}
-    .floor-input-wrap{grid-template-columns:minmax(0,1fr) 62px 62px}.floor-input-wrap .basic-info-input{grid-column:1;grid-row:1}.floor-step-button[data-floor-step="-1"]{grid-column:2;grid-row:1}.floor-step-button[data-floor-step="1"]{grid-column:3;grid-row:1}.floor-input-wrap .floor-input-unit{right:162px}
-    .basic-info-panel{background:transparent;box-shadow:none}.basic-info-input,.basic-info-input:focus{background:#fff}.floor-input-wrap .basic-info-input{text-align:left}
+    .basic-info-panel{background:transparent;box-shadow:none}.basic-info-input,.basic-info-input:focus{background:#fff}
+    .basic-name-floor-row{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:10px}
+    .basic-name-floor-row .basic-info-input{min-width:0;width:100%;box-sizing:border-box}
+    .basic-floor-picker .ios-select-trigger{display:flex;align-items:center;justify-content:center;gap:12px;min-width:175px;padding:0 16px}
+    .basic-floor-picker .ios-select-trigger::after{position:static;flex:none;margin-top:-5px}
+    .basic-floor-picker .ios-select-trigger[value=""]{color:#8692a0}
+    .basic-floor-picker .ios-select-menu{top:auto;bottom:calc(100% + 6px);max-height:220px;overflow-y:auto;overscroll-behavior:contain}
+    .basic-floor-picker.open{z-index:22}
+    .floor-entry:not([hidden]){position:absolute;inset:0;z-index:100;display:grid;align-items:end;background:rgba(30,39,52,.4)}
+    .map-create-footer button.primary[aria-disabled="true"]{background:#e0e4ea;border-color:#e0e4ea;color:#697586}
+    .floor-entry-card{width:100%;height:87.5%;overflow:auto;display:flex;flex-direction:column;gap:16px;padding:22px 5%;box-sizing:border-box;border-radius:24px 24px 0 0;background:white;box-shadow:0 -4px 20px rgba(28,40,56,.12)}
+    .floor-entry-card .floor-keyboard{margin-top:auto;background:#e2e7ef;border-radius:14px;padding:12px;gap:8px}
+    .floor-entry-card .floor-keyboard div{gap:8px}
+    .floor-entry-card .floor-keyboard button{width:calc((100% - 72px)/10);height:60px;min-width:0;padding:0;border-radius:7px;font-size:25px;font-weight:500;box-shadow:0 1px 1px #aab3bf;touch-action:manipulation}
+    .floor-entry-card .floor-keyboard .function-key{flex:1;background:#c6d0dd;font-size:22px}
+    .floor-entry-card .floor-keyboard .space-key{width:55%;font-size:19px;color:#56647a}
+    .floor-entry-card .floor-keyboard button:active{background:#c6dfff;transform:translateY(1px);box-shadow:none}
+    .floor-entry-card .floor-keyboard [aria-pressed="true"]{background:#eaf3ff;color:#176bcc}
+    .floor-entry-bar{display:flex;align-items:center;justify-content:space-between;font-size:28px}
+    .floor-entry-bar button,.floor-keyboard button{border:0;border-radius:8px;background:white;color:#253044;padding:10px 16px;font-size:22px}
+    .floor-entry-bar [data-floor-done]{color:#0879f9}
+    .floor-entry-bar button:disabled{opacity:.45}
+    .floor-keyboard{margin-top:auto;display:grid;gap:7px}
+    .floor-keyboard div{display:flex;gap:7px;justify-content:center}
+    .floor-keyboard button{min-width:7%;box-shadow:0 1px 2px #bdc4cd}
+    @media(pointer:coarse){.floor-keyboard{display:none}}
+    .basic-name-floor-row [hidden]{display:none}
     .basic-info-panel,.mode-grid{width:100%;max-width:1100px;margin-left:auto;margin-right:auto}.basic-info-panel{padding:0}.mode-flow-card h3{font-size:21px;line-height:1.35}.manual-mode-copy,.auto-mode-copy{font-size:16px;line-height:1.5}.mode-flow-card[data-mode="auto"] .mode-flow-node strong{font-size:15px}.mode-flow-card[data-mode="auto"] .mode-flow-node small{font-size:13px}.ios-select{position:relative}.ios-select-trigger{position:relative;width:100%;height:62px;padding:0 56px 0 18px;border:2px solid #d8dfe8;border-radius:12px;background:#fff;color:#252b33;text-align:left;font-size:23px;font-weight:600;cursor:pointer}.ios-select-trigger:after{content:'';position:absolute;right:22px;top:24px;width:10px;height:10px;border-right:2px solid #697586;border-bottom:2px solid #697586;transform:rotate(45deg);transition:transform .18s ease}.ios-select.open .ios-select-trigger{border-color:#0879f9;box-shadow:0 0 0 4px rgba(8,121,249,.1)}.ios-select.open .ios-select-trigger:after{top:29px;transform:rotate(225deg)}.ios-select-menu{display:none;position:absolute;z-index:20;top:70px;left:0;right:0;padding:7px;border:1px solid rgba(31,44,61,.12);border-radius:14px;background:rgba(255,255,255,.98);box-shadow:0 14px 36px rgba(28,40,56,.18);backdrop-filter:blur(18px)}.ios-select.open .ios-select-menu{display:grid;gap:3px}.ios-select-option{position:relative;width:100%;min-height:52px;padding:0 46px 0 14px;border:0;border-radius:9px;background:transparent;color:#252b33;text-align:left;font-size:21px;cursor:pointer}.ios-select-option:hover{background:#f1f6fc}.ios-select-option.selected{background:#e8f2ff;color:#0879f9;font-weight:650}.ios-select-option.selected:after{content:'✓';position:absolute;right:16px;color:#0879f9;font-size:22px}
     .basic-info-group+.basic-info-group{margin-top:22px}.basic-info-label{margin-bottom:8px;font-size:25px}.basic-info-input,.floor-input-unit{font-size:25px}.mode-flow-card h3{font-size:29px}.manual-mode-copy,.auto-mode-copy{font-size:22px;line-height:1.45}.inline-time-title{font-size:25px}.mode-time-inline .time-note{font-size:18px}
     .basic-info-label{font-weight:400}
@@ -1654,6 +1678,13 @@
       </section>
       <div id="map2-editor" class="view map2-editor-screen"><iframe src="assets/map2-editor/terminal/index.html" title="建图2.0 地图元素编辑"></iframe></div>
       <div id="map-create" class="view map-create-screen">
+        <section class="floor-entry" hidden>
+          <div class="floor-entry-card" role="dialog" aria-modal="true" aria-label="自定义楼层">
+          <div class="floor-entry-bar"><button type="button" data-floor-cancel>取消</button><strong>自定义楼层</strong><button type="button" data-floor-done>完成</button></div>
+          <input class="basic-info-input" data-basic-map-floor placeholder="请输入自定义楼层" aria-label="自定义楼层" maxlength="10" enterkeyhint="done" autocomplete="off">
+          <div class="floor-keyboard" aria-label="楼层输入键盘"></div>
+          </div>
+        </section>
         <div class="map-create-header"><button data-create-back aria-label="返回">‹</button><span>返回</span></div>
         <div class="map-create-body">
           <section class="create-step" data-step="0"><div class="step-titlebar"><button class="step-back" data-step-back aria-label="返回">‹</button><div class="map-create-title">地图基本信息</div></div><div class="basic-info-panel"><div class="basic-info-group">
@@ -1668,7 +1699,16 @@
                 <p data-basic-model-match aria-live="polite">已自动匹配<strong>零售商超模型</strong><span>，对地灯、低矮底座、线缆、地毯等有更好的识别效果。</span></p>
                 <button class="basic-model-help-link" type="button" data-open-basic-model-help aria-haspopup="dialog">了解场景模型 ›</button>
               </div>
-            </div><label class="basic-info-group"><span class="basic-info-label">地图名称</span><input class="basic-info-input" data-basic-map-name value="新建地图" maxlength="40"></label><div class="basic-info-group"><label class="basic-info-label" for="basic-map-floor">楼层</label><span class="floor-input-wrap"><input id="basic-map-floor" class="basic-info-input" data-basic-map-floor type="text" value="1" maxlength="10" inputmode="text" aria-label="楼层"><span class="floor-input-unit">F</span><button class="floor-step-button" type="button" data-floor-step="-1" aria-label="楼层减一">−</button><button class="floor-step-button" type="button" data-floor-step="1" aria-label="楼层加一">＋</button></span></div></div></section>
+            </div><div class="basic-info-group"><label class="basic-info-label" for="basic-map-name">地图名称与楼层</label>
+              <div class="basic-name-floor-row">
+                <input id="basic-map-name" class="basic-info-input" data-basic-map-name placeholder="请输入名称" aria-label="地图名称" maxlength="40">
+                <div class="ios-select basic-floor-picker">
+                  <button class="ios-select-trigger" type="button" data-basic-floor-choice value="" aria-label="楼层：请选择楼层" aria-controls="basicFloorMenu" aria-expanded="false">请选择楼层</button>
+                  <div class="ios-select-menu" id="basicFloorMenu" role="group" aria-label="选择楼层"></div>
+                </div>
+
+              </div>
+            </div></div></section>
           <section class="create-step active" data-step="1">
             <div class="step-titlebar"><button class="step-back" data-step-back aria-label="返回">‹</button><div class="map-create-title">选择建图模式</div></div>
             <div class="mode-grid">
@@ -1862,7 +1902,7 @@
             </div>
             <h3 class="guide-section-title">粘贴注意事项</h3>
             <ol class="guide-tips">
-              <li>仅粘贴在地面。</li>
+              <li>粘贴在地面。</li>
               <li>沿入口开口连续贴满，避免留有缺口。</li>
               <li>确保禁行胶带完整、无遮挡。</li>
             </ol>
@@ -2720,6 +2760,7 @@
     secondary.hidden=step===2;
     createNext.textContent=step===2?'立即开始':step===4?'开始建图':'下一步';
     createNext.disabled=step===4&&!initialPointRecognized;
+    syncBasicNext();
     if(step===2)showGuideStage(guideStage);
     else delete manualGuide.dataset.guideStage;
     setInteractionNote({0:'basic-info',1:'mode',2:'manual-mapping-guide',3:'preparation',4:manual?'manual-initial-point':'initial-point'}[step]);
@@ -2765,7 +2806,7 @@
     builtMapSettings={
       id:++buildSequence,
       name:createView.querySelector('[data-basic-map-name]').value.trim()||'新建地图',
-      floor:basicFloorInput.value.trim()||'1',
+      floor:selectedBasicFloor()||'1',
       scene:basicScene.name,
       model:basicScene.model||'general'
     };
@@ -2785,6 +2826,14 @@
     setInteractionNote('running');
   };
   createNext.addEventListener('click',()=>{
+    if(createStep===0){
+      const message=basicInfoError();
+      if(message){
+        showToast(message);
+        (basicName.value.trim()?basicFloorChoice:basicName).focus();
+        return;
+      }
+    }
     const manual=isManualCreateMode();
     if(createStep===1&&sceneFromHash()==='dnd-confirm'&&!manual){
       dndOverlay.classList.add('open');setInteractionNote('dnd-confirm');return;
@@ -2875,8 +2924,132 @@
   });
   syncBasicSceneModels();
   const basicFloorInput=document.querySelector('[data-basic-map-floor]');
-  const floorStepButtons=[...document.querySelectorAll('[data-floor-step]')],syncFloorSteps=()=>{const numeric=/^-?\d+$/.test(basicFloorInput.value.trim());floorStepButtons.forEach(button=>button.disabled=!numeric);};
-  floorStepButtons.forEach(button=>button.addEventListener('click',event=>{event.currentTarget.blur();if(event.currentTarget.disabled)return;basicFloorInput.value=String(Number(basicFloorInput.value.trim())+Number(button.dataset.floorStep));syncFloorSteps();}));basicFloorInput.addEventListener('input',syncFloorSteps);syncFloorSteps();
+  const basicFloorChoice=createView.querySelector('[data-basic-floor-choice]');
+  const basicFloorMenu=document.getElementById('basicFloorMenu');
+  const basicName=createView.querySelector('[data-basic-map-name]');
+  function basicInfoError(){
+    if(!basicName.value.trim())return selectedBasicFloor()?'请输入地图名称':'请输入地图名称并选择楼层';
+    return selectedBasicFloor()?'':'请选择楼层';
+  }
+  function syncBasicNext(){
+    if(createStep===0&&basicInfoError())createNext.setAttribute('aria-disabled','true');
+    else createNext.removeAttribute('aria-disabled');
+  }
+  basicName.addEventListener('input',syncBasicNext);
+  syncBasicNext();
+  const floorPicker=basicFloorChoice.parentElement;
+  for(const value of ['custom',...Array.from({length:23},(_,index)=>String(index-2))]){
+    const option=document.createElement('button');
+    option.type='button';
+    option.className='ios-select-option';
+    option.value=value;
+    option.textContent=value==='custom'?'自定义':value+'F';
+    option.setAttribute('aria-pressed','false');
+    basicFloorMenu.append(option);
+  }
+  function toggleFloorMenu(open){
+    floorPicker.classList.toggle('open',open);
+    basicFloorChoice.setAttribute('aria-expanded',String(open));
+    if(open)(basicFloorMenu.querySelector('.selected')||basicFloorMenu.firstElementChild).focus();
+  }
+  basicFloorChoice.addEventListener('click',()=>toggleFloorMenu(!floorPicker.classList.contains('open')));
+  basicFloorMenu.addEventListener('click',event=>{
+    const option=event.target.closest('button');
+    if(!option)return;
+    toggleFloorMenu(false);
+    if(option.value==='custom'){
+      basicFloorInput.value=basicFloorChoice.value==='custom'?basicFloorChoice.textContent:'';
+      setFloorEntryOpen(true);
+      syncFloorDone();
+      basicFloorInput.focus();
+      return;
+    }
+    applyFloorChoice(option,option.textContent);
+  });
+  const floorEntry=createView.querySelector('.floor-entry');
+  const floorDone=floorEntry.querySelector('[data-floor-done]');
+  function applyFloorChoice(option,label){
+    basicFloorChoice.value=option.value;
+    basicFloorChoice.textContent=label;
+    syncBasicNext();
+    basicFloorChoice.setAttribute('aria-label','楼层：'+label);
+    for(const item of basicFloorMenu.children){
+      item.classList.toggle('selected',item===option);
+      item.setAttribute('aria-pressed',String(item===option));
+    }
+    closeFloorEntry();
+  }
+  function setFloorEntryOpen(open){
+    floorEntry.hidden=!open;
+    for(const el of createView.children){
+      if(el!==floorEntry)el.inert=open;
+    }
+  }
+  function closeFloorEntry(){
+    setFloorEntryOpen(false);
+    basicFloorChoice.focus();
+  }
+  function syncFloorDone(){floorDone.disabled=!basicFloorInput.value.trim();}
+  basicFloorInput.addEventListener('input',syncFloorDone);
+  floorDone.addEventListener('click',()=>{
+    const value=basicFloorInput.value.trim();
+    if(value)applyFloorChoice(basicFloorMenu.firstElementChild,value);
+  });
+  floorEntry.querySelector('[data-floor-cancel]').addEventListener('click',closeFloorEntry);
+  basicFloorInput.addEventListener('keydown',event=>{
+    if(event.isComposing||event.keyCode===229)return;
+    if(event.key==='Enter'){event.preventDefault();floorDone.click();}
+    if(event.key==='Escape'){event.preventDefault();closeFloorEntry();}
+  });
+  const floorKeyboard=floorEntry.querySelector('.floor-keyboard');
+  for(const keys of ['1234567890','QWERTYUIOP','ASDFGHJKL',['⇧',...'ZXCVBNM','⌫'],['-','空格','/']]){
+    const row=document.createElement('div');
+    for(const key of keys){
+      const button=document.createElement('button');
+      button.type='button';
+      button.textContent=key;
+      if(key==='⇧'||key==='⌫'){
+        button.className='function-key';
+        button.setAttribute('aria-label',key==='⇧'?'切换大小写':'退格');
+        if(key==='⇧')button.setAttribute('aria-pressed','true');
+      }
+      if(key==='空格')button.className='space-key';
+      row.append(button);
+    }
+    floorKeyboard.append(row);
+  }
+  floorKeyboard.addEventListener('pointerdown',event=>event.preventDefault());
+  floorKeyboard.addEventListener('click',event=>{
+    const key=event.target.closest('button')?.textContent;
+    if(!key)return;
+    if(key==='⇧'){
+      const shift=event.target.closest('button');
+      const upper=shift.getAttribute('aria-pressed')!=='true';
+      shift.setAttribute('aria-pressed',String(upper));
+      for(const button of floorKeyboard.querySelectorAll('button')){
+        if(/^[a-z]$/i.test(button.textContent))button.textContent=upper?button.textContent.toUpperCase():button.textContent.toLowerCase();
+      }
+      basicFloorInput.focus();
+      return;
+    }
+    const input=basicFloorInput;
+    let start=input.selectionStart;
+    const end=input.selectionEnd;
+    if(key==='⌫'&&start===end)start=Math.max(0,start-1);
+    const text=key==='⌫'?'':key==='空格'?' ':key;
+    if(input.value.length-(end-start)+text.length<=input.maxLength)input.setRangeText(text,start,end,'end');
+    input.focus();
+    syncFloorDone();
+  });
+  window.addEventListener('hashchange',()=>{if(!floorEntry.hidden)setFloorEntryOpen(false);});
+  document.addEventListener('click',event=>{if(!floorPicker.contains(event.target))toggleFloorMenu(false);});
+  floorPicker.addEventListener('focusout',event=>{if(!floorPicker.contains(event.relatedTarget))toggleFloorMenu(false);});
+  floorPicker.addEventListener('keydown',event=>{
+    if(event.key==='Escape'){toggleFloorMenu(false);basicFloorChoice.focus();}
+  });
+  function selectedBasicFloor(){
+    return basicFloorChoice.value==='custom'?basicFloorChoice.textContent:basicFloorChoice.value;
+  }
   document.querySelector('[data-time-limit-toggle]').addEventListener('click',e=>{e.currentTarget.classList.toggle('on');e.currentTarget.closest('.mode-time-inline').classList.toggle('limit-on',e.currentTarget.classList.contains('on'));});
   document.querySelectorAll('[data-time]').forEach(option=>option.addEventListener('click',()=>{document.querySelectorAll('[data-time]').forEach(x=>x.classList.toggle('selected',x===option));}));
   document.querySelectorAll('[data-time]').forEach(option=>option.classList.toggle('selected',option.dataset.time==='8'));
