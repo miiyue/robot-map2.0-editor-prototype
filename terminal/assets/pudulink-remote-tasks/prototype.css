@@ -2773,3 +2773,4 @@ body:has(:is(#npDurMask,#schedTimeMask,#schedCalMask).on) #ptoast{z-index:91}
 .bp-task-card.dis:has(.bp-check:not([data-bp-blocked="limit"])){cursor:default}
 
 #schPageAdd.no-clean-task,#tkAddIcon.no-clean-task,[data-sa="new"].no-clean-task{opacity:.4;color:var(--sub);cursor:pointer}
+#tplPageTitle .cloud-count{display:inline-block;margin-left:6px;color:var(--sub2);font:700 11px/1 var(--font);font-variant-numeric:tabular-nums;letter-spacing:0}
