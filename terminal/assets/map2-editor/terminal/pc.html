@@ -8836,9 +8836,7 @@
                 const viewerOnly = !this.state.currentTool;
                 const toolbar = document.querySelector('.bottom-toolbar');
                 toolbar?.classList.toggle('viewer-only', viewerOnly);
-                const hideHistory = !document.documentElement.classList.contains('web-embed')
-                    && !!this.state.currentTool
-                    && this.state.currentTool !== 'noise-erase';
+                const hideHistory = this.state.currentTool !== 'noise-erase';
                 toolbar?.classList.toggle('history-hidden-tools', hideHistory);
                 if (viewerOnly) document.querySelectorAll('.rack-item').forEach(item => item.classList.remove('active'));
             }
