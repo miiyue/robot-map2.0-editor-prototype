@@ -167,31 +167,10 @@
 
     function renderTeachingRouteDirection(points, color, finished = true) {
         if (!points.length) return '';
-        const segments = points.slice(1).map((end, i) => {
-            const start = points[i];
-            return { start, end, length:Math.hypot(end.x - start.x, end.y - start.y) };
-        }).filter(segment => segment.length > 0);
-        const length = segments.reduce((sum, segment) => sum + segment.length, 0);
         const marker = ({ x, y }, label, offset) =>
             `<circle cx="${x}" cy="${y}" r="4" fill="${color}" stroke="white"/><text x="${x}" y="${y + offset}" text-anchor="middle" font-size="13" font-weight="700" fill="${color}" stroke="white" stroke-width="3" stroke-linejoin="round" paint-order="stroke">${label}</text>`;
-        const arrows = [];
-        const count = length ? Math.max(1, Math.min(4, Math.floor(length / 100))) : 0;
-        for (let i = 1; i <= count; i++) {
-            let remaining = length * i / (count + 1);
-            for (const {start, end, length:segmentLength} of segments) {
-                if (remaining > segmentLength) {
-                    remaining -= segmentLength;
-                    continue;
-                }
-                const fraction = remaining / segmentLength;
-                const x = start.x + (end.x - start.x) * fraction;
-                const y = start.y + (end.y - start.y) * fraction;
-                const angle = Math.atan2(end.y - start.y, end.x - start.x) * 180 / Math.PI;
-                arrows.push(`<path class="teaching-route-arrow" d="M-7,-6L7,0L-7,6L-4,0Z" transform="translate(${x} ${y}) rotate(${angle})" fill="${color}" stroke="white" stroke-width="1.4" stroke-linejoin="round"/>`);
-                break;
-            }
-        }
-        return `<g pointer-events="none">${arrows.join('')}${marker(points[0], '起点', -10)}${finished && length ? marker(points.at(-1), '终点', 19) : ''}</g>`;
+        const hasLength = points.some(point => point.x !== points[0].x || point.y !== points[0].y);
+        return `<g pointer-events="none">${marker(points[0], '起点', -10)}${finished && hasLength ? marker(points.at(-1), '终点', 19) : ''}</g>`;
     }
 
     window.CR_MAP_META = { models: MAP_META_MODELS, scenes: MAP_META_SCENES, getMissingRequiredElements, renderRobotPointFootprint, presetMapOutline, pointPlacementConflict, teachingRouteConflict, teachingRouteConflictSections, renderTeachingRouteDirection };
