@@ -1588,6 +1588,11 @@ body:has(:is(#npDurMask,#schedTimeMask,#schedCalMask).on) #ptoast{z-index:91}
 .tpl-fav-mark svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
 .tpl-fav-mark.on svg{fill:#ffbe23;stroke:none}
 .sel-mode .tpl-fav-mark{visibility:hidden}
+.cloud-delete{display:grid;place-items:center;flex:none;width:36px;height:36px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--sub);cursor:pointer}
+.cloud-delete svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.cloud-delete:is(:hover,:focus-visible){background:#fff1f0;color:#d93025}
+.cloud-delete:disabled{opacity:.4;cursor:default}
+.sel-mode .cloud-delete{visibility:hidden}
 .tpl-more{align-self:start;flex:none}
 .tpl-more summary{display:grid;place-items:center;list-style:none;width:34px;height:32px;border-radius:8px;background:transparent;color:var(--sub);font:800 20px/1 var(--font);cursor:pointer}
 .tpl-more summary::-webkit-details-marker{display:none}

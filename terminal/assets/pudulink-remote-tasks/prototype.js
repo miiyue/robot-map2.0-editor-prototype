@@ -1828,7 +1828,7 @@
     if(tkTab === 'tpl' && ids.length === 1){
       var taskName = name || TPL.find(function(task){ return task.id === ids[0]; })?.name;
       if(taskName){
-        askConfirm('删除本机任务？', '将删除“' + taskName + '”任务，且无法恢复。', '删除', function(){ doDeleteIds(ids); });
+        askConfirm('删除本机任务？', '将在本机删除“' + taskName + '”任务，且无法恢复。', '删除', function(){ doDeleteIds(ids); });
         return;
       }
     }
@@ -1982,7 +1982,9 @@
           + (active && !S.paused ? ICO_TPL_PAUSE : ICO_TPL_PLAY)
           + (active ? (S.paused ? '继续' : '暂停') : '') + '</button>';
       var statusAction = active ? '<button type="button" class="tpl-task-status" data-ta="detail" aria-label="任务中，查看任务进度">任务中 <span aria-hidden="true">›</span></button>' : '';
-      var more = cloudLock ? '' : '<details class="tpl-more"><summary aria-label="更多任务操作"><span aria-hidden="true">···</span></summary>'
+      var more = cloudLock
+        ? '<button type="button" class="cloud-delete" data-ta="cloud-delete" aria-label="删除云端任务"' + (pendingDownloads.has(t.id) ? ' disabled' : '') + '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg></button>'
+        : '<details class="tpl-more"><summary aria-label="更多任务操作"><span aria-hidden="true">···</span></summary>'
         + '<div class="tpl-menu"><button type="button" data-ta="edit"' + taskEditDisabledAttr(t.id, 'tpl') + '>编辑任务</button>'
         + '<button type="button" data-ta="copy">复制任务</button>'
         + '<button type="button" class="danger" data-ta="delete"' + taskEditDisabledAttr(t.id, 'tpl') + '>删除任务</button></div></details>';
@@ -3458,6 +3460,13 @@
       var trow = e.target.closest('[data-tid]'); if(!trow) return;
       var tid = trow.getAttribute('data-tid');
       var t = TPL.filter(function(x){ return x.id === tid; })[0]; if(!t) return;
+      if(a2 === 'cloud-delete'){
+        if(!isCloudTask(t) || pendingDownloads.has(tid)) return;
+        askConfirm('删除云端任务？', '将从云端删除“' + t.name + '”，不影响已下载到本机的任务。', '删除', function(){
+          if(tkTab === 'tpl' && isCloudTask(t) && !pendingDownloads.has(tid)) doDeleteIds([tid]);
+        });
+        return;
+      }
       if(isCloudTask(t)){ toast('本体无该任务，请先下载到本机使用'); return; }
       if(a2 === 'run'){
         if(tkBusy()){ toast('机器人执行任务中，请取消后重试'); return; }
