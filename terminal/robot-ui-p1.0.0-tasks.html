@@ -78,7 +78,7 @@
     .map-expansion-stage li ol{margin:5px 0 0}
     .map-expansion-notice{padding:10px 13px;border-radius:8px;background:#fff1dc;color:#99500c!important}
     .map-expansion-copy>button{margin-top:auto;min-height:58px;flex:none;border:0;border-radius:9px;background:var(--blue);color:white;font-size:24px;font-weight:650;cursor:pointer}
-    .map-run-screen.expansion-run [data-manual-run-guide-open],.map-run-screen.expansion-run [data-point-source],.map-run-screen.expansion-run .manual-point-label{display:none}
+    .map-run-screen.expansion-run [data-manual-run-guide-open]{display:none}
     .map-run-screen.expansion-run [data-run-title]{white-space:nowrap}
     .clean-entry .row{gap:20px}
     .clean-entry .row>span{color:#718196;font-size:31px}
@@ -4850,7 +4850,6 @@
   const expansionIllustration=expansionView.querySelector('[data-expansion-visual]');
   const expansionRunView=document.querySelector('#map-run');
   const expansionDuration=expansionRunView.querySelector('.run-info strong');
-  const manualToolsTitle=expansionRunView.querySelector('.manual-tools-title');
   let activeExpansionMap=null,expansionClock,manualElementsBeforeExpansion=null;
   function goToExpansion(scene,map){
     location.hash=`#/auto-mapping/${scene}${reviewRouteQuery()}&map=${encodeURIComponent(map.id)}`;
@@ -4887,7 +4886,6 @@
     showManualRunningScene();
     expansionRunView.classList.add('expansion-run');
     expansionRunView.querySelector('[data-run-title]').textContent='扩展建图中';
-    manualToolsTitle.textContent='定位码';
     expansionDuration.textContent='00:00:00';
     const startedAt=Date.now();
     expansionClock=setInterval(()=>{
@@ -4901,7 +4899,6 @@
     activeExpansionMap=null;
     expansionRunView.classList.remove('expansion-run');
     expansionDuration.textContent='00:00:00';
-    manualToolsTitle.textContent='辅助定位';
     if(manualElementsBeforeExpansion){
       ({manualElements,manualHistory,manualHistoryIndex,manualElementId,pointCount}=manualElementsBeforeExpansion);
       manualElementsBeforeExpansion=null;
@@ -5729,7 +5726,7 @@
     ],
     'map-expand-running':[
       ['顶部提示','显示「扩展建图中」及推行提示。'],
-      ['地图展示','以原地图为基础继续扫描，显示机器人、初始点与建图时长。保留定位码、已添加、回到机器人视角和结束建图。'],
+      ['地图展示','以原地图为基础继续扫描，显示机器人、初始点与建图时长。支持添加定位码、标记点位、查看已添加项、回到机器人视角和结束建图。'],
       ['完成','扩展结果保存为新地图，随后自动进入该地图的元素编辑页。']
     ],
     'clean-settings':[['AI 清洁','显示 AI 清洁策略、清洁效果检测、AI 豁免和手动豁免。清洁效果检测默认开启，AI 豁免默认关闭。'],['滚刷和清洁剂','单刷与双刷互斥，默认双刷。手动回工作站换水时添加清洁剂的提醒默认开启。'],['协作清洁','开启「先扫后洗」后，「新建」菜单显示「新建协作任务」。配置协作任务时可选择洗地开始时机。未绑定设备时，召唤清洁卡片显示未绑定提示及「去绑定」。']],
