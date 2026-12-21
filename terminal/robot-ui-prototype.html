@@ -981,7 +981,7 @@
           <div class="flow-group"><div class="flow-label">参数配置</div><div class="flow-nodes"><a class="flow-node" href="#/auto-mapping/basic-info" target="_blank" rel="noopener" data-scene="basic-info">基本信息</a><span class="flow-arrow">→</span><a class="flow-node" href="#/auto-mapping/mode" target="_blank" rel="noopener" data-scene="mode">选择建图模式</a></div></div>
           <div class="flow-group"><div class="flow-label">现场准备</div><div class="flow-nodes"><a class="flow-node" href="#/auto-mapping/preparation" target="_blank" rel="noopener" data-scene="preparation">建图前准备</a><span class="flow-arrow">→</span><a class="flow-node" href="#/auto-mapping/initial-point" target="_blank" rel="noopener" data-scene="initial-point">添加初始点</a></div></div>
           <div class="flow-group"><div class="flow-label">建图运行</div><div class="flow-nodes"><a class="flow-node" href="#/auto-mapping/running" target="_blank" rel="noopener" data-scene="running">自动建图中</a><span class="flow-arrow">→</span><a class="flow-node" href="#/auto-mapping/paused" target="_blank" rel="noopener" data-scene="paused">建图已暂停</a><span class="flow-arrow">→</span><a class="flow-node" href="#/auto-mapping/end-dialog" target="_blank" rel="noopener" data-scene="end-dialog">结束建图</a></div></div>
-          <div class="flow-group"><div class="flow-label">手动建图</div><div class="flow-nodes"><a class="flow-node" href="#/auto-mapping/manual-initial-point?requirement=map2" target="_blank" rel="noopener" data-scene="manual-initial-point">添加初始点</a><a class="flow-node" href="#/auto-mapping/manual-mapping-guide?requirement=map2" target="_blank" rel="noopener" data-scene="manual-mapping-guide">手动建图指引</a><a class="flow-node" href="#/auto-mapping/manual-running?requirement=map2" target="_blank" rel="noopener" data-scene="manual-running">手动建图中</a><a class="flow-node" href="#/auto-mapping/manual-added-elements?requirement=map2" target="_blank" rel="noopener" data-scene="manual-added-elements">管理已添加项</a><a class="flow-node" href="#/auto-mapping/manual-end-dialog?requirement=map2" target="_blank" rel="noopener" data-scene="manual-end-dialog">结束手动建图</a><a class="flow-node" href="#/auto-mapping/manual-exit-confirm?requirement=map2" target="_blank" rel="noopener" data-scene="manual-exit-confirm">退出手动建图</a><a class="flow-node" href="#/auto-mapping/manual-completed?requirement=map2" target="_blank" rel="noopener" data-scene="manual-completed">建图结果预览</a></div></div>
+          <div class="flow-group"><div class="flow-label">手动建图</div><div class="flow-nodes"><a class="flow-node" href="#/auto-mapping/manual-initial-point?requirement=map2" target="_blank" rel="noopener" data-scene="manual-initial-point">添加初始点</a><a class="flow-node" href="#/auto-mapping/manual-mapping-guide?requirement=map2" target="_blank" rel="noopener" data-scene="manual-mapping-guide">手动建图指引</a><a class="flow-node" href="#/auto-mapping/manual-running?requirement=map2" target="_blank" rel="noopener" data-scene="manual-running">手动建图中</a><a class="flow-node" href="#/auto-mapping/manual-added-elements?requirement=map2" target="_blank" rel="noopener" data-scene="manual-added-elements">管理已添加项</a><a class="flow-node" href="#/auto-mapping/manual-end-dialog?requirement=map2" target="_blank" rel="noopener" data-scene="manual-end-dialog">结束手动建图</a><a class="flow-node" href="#/auto-mapping/manual-exit-confirm?requirement=map2" target="_blank" rel="noopener" data-scene="manual-exit-confirm">退出手动建图</a></div></div>
           <div class="flow-group"><div class="flow-label">地图处理</div><div class="flow-nodes"><a class="flow-node" href="#/auto-mapping/returning" target="_blank" rel="noopener" data-scene="returning">返回初始点</a><span class="flow-arrow">→</span><a class="flow-node" href="#/auto-mapping/saving" target="_blank" rel="noopener" data-scene="saving">保存地图</a><span class="flow-arrow">→</span><a class="flow-node" href="#/auto-mapping/initializing" target="_blank" rel="noopener" data-scene="initializing">初始化地图</a><span class="flow-arrow">→</span><a class="flow-node" href="#/auto-mapping/completed" target="_blank" rel="noopener" data-scene="completed">建图完成</a></div></div>
           <div class="flow-group"><div class="flow-label">地图编辑</div><div class="flow-nodes"><a class="flow-node" href="#/auto-mapping/map2-elements" target="_blank" rel="noopener" data-scene="map2-elements">地图元素编辑</a></div></div>
         </section>
@@ -1614,7 +1614,7 @@
         <div class="scenario-dialog">
           <div class="scenario-icon warning" aria-hidden="true">!</div>
           <h2 id="manualFinishConfirmTitle">结束建图？</h2>
-          <p id="manualFinishConfirmMessage">结束后将根据当前扫描结果生成地图。</p>
+          <p id="manualFinishConfirmMessage">将根据当前扫描结果生成地图。保存成功后，自动进入地图元素编辑页。</p>
           <div class="scenario-actions">
             <button type="button" data-manual-finish-cancel>继续建图</button>
             <button type="button" class="primary" data-manual-finish-confirm>结束建图</button>
@@ -3136,13 +3136,16 @@
         saveTransitionTimer=setTimeout(()=>{
           completeMapName.textContent=builtMapSettings?.name||'新建地图';
           if(manual){
-            document.querySelector('[data-complete-title]').textContent=activeExpansionMap?'扩展建图已完成':'手动建图已完成';
+            completedMapCard=null;
+            completeFloor.textContent=builtMapSettings?.floor||'1';
+            const map=addCompletedMap();
             manualFinishRunView.inert=false;
-            manualFinishRunView.classList.remove('active');
+            closeCompletedMap();
+            openMapDrawing(map);
+            return;
           }
-          showProcess('complete',manual);
-          setInteractionNote(manual?note:'completed');
-          if(manual)mapProcess.querySelector('[data-complete-list]').focus({preventScroll:true});
+          showProcess('complete');
+          setInteractionNote('completed');
         },2200);
       },500);
     },100);
@@ -3154,6 +3157,7 @@
   const manualFinishConfirmButton=manualFinishConfirm.querySelector('[data-manual-finish-confirm]');
   const openManualFinishConfirm=()=>{
     if(manualFinishRunView.inert)return;
+    document.getElementById('manualFinishConfirmTitle').textContent=activeExpansionMap?'结束扩展建图？':'结束建图？';
     manualFinishRunView.inert=true;
     manualFinishConfirm.classList.add('open');
     manualFinishCancelButton.focus({preventScroll:true});
@@ -5578,7 +5582,7 @@
     'map-expand-running':[
       ['顶部提示','显示「扩展建图中」及推行提示。'],
       ['地图展示','以原地图为基础继续扫描，显示机器人、初始点与建图时长。保留定位码、已添加、回到机器人视角和结束建图。'],
-      ['完成','扩展结果新建一张地图，原地图保留。']
+      ['完成','扩展结果保存为新地图，随后自动进入该地图的元素编辑页。']
     ],
     'clean-settings':[['AI 清洁','显示 AI 清洁策略、清洁效果检测、AI 豁免和手动豁免。清洁效果检测默认开启，AI 豁免默认关闭。'],['滚刷和清洁剂','单刷与双刷互斥，默认双刷。手动回工作站换水时添加清洁剂的提醒默认开启。'],['协作清洁','开启「先扫后洗」后，任务管理显示「添加协作任务」。配置协作任务时可选择洗地开始时机。未绑定设备时，召唤清洁卡片显示未绑定提示及「去绑定」。']],
     'task-list':[['入口','在「设置 → 任务管理」点击「新建」进入任务创建。楼层筛选只影响当前任务列表。']],
@@ -5687,15 +5691,11 @@
     'manual-end-dialog':[
       ['结束确认','点击底部红色按钮，弹出「结束建图？」。「继续建图」返回当前地图，「结束建图」开始扫描定位。'],
       ['自动重扫','定位失败时，继续显示「正在扫描定位…」，系统自动重扫，直至恢复定位。'],
-      ['生成地图','定位成功后，显示「地图生成中」及进度百分比。建图完成后，可返回地图列表或编辑地图。']
+      ['生成地图','定位成功后，显示「地图生成中」及进度百分比。保存成功后，自动进入地图元素编辑页。']
     ],
     'manual-exit-confirm':[
       ['触发条件','手动建图时，点击左上角返回按钮。'],
       ['操作结果','「继续建图」返回当前地图，保留已添加内容。<br>「退出」丢弃本次进度并返回地图列表。']
-    ],
-    'manual-completed':[
-      ['查看建图结果','地图生成完成后，展示地图预览、建图用时、楼层和地图名称。'],
-      ['后续操作','可以返回地图列表或进入地图编辑。如有未覆盖区域，可在地图列表的「更多」菜单中选择「扩展建图」。']
     ],
     'running-exit-confirm':[
       ['触发条件','自动建图中或暂停时，点击左上角返回按钮，打开退出确认。'],
@@ -5894,7 +5894,6 @@
       {group:'手动建图',scene:'manual-added-elements',label:'管理已添加项',requirement:'map2'},
       {group:'手动建图',scene:'manual-end-dialog',label:'结束手动建图',requirement:'map2'},
       {group:'手动建图',scene:'manual-exit-confirm',label:'退出手动建图',requirement:'map2'},
-      {group:'手动建图',scene:'manual-completed',label:'建图结果预览',requirement:'map2'},
       {group:'扩展建图',scene:'map-expand-notice',label:'扩展建图注意事项',requirement:'map2'},
       {group:'扩展建图',scene:'map-expand-prepare',label:'开始扩展前',requirement:'map2'},
       {group:'扩展建图',scene:'map-expand-running',label:'扩展建图中',requirement:'map2'},
@@ -6116,6 +6115,10 @@
     return false;
   }
   const openPrototypeScene=scene=>{
+    if(scene==='manual-completed'){
+      scene='map2-elements';
+      history.replaceState(null,'',location.hash.replace('/manual-completed','/map2-elements'));
+    }
     const openingMapTool=location.hash.startsWith('#/auto-mapping/');
     if(guardMapUploadNavigation(openingMapTool))return;
     if(mapUploadDialog.classList.contains('open'))closeMapUploadDialog();
@@ -6247,7 +6250,6 @@
     else if(scene==='manual-added-elements'){showManualRunningScene(false);ensureManualDemoPoint();selectionMode=true;addedPanel.classList.add('open');addedTrigger.classList.add('active');runMap.classList.add('element-selection');renderManualElements();}
     else if(scene==='returning'){returnInProgress=true;showRunningScene(false);document.querySelector('[data-run-title]').textContent='返回初始点中';}
     else if(['saving','initializing'].includes(scene)){showRunningScene(false);mapProcess.classList.add('open');showProcess({saving:'saving',initializing:'initializing'}[scene]);if(scene==='saving'){document.querySelector('[data-save-percent]').textContent='64';document.querySelector('[data-save-bar]').style.width='64%';document.querySelector('[data-save-status]').textContent='正在优化地图';}}
-    else if(scene==='manual-completed'){showCompletedScene('',false,true);}
     else if(scene==='completed'){showCompletedScene();}
     else if(scene==='precheck-battery'){showPrecheck('battery');}
     else if(scene==='precheck-min-battery'){showPrecheck('min-battery');}

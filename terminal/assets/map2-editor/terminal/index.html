@@ -5892,8 +5892,7 @@
         const POSITION_LOCKED_DEVICE_TYPES = new Set([...DEVICE_STATION_TYPES, 'gate']);
 
         // 每种元素类型支持的形状（点位类型不使用此限制）
-        const DEFAULT_WARNING_AUDIO = '请注意，机器人工作中。';
-        const SLIPPERY_FLOOR_WARNING_AUDIO = '地面湿滑，请小心慢行。';
+        const DEFAULT_WARNING_AUDIO = '机器人工作中，请小心';
         const TOOL_SHAPES = {
             clean: ['rect', 'pen'],
             forbidden: ['rect', 'circle', 'pen', 'push-wall', 'auto-forbidden'],
@@ -21300,7 +21299,7 @@
                         + '</div>';
                 } else if (el.type === 'sound-light-zone') {
                     const warningVoiceEnabled = !!(el.properties?.warningVoice ?? el.properties?.cleaningVoice);
-                    const audioOptions = [DEFAULT_WARNING_AUDIO, SLIPPERY_FLOOR_WARNING_AUDIO];
+                    const audioOptions = [DEFAULT_WARNING_AUDIO];
                     const selectedAudio = this.getWarningAudio(el.properties);
                     const behaviorSwitch = (key, label, enabled = !!el.properties?.[key]) =>
                         '<button type="button" role="checkbox" aria-checked="' + enabled + '" class="lp-editor-switch ' + (enabled ? 'active' : '') + '" data-layer-edit-prop="' + key + '" data-value="' + (!enabled) + '">'
@@ -23176,8 +23175,7 @@
 
             getWarningAudio(properties) {
                 const audio = properties?.warningAudio;
-                if (audio === '消毒作业中，请勿靠近') return SLIPPERY_FLOOR_WARNING_AUDIO;
-                if (!audio || audio === '请注意，机器人正在作业' || audio === '前方施工，请绕行') return DEFAULT_WARNING_AUDIO;
+                if (!audio || ['请注意，机器人工作中。', '地面湿滑，请小心慢行。', '消毒作业中，请勿靠近', '请注意，机器人正在作业', '前方施工，请绕行'].includes(audio)) return DEFAULT_WARNING_AUDIO;
                 return audio;
             }
 
