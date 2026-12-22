@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PuduLink · 设备详情 · 任务</title><link rel="stylesheet" href="prototype.css?v=20261218p2">
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PuduLink · 设备详情 · 任务</title><link rel="stylesheet" href="prototype.css?v=20261222tasks1">
 <link rel="stylesheet" href="review.css?v=20261218p1">
 </head><body>
   <svg width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -836,6 +836,21 @@
           </div>
 
 
+          <div class="sheet-mask" id="cleanActionMask" inert>
+            <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="cleanActionTitle">
+              <header class="clean-action-header">
+                <span id="cleanActionIcon" aria-hidden="true"></span>
+                <h2 id="cleanActionTitle"></h2>
+              </header>
+              <div class="clean-action-options">
+                <button data-ta="edit">编辑任务</button>
+                <button data-ta="copy">复制任务</button>
+                <button data-ta="delete">删除任务</button>
+                <button data-ta="cloud-delete">删除云端任务</button>
+              </div>
+              <button type="button" data-dismiss>取消</button>
+            </section>
+          </div>
           <!-- 通用二次确认弹窗 -->
           <div class="sheet-mask" id="confirmMask" data-inspector-id="html:ea32429c:1031">
             <div class="sheet confirm-sheet" data-inspector-id="html:ea32429c:1032">
@@ -969,7 +984,6 @@
               <span class="sbt" id="tkSelInfo" data-inspector-id="html:ea32429c:1155">已选 0 项</span>
               <button data-sel="all" data-inspector-id="html:ea32429c:1156">全选</button>
               <button data-sel="cancel" data-inspector-id="html:ea32429c:1157">取消</button>
-              <button class="sb-dl" data-sel="bulkdl" disabled="" data-inspector-id="html:ea32429c:1158">批量下载</button>
             </div>
           </section>
 
@@ -998,7 +1012,6 @@
               <span class="sbt" id="tplSelInfo" data-inspector-id="html:ea32429c:1197">已选 0 项</span>
               <button data-sel="all" data-inspector-id="html:ea32429c:1198">全选</button>
               <button data-sel="cancel" data-inspector-id="html:ea32429c:1199">取消</button>
-              <button class="sb-dl" data-sel="bulkdl" disabled="" data-inspector-id="html:ea32429c:1200">批量下载</button>
             </div>
           </section>
 
@@ -1066,7 +1079,6 @@
               <span class="sbt" id="schSelInfo" data-inspector-id="html:ea32429c:1236">已选 0 项</span>
               <button data-sel="all" data-inspector-id="html:ea32429c:1237">全选</button>
               <button data-sel="cancel" data-inspector-id="html:ea32429c:1238">取消</button>
-              <button class="sb-dl" data-sel="bulkdl" disabled="" data-inspector-id="html:ea32429c:1239">批量下载</button>
             </div>
           </section>
 
@@ -1207,6 +1219,6 @@
     <div id="reviewNotes" class="review-note-list"></div>
   </aside>
   </div><!-- /layout -->
-</div><script src="review.js?v=20261218p2"></script>
-<script src="prototype.js?v=20261218p2"></script>
+</div><script src="review.js?v=20261222tasks1"></script>
+<script src="prototype.js?v=20261222tasks1"></script>
 </body></html>
