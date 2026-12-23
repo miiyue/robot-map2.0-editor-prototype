@@ -761,7 +761,8 @@ const webEditorBody=document.querySelector('.editor-page .editor-body');
 const integrated=document.createElement('div');
 integrated.className='integrated-map-editor';
 const pcEditor=document.createElement('iframe');
-pcEditor.src='../map2-editor/terminal/pc.html?embed=web-pc';
+const pcEditorUrl='../map2-editor/terminal/pc.html?v=26864d9&';
+pcEditor.src=pcEditorUrl+'embed=web-pc';
 pcEditor.title='PC 地图元素编辑器';
 integrated.append(pcEditor);
 webEditorBody.prepend(integrated);
@@ -852,7 +853,7 @@ function selectEditorMap(row,reload=false){
   pcEditorReady=false;
   editorMapName.textContent=mapName;
   showEditorSaveTime(row.querySelector('time').dateTime);
-  pcEditor.src='../map2-editor/terminal/pc.html?'+new URLSearchParams({embed:'web-pc',mapId,mapName});
+  pcEditor.src=pcEditorUrl+new URLSearchParams({embed:'web-pc',mapId,mapName});
 }
 const sendPcEditor=message=>pcEditor.contentWindow?.postMessage(message,'*');
 function syncPcRobotModel(){

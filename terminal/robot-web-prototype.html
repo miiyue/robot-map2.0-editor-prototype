@@ -83,7 +83,7 @@ addEventListener('resize',fitDevice);
 const initial=sceneFromHash();
 if(Object.hasOwn(names,initial)){
   showScene(initial,true);
-  frame.src='assets/remote-map-web/index.html#/'+initial;
+  frame.src='assets/remote-map-web/index.html?v=26864d9#/'+initial;
   requestAnimationFrame(fitDevice);
 }else{
   returnToDirectory();
