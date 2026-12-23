@@ -536,6 +536,14 @@
     @media(max-width:560px){.library-header{padding:0 18px;gap:12px}.library-brand{font-size:19px}.library-search{width:42px;flex:1}.requirement-head{flex-wrap:wrap}.library-primary{width:100%;justify-content:center}.flow-group{grid-template-columns:1fr}.flow-label{font-weight:600}}
     .map-run-back{position:absolute;z-index:6;left:24px;top:18px;width:54px;height:54px;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(255,255,255,.94);color:#26313f;cursor:pointer;box-shadow:0 5px 14px rgba(30,40,55,.16)}
     .map-run-back svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+    .copy-notice{display:flex;align-items:center;gap:10px;background:#fff5e5;color:#884800;font-size:18px;line-height:1.55;text-align:left;border-radius:10px;padding:14px 12px}
+    .copy-notice:before{content:"!";font-family:Arial;flex:none;text-align:center;width:22px;height:22px;line-height:22px;border-radius:50%;color:white;background:#e68a12;font-weight:bold}
+    .copy-field{display:grid;grid-template-columns:minmax(0,1fr) 178px;gap:10px 12px;align-items:center;text-align:left;color:#536174;margin:18px 0}
+    .copy-field>label,.copy-field [data-custom-floor]{grid-column:1/-1}
+    .copy-field select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#64748b 50%),linear-gradient(135deg,#64748b 50%,transparent 50%);background-position:right 22px center,right 15px center;background-size:7px 7px;background-repeat:no-repeat;padding-right:38px;cursor:pointer}
+    .copy-field select.copy-floor{padding-right:38px}
+    .copy-field :is(input,select){font:inherit;color:#232d3a;height:58px;background-color:#f7f9fc;border:1px solid #d3dce7;border-radius:9px;padding:12px 16px;min-width:0;outline-color:var(--blue)}
+    [data-map-upload-actions] button:disabled{opacity:.4}
     .scenario-overlay{position:absolute;inset:0;z-index:45;background:rgba(25,31,40,.58);display:none;align-items:center;justify-content:center}.scenario-overlay.open{display:flex}.scenario-dialog{width:700px;background:#fff;border-radius:20px;padding:30px 42px 34px;text-align:center;box-shadow:0 18px 50px rgba(20,25,35,.3)}.scenario-dialog h2{font-size:31px;margin:0 0 18px}.scenario-dialog p{font-size:21px;color:#66707d;line-height:1.6;margin:0 0 28px}.scenario-icon{width:72px;height:72px;margin:0 auto 18px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#fff1f2;color:#ff3f4f;font-size:39px;font-weight:700}.scenario-icon.warning{background:#fff5dc;color:#e49a00}.scenario-actions{display:flex;justify-content:center;gap:18px}.scenario-actions button{width:250px;height:56px;border-radius:8px;border:1px solid var(--blue);background:#fff;color:var(--blue);font-size:22px;cursor:pointer}.scenario-actions .primary{background:var(--blue);color:#fff}.scenario-actions .danger{border-color:#e53935;color:#e53935}.scenario-actions.single button{width:250px;background:var(--blue);color:#fff}.precheck-panel{position:absolute;left:0;right:0;top:48px;bottom:0;background:#f6f7f9;border-radius:20px 20px 0 0;display:flex;flex-direction:column;align-items:center;padding:76px 56px 0}.precheck-panel h2{font-size:34px;margin:0 0 28px}.precheck-card{width:1080px;min-height:230px;border-radius:18px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}.precheck-symbol{font-size:58px;color:#ff3f4f;line-height:1;margin-bottom:12px}.precheck-value{font-size:34px;font-weight:600}.precheck-desc{font-size:22px;color:#999;margin-top:7px;line-height:1.5}.precheck-footer{position:absolute;left:0;right:0;bottom:0;height:112px;border-top:1px solid #d7dbe0;display:flex;align-items:center;justify-content:center}.precheck-footer button{width:260px;height:58px;border:0;border-radius:8px;background:var(--blue);color:#fff;font-size:23px;cursor:pointer}.complete-head-copy{text-align:left}.complete-note{display:none;margin:6px 0 0;padding:4px 10px;border-radius:6px;background:#fff2cf;text-align:left}.complete-note.show{display:block}.complete-note strong{display:block;font-size:17px;line-height:1.45;color:#7a4f00}.return-state.exception{cursor:default}.return-state.exception .return-arrows{display:none}.return-exception-icon{display:none;width:92px;height:92px;border-radius:50%;background:#fff3d9;color:#f0a000;font-size:50px;align-items:center;justify-content:center;margin-bottom:34px}.return-state.exception .return-exception-icon{display:flex}.return-state.exception h2{font-size:42px}.return-state.exception p{max-width:780px;text-align:center;line-height:1.55}.save-failure-note{font-size:18px;color:#9aa3ae;margin-top:-12px;margin-bottom:24px}
     .mode-card.unavailable{border-color:#d9dee5;background:#f3f5f7;color:#8e97a3;box-shadow:none}.mode-card.unavailable h3,.mode-card.unavailable .mode-role,.mode-card.unavailable small{color:#8e97a3}.mode-card.unavailable .mode-flow-icon{background:#e5e9ee;color:#a0a8b2}.mode-card.unavailable .mode-check,.mode-card.unavailable .mode-recommend,.mode-card.unavailable .mode-time-inline{display:none}.mode-unavailable-label{position:absolute;right:24px;top:24px;border-radius:6px;padding:5px 10px;background:#fff0f1;color:#e94855;font-size:16px}.prototype-toast{position:absolute;z-index:60;left:50%;top:50%;transform:translate(-50%,calc(-50% + 18px));min-width:520px;max-width:760px;padding:16px 24px;border-radius:10px;background:rgba(29,34,42,.94);color:#fff;text-align:center;font-size:20px;line-height:1.45;opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;box-shadow:0 8px 24px rgba(15,20,28,.24)}.prototype-toast.show{opacity:1;transform:translate(-50%,-50%)}
     .prototype-review-stage{display:none;width:100%;max-width:1800px;min-height:100%;margin:0 auto;padding:32px 40px 56px;grid-template-columns:minmax(0,1fr) 340px;gap:48px;align-items:start;transition:grid-template-columns .2s ease}.prototype-review-stage.notes-collapsed{grid-template-columns:minmax(0,1fr) 52px}.prototype-review-main{min-width:0}.prototype-scene-toolbar{height:52px;margin:0 auto 12px;padding:7px 9px;display:flex;align-items:center;justify-content:space-between;gap:14px;background:#fff;border:1px solid #dfe5ec;border-radius:12px;box-shadow:0 4px 16px rgba(35,48,65,.06)}.prototype-flow-switch{display:flex;gap:3px;padding:3px;background:#eef2f7;border-radius:8px}.prototype-flow-switch button{height:32px;padding:0 15px;border:0;border-radius:6px;background:transparent;color:#66717f;font-size:14px;cursor:pointer}.prototype-flow-switch button.active{background:#fff;color:#0879f9;font-weight:650;box-shadow:0 1px 4px rgba(35,48,65,.1)}.prototype-scene-jump{display:flex;align-items:center;gap:7px;min-width:0}.prototype-scene-jump select{width:250px;height:36px;padding:0 34px 0 12px;border:1px solid #dce2e9;border-radius:8px;background:#fff;color:#3e4753;font-size:14px;cursor:pointer}.prototype-scene-jump button{width:36px;height:36px;border:1px solid #dce2e9;border-radius:8px;background:#fff;color:#596574;font-size:20px;cursor:pointer}.prototype-scene-jump button:disabled{color:#c1c7cf;background:#f6f7f9;cursor:not-allowed}.prototype-canvas-slot{position:relative;width:100%;height:864px;min-width:0}.prototype-canvas-slot .app{top:0;transform-origin:top center}.interaction-notes{position:sticky;top:32px;height:864px;max-height:864px;overflow-y:auto;background:#fff;border:1px solid #e1e6ed;border-radius:14px;padding:20px;box-shadow:0 8px 28px rgba(30,40,55,.08)}.interaction-notes-header{display:flex;align-items:center;justify-content:space-between;gap:12px}.interaction-notes h2{font-size:22px;margin:0}.interaction-notes-toggle{height:34px;padding:0 11px;border:1px solid #dce2e9;border-radius:7px;background:#fff;color:#586271;font-size:13px;white-space:nowrap;cursor:pointer}.interaction-note-list{display:grid;grid-template-columns:1fr;gap:10px;margin-top:16px}.interaction-note-item{padding:14px 15px;border-radius:9px;background:#f6f8fb;border:1px solid #e6eaf0}.interaction-note-item h3{font-size:15px;margin:0 0 6px;color:#303844}.interaction-note-item p{font-size:14px;line-height:1.6;color:#68717e;margin:0}.notes-collapsed .interaction-notes{padding:8px 7px;overflow:hidden}.notes-collapsed .interaction-notes h2,.notes-collapsed .interaction-note-list{display:none}.notes-collapsed .interaction-notes-header{justify-content:center}.notes-collapsed .interaction-notes-toggle{width:36px;height:auto;min-height:108px;padding:10px 7px;white-space:normal;line-height:1.35}body.prototype-open{display:block;overflow-y:auto;background:#eef1f5}body.prototype-open .prototype-review-stage{display:grid}body.pudulink-open .prototype-scene-toolbar{display:none}@media(max-width:1760px){.prototype-review-stage,.prototype-review-stage.notes-collapsed{max-width:1440px;grid-template-columns:minmax(0,1fr);gap:24px}.interaction-notes{position:static;width:min(1280px,100%);height:320px;max-height:320px;justify-self:center}.notes-collapsed .interaction-notes{width:auto;height:auto;min-height:50px;justify-self:end;padding:8px 12px}.notes-collapsed .interaction-notes-toggle{width:auto;height:34px;min-height:0;padding:0 11px;white-space:nowrap}}@media(max-width:760px){.prototype-review-stage{padding:20px 16px 40px}.prototype-review-stage,.prototype-review-stage.notes-collapsed{gap:16px}.prototype-scene-toolbar{height:auto;align-items:stretch;flex-direction:column}.prototype-flow-switch button{flex:1}.prototype-scene-jump select{width:100%;flex:1}.interaction-notes{width:100%}}
@@ -1712,7 +1720,7 @@
         <header class="map-list-header"><button class="map-list-back" type="button" data-map-sync-back><span aria-hidden="true">‹</span><span>返回</span></button><h2 class="map-sync-title">云端地图列表</h2></header>
         <div class="map-sync-body"><p class="map-sync-notice">上传地图后，名称和楼层将无法修改。</p><div class="map-sync-grid" data-map-sync-rows></div></div>
       </section>
-      <div id="map2-editor" class="view map2-editor-screen"><iframe src="assets/map2-editor/terminal/index.html" title="建图2.0 地图元素编辑"></iframe></div>
+      <div id="map2-editor" class="view map2-editor-screen"><iframe src="assets/map2-editor/terminal/index.html?v=20261223map2" title="建图2.0 地图元素编辑"></iframe></div>
       <div id="map-create" class="view map-create-screen">
         <section class="floor-entry" hidden>
           <div class="floor-entry-card" role="dialog" aria-modal="true" aria-label="自定义楼层">
@@ -3974,7 +3982,7 @@
   mapMoreMenu.hidden=true;
   mapMoreMenu.setAttribute('role','group');
   mapMoreMenu.setAttribute('aria-label','地图操作');
-  mapMoreMenu.innerHTML='<button type="button">复制地图</button><button type="button" data-start-map-expansion>扩展建图</button><button type="button" data-edit-list-map-info>编辑地图信息</button><div class="map-more-danger-group"><button type="button" class="danger">删除 Marker</button><button type="button" class="danger">删除地图</button></div>';
+  mapMoreMenu.innerHTML='<button type="button" data-copy-map>复制地图</button><button type="button" data-start-map-expansion>扩展建图</button><button type="button" data-edit-list-map-info>编辑地图信息</button><div class="map-more-danger-group"><button type="button" class="danger">删除 Marker</button><button type="button" class="danger">删除地图</button></div>';
   let mapMoreTrigger=null;
   function closeMapMore(restoreFocus=false){
     if(!mapMoreTrigger)return;
@@ -4022,6 +4030,7 @@
     closeMapMore(true);
     if(!trigger)return;
     const map=mapCards.get(trigger.closest('.map-card-html').dataset.mapId);
+    if(event.target.closest('[data-copy-map]'))startMapCopy(map);
     if(event.target.closest('[data-edit-list-map-info]'))openListMapMeta(map,trigger);
     if(event.target.closest('[data-start-map-expansion]'))goToExpansion('map-expand-notice',map);
   });
@@ -4576,6 +4585,7 @@
     mapSaveUploadWarning.hidden=!saveSuccess;
     mapUploadDialog.setAttribute('aria-describedby',saveSuccess?'mapUploadMessage mapSaveUploadWarning':'mapUploadMessage');
     mapUploadTitle.textContent=title;
+    mapUploadMessage.style.whiteSpace='';
     mapUploadMessage.textContent=message;
     mapUploadProgress.hidden=progress===null;
     if(progress!==null)mapUploadProgress.value=progress;
@@ -4594,7 +4604,7 @@
   mapUploadDialog.addEventListener('keydown',event=>{
     if(event.key==='Escape')event.preventDefault();
     if(event.key!=='Tab')return;
-    const buttons=[...mapUploadActions.children];
+    const buttons=[...mapUploadMessage.querySelectorAll('input:not([hidden]),select'),...mapUploadActions.querySelectorAll('button:enabled')];
     event.preventDefault();
     if(buttons.length)buttons[(buttons.indexOf(document.activeElement)+(event.shiftKey?buttons.length-1:1))%buttons.length].focus();
   });
@@ -4617,6 +4627,95 @@
   function keepUploadingFromMapList(){
     closeMapUploadDialog();
     mapListView.querySelector('[data-back-map]').focus({preventScroll:true});
+  }
+  function copySourceSnapshot(map){
+    const record=readMapPreference('cr-map2-editor:'+map.id);
+    const version=record?.draft??record?.saved;
+    if(version)return JSON.parse(version.snapshot);
+    // The first untouched sample demonstrates the switch-point branch.
+    return {elements:map.id==='sample-0'?[{
+      id:1,type:'map-switch',shape:'point',name:'多地图切换点 1',visible:true,x:730,y:470,rotation:0,
+      properties:{mapSwitchConfigured:true,mapSwitchMode:'bind',boundSwitchId:2,boundSwitchName:'切换点 2',boundMapName:'1#2#地图2'}
+    }]:[]};
+  }
+  function openCopyStep(map,step){
+    location.hash='#/auto-mapping/'+step+reviewRouteQuery()+'&copyFrom='+encodeURIComponent(map.id);
+  }
+  function startMapCopy(map){
+    const hasSwitch=copySourceSnapshot(map).elements.some(el=>el.type==='map-switch');
+    openCopyStep(map,hasSwitch?'map-copy-confirm':'map-copy-info');
+  }
+  function showCopyStep(scene){
+    const id=new URLSearchParams(location.hash.split('?')[1]).get('copyFrom');
+    const map=mapCards.get(id||(scene==='map-copy-confirm'?'sample-0':'sample-1'));
+    const cancel=()=>{closeMapUploadDialog();goToScene('map-list');};
+    if(!map){cancel();return;}
+    const snapshot=copySourceSnapshot(map);
+    const points=snapshot.elements.filter(el=>el.type==='map-switch');
+    let submitted=false;
+    showMapUploadDialog('复制地图','',[['取消',cancel],['创建副本',()=>{
+      if(submitted||!nameField.value.trim()||!floorField.value.trim())return;
+      submitted=true;
+      const name=nameField.value.trim(),floor=floorField.value.trim();
+      const key='new-'+Date.now()+'-'+(++nextMapId);
+      for(const point of points){
+        const props=point.properties??={};
+        props.mapSwitchMode='new';
+        for(const field of ['boundSwitchId','boundSwitchName','boundMapName','mapSwitchBindings',
+          'mapSwitchBindingType','bindingSources','incomingBindingDemo','mapSwitchBindingFailureDemo']){
+          delete props[field];
+        }
+      }
+      Object.assign(snapshot,{name,mapFloor:floor});
+      const settings={...map.settings,id:key,name,floor};
+      const card=mapCardTemplate.cloneNode(true);
+      const subtitle=map.card.querySelector('.map-subtitle').firstChild.textContent.trim();
+      const is3D=!!map.card.querySelector('.map-tag.teal');
+      card.querySelector('.map-name').textContent=name;
+      card.querySelector('.map-subtitle').textContent=subtitle;
+      card.querySelector('.map-tags').innerHTML='<span class="map-tag">New</span>'+(is3D?'<span class="map-tag teal">3D</span>':'<span class="map-tag gray">2D</span>');
+      const entries=readMapPreference(localBuiltMapKey)??[];
+      try{
+        localStorage.setItem('cr-map2-editor:'+key,JSON.stringify({saved:{snapshot:JSON.stringify(snapshot),time:Date.now()}}));
+        localStorage.setItem(localBuiltMapKey,JSON.stringify([...entries,{id:key,name,floor,settings,subtitle,is3D}]));
+      }catch{
+        submitted=false;
+        showToast('复制失败，请检查本机存储空间','top');
+        return;
+      }
+      registerMapCard(card,key,floor,settings);
+      mapSearch.value='';
+      renderMapOrder();
+      cancel();
+      requestAnimationFrame(()=>{card.scrollIntoView({block:'nearest'});showToast('地图已复制','top');});
+    },true]]);
+    mapUploadMessage.innerHTML=`<span class="copy-field">
+      <label for="copyMapName">地图名称与楼层</label>
+      <input id="copyMapName" aria-label="地图名称" maxlength="40" placeholder="请输入名称">
+      <select class="copy-floor" aria-label="楼层"><option value="" disabled>请选择楼层</option></select>
+      <input data-custom-floor hidden maxlength="10" placeholder="请输入自定义楼层" aria-label="自定义楼层">
+    </span>`;
+    if(points.length)mapUploadMessage.insertAdjacentHTML('beforeend',
+      '<span class="copy-notice"><span>副本将解除多地图切换点的绑定关系，如需跨地图运行，请重新绑定。</span></span>');
+    const [nameField,floorField]=mapUploadMessage.querySelectorAll('input');
+    const picker=mapUploadMessage.querySelector('select');
+    for(const item of basicFloorMenu.children)picker.add(new Option(item.textContent,item.value));
+    nameField.value=map.card.querySelector('.map-name').textContent.trim().slice(0,37)+'-副本';
+    floorField.value=map.floor??'';
+    const initial=floorField.value.replace(/^(-?\d+)F$/i,'$1');
+    if(initial&&![...picker.options].some(opt=>opt.value===initial))picker.add(new Option(floorField.value,initial));
+    picker.value=initial;
+    const validate=()=>mapUploadActions.lastElementChild.disabled=!nameField.value.trim()||!floorField.value.trim();
+    picker.addEventListener('change',()=>{
+      floorField.hidden=picker.value!=='custom';
+      floorField.value=floorField.hidden?picker.value:'';
+      if(!floorField.hidden)floorField.focus();
+      validate();
+    });
+    for(const field of [nameField,floorField])field.addEventListener('input',validate);
+    validate();
+    nameField.focus({preventScroll:true});
+    nameField.select();
   }
   function showMapUploadExitConfirm(preview=false){
     showMapUploadDialog('有地图正在上传','直接退出将停止上传，后续可在「同步」中继续上传。',[
@@ -5740,7 +5839,17 @@
     'task-create-map-connection':[['地图不互通','置灰地图无法勾选。关闭提示后保留已选地图。']],
     'task-create-config':[['配置任务','设置清洁参数和返航点后可完成。设置清洁参数后可调速度，维护点可选。以上为演示规则。'],['完成','保存任务并回到任务列表。']],
     'task-create-range':[['自定义','为当前地图选择清洁范围和次数后保存，返回任务配置。']],
+    'map-copy-confirm':[
+      ['含多地图切换点','在楼层下方提示副本将解除绑定。切换点的名称和位置保留，原地图及其绑定关系不变。'],
+      ['创建副本','名称与楼层均填写后可创建一张副本。跨地图运行前需重新绑定切换点。'],
+      ['取消','关闭弹窗，不创建副本。']
+    ],
+    'map-copy-info':[
+      ['无多地图切换点','直接填写地图名称和楼层，不显示解除绑定提示。'],
+      ['创建副本','名称和楼层均为必填，确认后创建一张副本。取消时不创建。']
+    ],
     'map-card-more':[
+      ['复制地图','示例地图「1#1#地图1」含多地图切换点，「1#2#地图2」不含。编辑后按实际元素校验。'],
       ['入口','「编辑元素」打开当前地图的元素编辑页。「更多」展开地图管理菜单。'],
       ['菜单','依次展示「复制地图」「扩展建图」「编辑地图信息」「删除 Marker」「删除地图」。删除项使用红色，并与其他操作分隔。'],
       ['编辑地图信息','点击后在地图列表上打开与元素编辑页相同的弹窗。保存后更新当前地图信息，取消时保留原信息。']
@@ -6024,7 +6133,7 @@
       ...Object.entries(machineTimer.pages).map(([key,[label]])=>({group:'定时清洁',scene:'task-timer-'+key,label,requirement:'task-create'})),
       {group:'外部导航',scene:'map-settings',label:'设置 · 地图',requirement:['auto-mapping','map2']},
       {group:'功能设置',scene:'advanced-settings',label:'高级设置',requirement:'auto-mapping'},
-      {group:'入口',scene:'map2-upgrade',label:'更新提示',requirement:'map2'},{group:'入口',scene:'map-list',label:'地图列表',requirement:['auto-mapping','map2']},{group:'入口',scene:'map-editor-version',label:'元素编辑方式',requirement:'map2',hideInNav:true},{group:'入口',scene:'map-list-custom',label:'地图自定义排序',requirement:'map2'},{group:'入口',scene:'map-card-more',label:'地图更多操作',requirement:'map2'},{group:'参数配置',scene:'basic-info',label:'基本信息',requirement:['auto-mapping','map2']},{group:'参数配置',scene:'mode',label:'选择建图模式',requirement:'auto-mapping'},
+      {group:'入口',scene:'map2-upgrade',label:'更新提示',requirement:'map2'},{group:'入口',scene:'map-list',label:'地图列表',requirement:['auto-mapping','map2']},{group:'入口',scene:'map-editor-version',label:'元素编辑方式',requirement:'map2',hideInNav:true},{group:'入口',scene:'map-list-custom',label:'地图自定义排序',requirement:'map2'},{group:'入口',scene:'map-card-more',label:'地图更多操作',requirement:'map2'},{group:'入口',scene:'map-copy-confirm',label:'复制地图 · 有切换点',requirement:'map2'},{group:'入口',scene:'map-copy-info',label:'复制地图 · 无切换点',requirement:'map2'},{group:'参数配置',scene:'basic-info',label:'基本信息',requirement:['auto-mapping','map2']},{group:'参数配置',scene:'mode',label:'选择建图模式',requirement:'auto-mapping'},
       {group:'现场准备',scene:'preparation',label:'建图前准备',requirement:'auto-mapping'},{group:'现场准备',scene:'tape-guide',label:'禁行胶带粘贴指引',requirement:'auto-mapping'},{group:'现场准备',scene:'initial-point',label:'添加初始点',requirement:'auto-mapping'},
       {group:'自动建图',scene:'running',label:'自动建图中',requirement:'auto-mapping'},{group:'自动建图',scene:'paused',label:'建图已暂停',requirement:'auto-mapping'},{group:'自动建图',scene:'running-exit-confirm',label:'退出自动建图',requirement:'auto-mapping'},{group:'自动建图',scene:'end-dialog',label:'结束建图',requirement:'auto-mapping'},
       {group:'手动建图',scene:'manual-initial-point',label:'添加初始点',requirement:'map2'},
@@ -6345,6 +6454,10 @@
       mapSyncView.classList.add('active');
       renderMapSync();
     }
+    else if(scene==='map-copy-confirm'||scene==='map-copy-info'){
+      mapListView.classList.add('active');
+      showCopyStep(scene);
+    }
     else if(scene==='map-upload-exit-confirm'){
       mapListView.classList.add('active');
       showMapUploadExitConfirm(true);
@@ -6367,7 +6480,7 @@
         const trigger=mapGrid.querySelector('.map-card-html:not([hidden]) [data-map-more]');
         if(trigger)requestAnimationFrame(()=>{if(sceneFromHash()==='map-card-more')openMapMore(trigger);});
       }
-      else if(maybeOpenMapUpgrade())scene='map2-upgrade';
+      else if(!/^map-copy-/.test(currentReviewScene)&&maybeOpenMapUpgrade())scene='map2-upgrade';
     }
     else if(['map-expand-notice','map-expand-prepare','map-expand-running'].includes(scene))showExpansionStage(scene);
     else if(scene==='method'){openCreate();showCreateStep(0);}

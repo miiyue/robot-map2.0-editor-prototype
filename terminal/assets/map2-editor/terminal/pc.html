@@ -3795,7 +3795,7 @@
         }
         .element-intro-visual svg { width: 42px; height: 42px; stroke: currentColor; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
         .element-intro-title { font-size: 19px; line-height: 1.25; font-weight: 700; color: var(--text); }
-        .element-intro-copy { margin-top: 7px; font-size: 15px; line-height: 1.5; color: var(--text-sub); }
+        .element-intro-copy { white-space: pre-line; margin-top: 7px; font-size: 15px; line-height: 1.5; color: var(--text-sub); }
         html.web-embed :is(.rack-item,.restriction-type-option,.point-tool-btn)[aria-disabled="true"][data-pc-deploy-only] {
             opacity:.48; filter:grayscale(1); cursor:not-allowed; background:transparent;
         }
@@ -5819,7 +5819,7 @@
         <div class="element-intro-title" id="elementIntroTitle"></div>
         <div class="element-intro-copy" id="elementIntroCopy"></div>
     </div>
-    <div class="pc-deploy-tooltip" id="pcDeployTooltip" role="tooltip" hidden>仅支持在机器端部署。在机器端下载地图后，将自动同步为机器端最新数据</div>
+    <div class="pc-deploy-tooltip" id="pcDeployTooltip" role="tooltip" hidden><span id="pcDeployElementCopy" style="display:block;white-space:pre-line"></span>仅支持在机器端部署。在机器端下载地图后，将自动同步为机器端最新数据</div>
     <div class="pc-tool-tooltip" id="pcToolTooltip" aria-hidden="true" hidden></div>
 
     <div class="elevator-draw-guide" id="parkingLaneGuide" role="dialog" aria-modal="true" aria-labelledby="parkingLaneGuideTitle">
@@ -6256,35 +6256,35 @@
             '其他': ['speed-limit', 'sound-light-zone', 'waiting-zone', 'comm-zone', 'emergency-stop-zone', 'water-discharge', 'water-end', 'glass-zone', 'carpet-zone', 'barrier-zone', 'vehicle-speed-bump', 'sensor-exempt'],
         };
         const ELEMENT_DESCRIPTIONS = {
-            clean: '机器人需要清洁的区域。',
+            clean: '需要机器人清洁的区域。',
             'return-point': '机器人完成任务后停靠的位置。',
-            'fall-risk': '标记台阶、坡边等存在跌落风险的区域。',
-            forbidden: '设置机器人禁止进入的封闭区域。',
-            'virtual-wall': '设置机器人不可跨越的虚拟边界。',
+            'fall-risk': '标记机器人可能发生跌落的区域。适用于扶梯口、台阶边缘、泳池边等存在跌落风险的区域，机器人运行时会主动避开并谨慎通行。',
+            forbidden: '禁止机器人进入的区域。机器人运行时会主动避开，适用于施工区等需要整体隔离的位置。',
+            'virtual-wall': '禁止机器人跨越的虚拟边界。适用于楼梯间门口等需要阻断通行的位置。',
             'noise-erase': '擦除地图中误识别的障碍物轮廓或多余扫描点，提升路径规划质量。',
-            'parking-lot': '停车场内的车道及通行规则，机器人经过时将按规则谨慎通行。',
-            'teaching-route': '记录并设置机器人需要遵循的示教路线。',
-            'water-end': '设置收水作业结束的位置。',
-            'maintenance-point': '设置机器人维护、检查或补给的位置。',
-            workstation: '连接并识别工作站，在地图中记录其真实位置。',
-            charge: '连接并识别充电桩，在地图中记录其真实位置。',
-            'self-dump-station': '连接并识别自倾倒工作站，在地图中记录其真实位置。',
+            'parking-lot': '标记停车场车道区域，可自动识别路口和车位区，机器人将在路口谨慎通行。',
+            'teaching-route': '需要机器人遵循的指定行驶或清洁路径。',
+            'water-end': '机器人完成洗地任务后收水的位置。机器人到达后将往复运动进行收水，此时运行噪声会增大。',
+            'maintenance-point': '机器人出现无法自行恢复的问题时前往的位置。建议设置在工作人员经常出入的区域，如员工休息室门口。',
+            workstation: '放置工作站的位置，机器人将在此位置充电或换水。',
+            charge: '放置充电桩的位置，机器人将在此位置充电。',
+            'self-dump-station': '放置自倾倒工作站的位置，垃圾满或者倒垃圾时间到后，机器人将在此位置自动倒垃圾。',
             'self-dump-wait-point': '设置机器人等待使用自倾倒工作站的位置。',
-            elevator: '设置机器人进出电梯及候梯的区域。',
-            gate: '标记闸机位置及机器人通行范围。',
-            'speed-limit': '机器人进入该区域后，将按指定速度行驶。',
-            'sound-light-zone': '机器人进入该区域后，按配置启用警示语音、蜂鸣器或警示灯。',
-            'waiting-zone': '设置机器人暂停或等待调度的区域。',
-            'glass-zone': '标记玻璃门位置及其打开后可能占用的区域。',
-            'carpet-zone': '设置地毯区域的清洁策略和障碍物判定高度。',
-            'vehicle-speed-bump': '标记地图中的减速带位置。',
-            'barrier-zone': '标记围挡或施工隔离区域。',
-            'emergency-stop-zone': '当机器人监测到高温、水浸、火灾警报或无法避免的碰撞风险等环境异常时，会前往应急停靠区临时停靠。请将应急停靠区设置在地面平整、避雨、遮阳且无碰撞风险的区域，面积需大于 9 m²。',
-            'sensor-exempt': '适用于经现场确认可安全通行，但机器人容易因检测或识别结果而停止或绕行的位置，比如电梯门槛、垂帘门等。机器人进入该区域后，将按配置关闭指定的检测或识别功能，减少不必要的停止或绕行。',
-            'map-switch': '设置机器人切换楼层或地图的位置。',
+            elevator: '需要机器人乘坐的电梯。',
+            gate: '需要机器人通行的闸机。',
+            'speed-limit': '指定机器人行驶速度的区域。机器人进入后将按设置的速度行驶。',
+            'sound-light-zone': '指定机器人声光显示的区域。机器人进入后将按设置发出声光提示。',
+            'waiting-zone': '需要机器人暂停等待的区域，仅在机器人转场（在清洁区域之间移动）或沿示教路径行驶时生效。适用于风淋门、自动门前等需要短暂停留的位置。',
+            'glass-zone': '存在悬空玻璃柜门的区域。机器人检测到打开的玻璃柜门，将保持安全距离避开。\n设置前，请在玻璃柜门的边缘粘贴玻璃防撞条，以便机器人识别到玻璃。',
+            'carpet-zone': '地图中的地毯区域。机器人进入后将按设置的地毯清洁策略运行。',
+            'vehicle-speed-bump': '地图中的减速带位置。',
+            'barrier-zone': '停车场内挡车器形成的围挡区域。',
+            'emergency-stop-zone': '当机器人监测到高温、水浸、火灾警报或无法避免的碰撞风险等环境异常时，临时停靠的安全区域。',
+            'sensor-exempt': '适用于经现场确认可安全通行，但机器人容易因检测或识别结果而停止或绕行的位置，比如电梯门槛、垂帘门附近。机器人进入该区域后，将关闭指定的检测或识别功能，减少不必要的停止或绕行。',
+            'map-switch': '机器人切换地图的位置。适用于大面积场景，需要拼接多张地图时。机器人到达切换点后，将按绑定关系切换地图，以执行多地图任务。',
             rgbd: '设置 RGBD 传感器的限制区域。',
-            'comm-zone': '适用于窄通道中机器人与叉车、AGV 等无法通信对象相遇的场景。',
-            'water-discharge': '设置清水排放或排水作业区域。'
+            'comm-zone': '多台设备需要交替通行的窄通道和死胡同（宽度不允许2台机器人并排通行）。机器人将按路权依次通过，避免拥堵。',
+            'water-discharge': '机器人在清洁任务结束后，会在该区域做重复运动，以排空清水箱中剩余的清水。适用于医院等有无菌要求的场景。\n若要避免CC1排空清水后回到工作站补水，请开启清水箱防储水功能。'
         };
 
         const PC_RACK_STRUCTURE = [
@@ -7014,6 +7014,9 @@
                     if (!item || item.contains(event.relatedTarget)) return;
                     clear();
                     if (item.hasAttribute('data-pc-deploy-only')) {
+                        const type = item.dataset.groupedToolType || item.dataset.type
+                            || (item.dataset.selfDumpAdd === 'station' ? 'self-dump-station' : '');
+                        document.getElementById('pcDeployElementCopy').textContent = ELEMENT_DESCRIPTIONS[type] || '';
                         bubble.hidden = false;
                         this.positionPcElementTooltip(item, bubble);
                     } else {
