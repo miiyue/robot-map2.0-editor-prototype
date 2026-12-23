@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" class="pc-editor-loading">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>清洁机器人 - 地图部署</title>
     <style>
+        html.pc-editor-loading .app { visibility: hidden; }
         :root {
             --primary: #0879F9;
             --primary-light: #E8F3FF;
@@ -5147,7 +5148,7 @@
             <div class="canvas" id="canvas">
                 <div class="map-grid-overlay" id="mapGridOverlay"></div>
                 <div class="map-rotation-layer" id="mapRotationLayer">
-                <div class="grid-layer" id="gridLayer">
+                <div class="grid-layer hide-enhanced" id="gridLayer">
                     <div class="supermarket-map">
                         <img class="preset-map-image" src="assets/maps/parking-lot.png?v=20261014-5" alt="">
                     </div>
@@ -5345,7 +5346,7 @@
         </div>
 
         <!-- 底部工具栏 -->
-        <div class="bottom-toolbar">
+        <div class="bottom-toolbar viewer-only">
             <div class="toolbar-common">
                 <!-- 模式切换 -->
                 <div class="mode-group">
@@ -24997,6 +24998,7 @@
         app.render();
         app.updateLayers();
         if (document.documentElement.classList.contains('web-embed')) bindPcToolTooltips();
+        document.documentElement.classList.remove('pc-editor-loading');
         window.parent.postMessage({type:'pc-map-editor-ready',mapId:pcMapId,time:pcSaved?.time,mapName:document.getElementById('currentMapName').textContent,cloudSnapshot:pcCloudSnapshot}, '*');
         window.addEventListener('message', event => {
             if (event.source !== window.parent) return;
