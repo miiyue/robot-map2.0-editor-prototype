@@ -5227,7 +5227,7 @@
             </button>
         </div>
         <div class="elevator-step-actions terminal-only" id="parkingStepActions">
-            <button type="button" class="elevator-step-action" id="parkingCancelStep" onclick="app.cancelParkingWorkflow()">取消</button>
+            <button type="button" class="elevator-step-action" id="parkingCancelStep" onclick="app.requestCancelParkingWorkflow()">取消</button>
             <button type="button" class="elevator-step-action" id="parkingPreviousStep" onclick="app.previousParkingStep()">上一步</button>
             <button type="button" class="elevator-step-action primary" id="parkingNextStep" onclick="app.advanceParkingStep()">下一步</button>
         </div>
@@ -8140,22 +8140,7 @@
                         this.state.currentShape = supported[0] || 'rect';
                     }
                 }
-                if (this.state.currentTool === 'parking-lot') {
-                    const existingParking = this.state.elements.find(item => item.type === 'parking-lot' && !item.parkingParentId);
-                    if (existingParking) {
-                        this.state.parkingDraftId = existingParking.id;
-                        this.state.currentShape = 'rect';
-                        if (document.documentElement.classList.contains('web-embed')) {
-                            this.setLayerOpen(true);
-                            this.openLayerEditor(existingParking.id);
-                        }
-                        this.state.selectedId = null;
-                        this.setMode(document.documentElement.classList.contains('web-embed') ? 'draw' : 'edit',
-                            { syncToolControls: true });
-                        this.updateLayers();
-                        return;
-                    }
-                }
+                if (type === 'parking-lot' && this.enterParkingLaneEdit()) return;
                 const defaultsToEdit = DEVICE_STATION_TYPES.has(this.state.currentTool)
                     || this.state.currentTool === 'elevator'
                     || this.state.currentTool === 'map-switch'
@@ -8644,6 +8629,7 @@
                     this.focusBlockingElement(invalidElement);
                     return;
                 }
+                if (mode === 'edit' && this.isWaitingForParkingLaneSelection() && this.enterParkingLaneEdit()) return;
                 this.setMode(mode);
                 this.updateShapeSelector();
             }
@@ -8659,9 +8645,10 @@
                 }
             }
 
-            setShape(shape) {
+            setShape(shape, fromShapeButton = false) {
                 if (this.state.currentTool === 'parking-lot' && this.state.parkingStep > 1) return;
-                if (this.isWaitingForParkingLaneSelection()) return;
+                const resumeParking = this.isWaitingForParkingLaneSelection();
+                if (resumeParking && !(fromShapeButton && shape === 'rect')) return;
                 if (this.blockUnconfirmedEditExit()) return;
                 if (shape === 'auto-forbidden' && !this._bypassAutoForbiddenSetup) {
                     this.openAutoForbiddenSetup();
@@ -8693,6 +8680,13 @@
                 if (validationMessage && !configuringParkingLane) {
                     this.showLayerEditorTip(validationMessage);
                     return;
+                }
+                if (resumeParking) {
+                    const parent = this.getParkingWorkflowParent()
+                        || this.state.elements.find(el => el.type === 'parking-lot' && !el.parkingParentId);
+                    this.beginParkingWorkflow();
+                    this.state.parkingDraftId = parent.id;
+                    this.state.parkingStep = 1;
                 }
                 if (shape !== this.state.currentShape) this.cancelActivePath();
                 this.state.currentShape = shape;
@@ -9679,13 +9673,13 @@
                 if (!['rect', 'circle', 'line'].includes(shape) || !supported.includes(shape)) {
                     shape = supported.includes(this.state.lastAreaShape) ? this.state.lastAreaShape : supported.find(s => ['rect', 'circle', 'line'].includes(s)) || 'rect';
                 }
-                this.setShape(shape);
+                this.setShape(shape, true);
             }
 
             chooseAreaShape(shape, event) {
                 event?.preventDefault();
                 event?.stopPropagation();
-                this.setShape(shape);
+                this.setShape(shape, true);
             }
 
             toggleAreaPopover() {
@@ -15293,8 +15287,7 @@
                     if (elevatorStepLocator) button.classList.remove('active', 'drawing-switch-blocked');
                     button.disabled = elevatorStepLocator
                         ? hasElevatorStepPoint
-                        : this.isWaitingForParkingLaneSelection()
-                            || (hasBlockingValidation && !hasUnconfirmedEdit && !hasActiveDrawing);
+                        : hasBlockingValidation && !hasUnconfirmedEdit && !hasActiveDrawing;
                 });
                 const parkingStepActive = this.state.currentTool === 'parking-lot' && this.state.parkingStep > 1;
                 document.querySelectorAll('.mode-item').forEach(button => {
@@ -17610,6 +17603,20 @@
                 return this.state.elements.find(item => item.id === this.state.parkingDraftId && item.type === 'parking-lot' && !item.parkingParentId);
             }
 
+            enterParkingLaneEdit() {
+                const parent = this.getParkingWorkflowParent()
+                    || this.state.elements.find(item => item.type === 'parking-lot' && !item.parkingParentId);
+                if (!parent) return false;
+                this.beginParkingWorkflow();
+                this.state.parkingDraftId = parent.id;
+                this.state.parkingStep = 1;
+                this.state.selectedId = null;
+                this.state.selectedParkingSpaceId = null;
+                this.setMode('edit', { syncToolControls:true });
+                this.updateLayers();
+                return true;
+            }
+
             isWaitingForParkingLaneSelection() {
                 return this.state.currentTool === 'parking-lot' && !this.state.parkingWorkflowActive
                     && !document.documentElement.classList.contains('web-embed')
@@ -17652,20 +17659,24 @@
                 this.updateParkingMapStepbar();
             }
 
+            requestCancelParkingWorkflow() {
+                if (!this._parkingWorkflowBaseline || this.state.isNoiseBrushing || this.state.isDrawing) return;
+                const original = this._parkingWorkflowBaseline.map(entry => entry.element);
+                const current = this.state.elements.filter(element => element.type === 'parking-lot');
+                if (this.state.parkingStep === 1 && JSON.stringify(original) === JSON.stringify(current)) {
+                    this.cancelParkingWorkflow();
+                    return;
+                }
+                this.showConfirm('放弃本次修改？', '本次停车场配置将取消。', () => this.cancelParkingWorkflow(), '放弃修改', '继续编辑');
+            }
+
             cancelParkingWorkflow() {
-                if (!this.state.parkingWorkflowActive || this.state.parkingStep !== 1
-                    || this.hasUnconfirmedElementOperation() || this.state.layerEditId !== null
-                    || !this._parkingWorkflowBaseline) return;
+                if (!this._parkingWorkflowBaseline) return;
                 const elements = this.state.elements.filter(element => element.type !== 'parking-lot');
                 for (const { index, element } of this._parkingWorkflowBaseline) elements.splice(index, 0, element);
                 this.state.elements = elements;
-                this._parkingWorkflowBaseline = null;
-                this.state.parkingWorkflowActive = false;
-                this.state.parkingDraftId = null;
-                this.state.parkingSpacePreviewId = null;
-                this.state.parkingVehicleReview = null;
                 this.state.parkingIntersectionJobs = {};
-                this.closeParkingLaneGuide();
+                this.clearParkingWorkflowUi('parking-lot');
                 this.setMode('edit');
                 this.clearPostCreateSelection();
                 this.updateShapeSelector();
@@ -17746,8 +17757,6 @@
                     else button.removeAttribute('aria-current');
                 });
                 const next = document.getElementById('parkingNextStep');
-                const cancel = document.getElementById('parkingCancelStep');
-                cancel.hidden = step !== 1;
                 next.innerHTML = loading
                     ? '<span class="parking-intersection-spinner" aria-hidden="true"></span>正在生成路口…'
                     : step === 4 ? '完成' : '下一步';
@@ -17756,6 +17765,7 @@
                 next.setAttribute('aria-label', next.title);
                 next.setAttribute('aria-disabled', String(!canAdvance));
                 next.classList.toggle('is-disabled', !canAdvance);
+                document.getElementById('parkingCancelStep').hidden = step !== 1;
                 document.getElementById('parkingPreviousStep').hidden = step === 1;
             }
 
@@ -20691,7 +20701,9 @@
                 if (el.type === 'parking-lot') {
                     this.state.parkingDraftId = el.id;
                 }
-                if (!parkingPreviewEditor && this.selectLayerElement(id) === false) return;
+                const returningToElevatorProperties = entryContext?.kind === 'elevator-properties'
+                    && id === this.state.elevatorDraftId && el.properties?.returnToCabinStep;
+                if (!parkingPreviewEditor && !returningToElevatorProperties && this.selectLayerElement(id) === false) return;
                 this.state.layerMenuId = null;
                 this.state.layerEditId = id;
                 this.syncSelectionActions();
@@ -21096,6 +21108,8 @@
                 const isCommStop = el.type === 'comm-zone' && this._layerEditorEntryContext?.kind === 'comm-stop';
                 const info = TOOL_TYPES[el.type] || { name: el.type };
                 const terminalModal = true;
+                const elevatorSetup = el.type === 'elevator' && (el.properties?.awaitingCabin || el.properties?.returnToCabinStep);
+                document.querySelector('#layerPanel .lp-modal-footer .primary').textContent = elevatorSetup ? '下一步' : '确认';
                 const editorTitle = isCommStop ? '停靠区属性' : el.elevatorParentId
                     ? (this.isElevatorRidePoint(el) ? '乘梯点属性' : '待梯点属性')
                     : el.type === 'elevator' ? '电梯信息'
@@ -21910,7 +21924,7 @@
                     this.hideTopToast();
                     document.getElementById('elevatorMapStepbar')?.classList.remove('show');
                     document.getElementById('elevatorStepActions')?.classList.remove('show');
-                    this.openLayerEditor(elevator.id, false);
+                    this.openLayerEditor(elevator.id, false, { kind:'elevator-properties' });
                     return;
                 }
                 this.gotoElevatorMapStep(step === 1 ? 2 : 1);

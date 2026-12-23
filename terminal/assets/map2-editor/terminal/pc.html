@@ -240,19 +240,20 @@
         .map-meta-model-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
         .map-meta-model-link { padding: 4px 0 0; border: 0; background: transparent; color: var(--primary); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
         .map-meta-model-help {
-            position: fixed; inset: auto 0 0; margin: 0; width: 100%; max-width: none;
-            height: calc(100% - 28px); max-height: none; padding: 0; border: 0; border-radius: 16px 16px 0 0;
+            position: fixed; inset: 0; margin: auto; width: min(560px, calc(100% - 48px));
+            height: fit-content; max-height: min(540px, calc(100% - 112px)); padding: 0;
+            border: 0; border-radius: 12px; box-shadow: 0 12px 40px rgba(0, 0, 0, .2);
             background: var(--bg); color: var(--text);
         }
         .map-meta-model-help[open] { display: flex; flex-direction: column; }
         .map-meta-model-help::backdrop { background: rgba(0, 0, 0, .32); }
-        .map-meta-model-help header { position: relative; padding: 16px 60px; background: var(--bg-white); text-align: center; }
+        .map-meta-model-help header { flex: none; position: relative; padding: 16px 60px; background: var(--bg-white); text-align: center; }
         .map-meta-model-help h2 { margin: 0; font-size: 22px; }
         .map-meta-model-close {
             position: absolute; top: 50%; right: 16px; transform: translateY(-50%); width: 44px; height: 44px;
             border: 0; border-radius: 8px; background: transparent; color: var(--text-sub); font-size: 26px; cursor: pointer;
         }
-        .map-meta-model-help-body { overflow-y: auto; overscroll-behavior: contain; padding: 20px clamp(20px, 6vw, 72px) 28px; font-size: 15px; line-height: 1.5; }
+        .map-meta-model-help-body { overflow-y: auto; overscroll-behavior: contain; padding: 16px 24px 24px; font-size: 15px; line-height: 1.5; }
         .map-meta-model-help-body section + section { margin-top: 18px; }
         .map-meta-model-help-body h3 { margin: 0 0 6px; font-size: 17px; }
         .map-meta-model-help-body p { margin: 0; color: var(--text-sub); }
@@ -2782,6 +2783,8 @@
         }
         .bottom-toolbar .mode-group, .bottom-toolbar .shape-group { background: transparent; padding: 0; }
         .bottom-toolbar.viewer-only { display:none !important; }
+        html.web-embed .bottom-toolbar.viewer-only { display:flex !important; }
+        html.web-embed .bottom-toolbar.viewer-only .toolbar-common > :not(.mode-group) { display:none !important; }
         .bottom-toolbar.history-hidden-tools #undoBtn,
         .bottom-toolbar.history-hidden-tools #redoBtn,
         .bottom-toolbar.history-hidden-tools #redoBtn + .tb-divider { display:none; }
@@ -4110,6 +4113,11 @@
             position:relative; inset:auto; margin:0; transform:none; pointer-events:auto;
             max-width:100%; gap:8px; padding:8px 12px;
         }
+        html.web-embed #parkingMapStepbar.show { order:-1; }
+        html.web-embed #parkingMapStepbar button { cursor:default; }
+        html.web-embed .parking-machine-note {
+            display:block; margin-top:3px; font-size:12px; line-height:1.4; font-weight:400; color:#c4ccd5;
+        }
         html.web-embed .workspace-tip-stack .elevator-map-stepbar i { min-width:0; }
         html.web-embed .mapping-track-legend[hidden] { display:grid; visibility:hidden; }
         html.web-embed .global-mode-tip.map-switch-help.tip-collapsible { padding-inline:42px; }
@@ -4849,7 +4857,7 @@
                     <div class="rack-cat" data-rack-cat="常用">
                     <button class="rack-cat-title" onclick="app.toggleRackCategory('常用')">常用<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
                     <div class="rack-cat-body">
-                    <div class="rack-item active" data-type="noise-erase" data-color="slate" onclick="app.selectTool(this)">
+                    <div class="rack-item" data-type="noise-erase" data-color="slate" onclick="app.selectTool(this)">
                         <div class="ri-icon" style="background:var(--slate-light);color:var(--slate);">
                             <svg viewBox="0 0 24 24"><g transform="rotate(-18 12 12)"><rect x="3" y="7" width="18" height="10" rx="2.5"/><path d="M10 7v10"/></g></svg>
                         </div>
@@ -5557,11 +5565,10 @@
                 </div>
                 <div>
                     <div class="map-meta-model-heading">
-                        <div class="form-label" id="mapMetaModelLabel">场景模型</div>
-                        <button type="button" class="map-meta-model-link" aria-haspopup="dialog" onclick="app.openMapMetaModelHelp()">了解场景模型 ›</button>
+                        <div class="form-label" id="mapMetaModelLabel">场景专家模型</div>
+                        <button type="button" class="map-meta-model-link" aria-haspopup="dialog" onclick="app.openMapMetaModelHelp()">了解场景专家模型 ›</button>
                     </div>
-                    <div id="mapMetaModelOptions" class="map-meta-choice-row" role="group" aria-labelledby="mapMetaModelLabel" aria-describedby="mapMetaModelWarning"></div>
-                    <p class="map-meta-model-warning" id="mapMetaModelWarning">修改模型可能影响机器人运行和垃圾识别效果，请在技术支持指导下调整。</p>
+                    <div id="mapMetaModelValue"></div>
                 </div>
                 <div role="group" aria-labelledby="mapMetaMethodLabel">
                     <div class="form-label" id="mapMetaMethodLabel">建图类型</div>
@@ -5630,24 +5637,24 @@
 
     <dialog id="mapMetaModelHelp" class="map-meta-model-help" aria-labelledby="mapMetaModelHelpTitle">
         <header>
-            <h2 id="mapMetaModelHelpTitle">场景模型</h2>
-            <form method="dialog"><button class="map-meta-model-close" aria-label="关闭场景模型说明" autofocus>×</button></form>
+            <h2 id="mapMetaModelHelpTitle">场景专家模型</h2>
+            <form method="dialog"><button class="map-meta-model-close" aria-label="关闭场景专家模型说明" autofocus>×</button></form>
         </header>
         <div class="map-meta-model-help-body">
             <section>
-                <h3>什么是场景模型？</h3>
-                <p>场景模型是针对特定作业场景训练的 AI 模型，例如零售商超、仓储和住宅物业，可更准确、稳定地识别这些场景中的特殊脏污和障碍物。</p>
+                <h3>什么是场景专家模型？</h3>
+                <p>场景专家模型是针对特定作业场景训练的 AI 模型，例如零售商超、仓储和住宅物业，可更准确、稳定地识别这些场景中的特殊脏污和障碍物。</p>
             </section>
             <section>
-                <h3>有哪些场景模型？</h3>
+                <h3>有哪些场景专家模型？</h3>
                 <ul id="mapMetaModelList" class="map-meta-model-list"></ul>
             </section>
             <section>
                 <h3>如何修改？</h3>
-                <p class="map-meta-model-warning">修改模型可能影响机器人运行和垃圾识别效果，请在技术支持指导下调整。</p>
+                <p>场景专家模型暂时仅支持在机器人端修改。</p>
                 <ol>
-                    <li>点击地图名称旁的编辑图标，打开「编辑地图信息」。</li>
-                    <li>选择场景模型后点击「保存」。</li>
+                    <li>建图完成后，打开地图列表；</li>
+                    <li>点击右下角「更多操作」按钮，选择「编辑地图信息」。</li>
                 </ol>
             </section>
         </div>
@@ -6378,8 +6385,8 @@
             constructor() {
                 this.state = {
                     mode: 'pan', // pan | edit | draw
-                    currentTool: document.documentElement.classList.contains('web-embed') ? 'noise-erase' : null,
-                    currentShape: document.documentElement.classList.contains('web-embed') ? 'brush' : null,
+                    currentTool: null,
+                    currentShape: null,
                     lastAreaShape: 'rect',
                     elements: [],
                     selectedId: null,
@@ -8466,13 +8473,7 @@
                         this.state.currentShape = supported[0] || 'rect';
                     }
                 }
-                if (type === 'parking-lot' && this.state.elements.some(item => item.type === 'parking-lot' && !item.parkingParentId)) {
-                    this.state.selectedId = null;
-                    this.setMode('edit');
-                    this.updateShapeSelector();
-                    this.updateLayers();
-                    return;
-                }
+                if (type === 'parking-lot' && this.enterParkingLaneEdit()) return;
                 const defaultsToEdit = DEVICE_STATION_TYPES.has(this.state.currentTool)
                     || this.state.currentTool === 'elevator'
                     || this.state.currentTool === 'map-switch'
@@ -8960,6 +8961,7 @@
                     this.focusBlockingElement(invalidElement);
                     return;
                 }
+                if (mode === 'edit' && this.isWaitingForParkingLaneSelection() && this.enterParkingLaneEdit()) return;
                 this.setMode(mode);
                 this.updateShapeSelector();
             }
@@ -8975,8 +8977,10 @@
                 }
             }
 
-            setShape(shape) {
-                if (this.state.currentTool === 'parking-lot' && (this.state.parkingStep > 1 || this.isWaitingForParkingLaneSelection())) return;
+            setShape(shape, fromShapeButton = false) {
+                if (this.state.currentTool === 'parking-lot' && this.state.parkingStep > 1) return;
+                const resumeParking = this.isWaitingForParkingLaneSelection();
+                if (resumeParking && !(fromShapeButton && shape === 'rect')) return;
                 if (['push-wall','center-pen'].includes(shape)) return;
                 if (this.blockUnconfirmedEditExit()) return;
                 if (shape === 'auto-forbidden' && !this._bypassAutoForbiddenSetup) {
@@ -9009,6 +9013,13 @@
                 if (validationMessage && !configuringParkingLane) {
                     this.showLayerEditorTip(validationMessage);
                     return;
+                }
+                if (resumeParking) {
+                    const parent = this.getParkingWorkflowParent()
+                        || this.state.elements.find(el => el.type === 'parking-lot' && !el.parkingParentId);
+                    this.beginParkingWorkflow();
+                    this.state.parkingDraftId = parent.id;
+                    this.state.parkingStep = 1;
                 }
                 if (shape !== this.state.currentShape) this.cancelActivePath();
                 this.state.currentShape = shape;
@@ -9274,12 +9285,26 @@
                         && this.state.parkingWorkflowActive;
                     if (drawingParking) {
                         const confirmingLane = this.state.pendingGeometryId || this.hasUnconfirmedEditChanges();
-                        const copy = confirmingLane
-                            ? '请根据实际路况调整车道，调整完成后点击“✓”确认'
-                            : this.state.mode === 'edit'
-                                ? '请根据实际路况调整车道。调整完成后点击下一步'
-                                : '在地图上拖动框选车道，相交车道需在路口处重叠。\n全部车道绘制完成后点击下一步';
-                        if (tip.textContent !== copy) tip.textContent = copy;
+                        const pc = document.documentElement.classList.contains('web-embed');
+                        let copy = this.state.mode === 'edit'
+                            ? '请根据实际路况调整车道'
+                            : '在地图上拖动框选车道，相交车道需在路口处重叠';
+                        if (confirmingLane) {
+                            copy = '请根据实际路况调整车道，调整完成后点击“✓”确认';
+                        } else if (!pc) {
+                            copy += this.state.mode === 'edit' ? '。调整完成后点击下一步' : '。\n全部车道绘制完成后点击下一步';
+                        }
+                        if (pc) {
+                            const note = '第 2–4 步仅支持在机器人端操作';
+                            if (tip.textContent !== copy + note) {
+                                const detail = document.createElement('span');
+                                detail.className = 'parking-machine-note';
+                                detail.textContent = note;
+                                tip.replaceChildren(document.createTextNode(copy), detail);
+                            }
+                        } else if (tip.textContent !== copy) {
+                            tip.textContent = copy;
+                        }
                         tip.classList.add('parking-help');
                         tip.hidden = false;
                         tip.classList.add('show');
@@ -9882,7 +9907,7 @@
                     || !!this.state.elements.find(el => this.getRealtimeValidationMessage(el))
                     || (this._layerEditorTipUntil > Date.now() && !!this._layerEditorTipMessage)
                     || (this._topToastUntil > Date.now() && !!this._topToastMessage);
-                if (forceExpanded) return;
+                if (forceExpanded || content.querySelector('.parking-machine-note')) return;
                 requestAnimationFrame(() => {
                     if (this._globalTipDisclosureMeasureId !== measureId) return;
                     if (tip.hidden || !tip.classList.contains('show') || content !== tip.querySelector(':scope > .global-tip-content')) return;
@@ -10034,13 +10059,13 @@
                 if (!['rect', 'circle', 'line'].includes(shape) || !supported.includes(shape)) {
                     shape = supported.includes(this.state.lastAreaShape) ? this.state.lastAreaShape : supported.find(s => ['rect', 'circle', 'line'].includes(s)) || 'rect';
                 }
-                this.setShape(shape);
+                this.setShape(shape, true);
             }
 
             chooseAreaShape(shape, event) {
                 event?.preventDefault();
                 event?.stopPropagation();
-                this.setShape(shape);
+                this.setShape(shape, true);
             }
 
             toggleAreaPopover() {
@@ -11706,7 +11731,8 @@
                     }
                 }
                 this.setMapMetaFloor(isPreset ? floor : '');
-                this.mapMetaDraft = { scene, model: this.state.mapModel };
+                this.mapMetaDraft = { scene };
+                document.getElementById('mapMetaModelValue').textContent = MAP_META_MODELS[this.state.mapModel]?.name || this.state.mapModel || '—';
                 document.getElementById('mapMetaMethodValue').textContent = this.state.mapMethod;
                 const sceneOptions = document.getElementById('mapMetaSceneOptions');
                 if (!sceneOptions.children.length) {
@@ -11728,26 +11754,6 @@
                         button.append(icon, label);
                         button.addEventListener('click', () => this.setMapScene(scene.name));
                         sceneOptions.append(button);
-                    }
-                }
-                const modelOptions = document.getElementById('mapMetaModelOptions');
-                if (!modelOptions.children.length) {
-                    for (const [key, model] of Object.entries(MAP_META_MODELS)) {
-                        if (model.upcoming) continue;
-                        const button = document.createElement('button');
-                        button.type = 'button';
-                        button.className = 'map-meta-scene';
-                        button.dataset.mapModel = key;
-                        button.textContent = model.name;
-                        const badge = document.createElement('span');
-                        badge.className = 'map-meta-recommendation';
-                        badge.textContent = '推荐';
-                        button.append(badge);
-                        button.addEventListener('click', () => {
-                            this.mapMetaDraft.model = key;
-                            this.updateMapMetaChoices();
-                        });
-                        modelOptions.append(button);
                     }
                 }
                 this.updateMapMetaChoices();
@@ -11883,17 +11889,10 @@
                 const scene = MAP_META_SCENES.find(item => item.name === this.mapMetaDraft.scene);
                 document.getElementById('mapMetaSceneIcon').textContent = scene.icon;
                 document.getElementById('mapMetaSceneName').textContent = scene.name;
-                const recommendedModel = scene.model || 'general';
                 document.querySelectorAll('#mapMetaSceneOptions [data-map-scene]').forEach(button => {
                     const selected = button.dataset.mapScene === scene.name;
                     button.classList.toggle('active', selected);
                     button.setAttribute('aria-pressed', String(selected));
-                });
-                document.querySelectorAll('#mapMetaModelOptions [data-map-model]').forEach(button => {
-                    const selected = button.dataset.mapModel === this.mapMetaDraft.model;
-                    button.classList.toggle('active', selected);
-                    button.setAttribute('aria-pressed', String(selected));
-                    button.querySelector('.map-meta-recommendation').hidden = button.dataset.mapModel !== recommendedModel;
                 });
             }
 
@@ -11967,7 +11966,6 @@
 
             applyMapMetaDraft(name, floor) {
                 this.state.mapScene = this.mapMetaDraft.scene;
-                this.state.mapModel = this.mapMetaDraft.model;
                 this.state.mapFloor = floor;
                 this.updateMapInfoDisplay(name);
                 if (listMapMetaMode) this._savedMap = this.captureMapChanges();
@@ -17883,6 +17881,21 @@
                 return this.state.elements.find(item => item.id === this.state.parkingDraftId && item.type === 'parking-lot' && !item.parkingParentId);
             }
 
+            enterParkingLaneEdit() {
+                const parent = this.getParkingWorkflowParent()
+                    || this.state.elements.find(item => item.type === 'parking-lot' && !item.parkingParentId);
+                if (!parent) return false;
+                this.beginParkingWorkflow();
+                this.state.parkingDraftId = parent.id;
+                this.state.parkingStep = 1;
+                this.state.selectedId = null;
+                this.state.selectedParkingSpaceId = null;
+                this.setMode('edit');
+                this.updateShapeSelector();
+                this.updateLayers();
+                return true;
+            }
+
             isWaitingForParkingLaneSelection() {
                 return this.state.currentTool === 'parking-lot' && !this.state.parkingWorkflowActive
 
@@ -17950,6 +17963,7 @@
             }
 
             blockParkingStepExit() {
+                if (document.documentElement.classList.contains('web-embed') && this.state.parkingStep === 1) return false;
                 if (this.state.currentTool !== 'parking-lot' || !this.state.parkingWorkflowActive) return false;
                 const parent = this.getParkingWorkflowParent();
                 const creatingWithConfirmedLane = parent && !parent.properties?.parkingSpaceConfirmed
@@ -18011,7 +18025,8 @@
                     && !this.hasUnconfirmedElementOperation() && this.state.layerEditId === null
                     && !loading;
                 bar.classList.toggle('show', show);
-                actions.classList.toggle('show', show && step !== 3 && this.state.layerEditId === null
+                actions.classList.toggle('show', show && !document.documentElement.classList.contains('web-embed')
+                    && step !== 3 && this.state.layerEditId === null
                     && (step !== 1 || !this.hasUnconfirmedElementOperation()));
                 bar.querySelectorAll('button').forEach((button, index) => {
                     button.classList.toggle('active', index + 1 === step);
@@ -18021,10 +18036,11 @@
                 const next = document.getElementById('parkingNextStep');
                 const cancel = document.getElementById('parkingCancelStep');
                 cancel.hidden = step !== 1;
+                const finish = step === 4 || document.documentElement.classList.contains('web-embed');
                 next.innerHTML = loading
                     ? '<span class="parking-intersection-spinner" aria-hidden="true"></span>正在生成路口…'
-                    : step === 4 ? '完成' : '下一步';
-                next.title = loading ? '正在生成路口' : step === 4 ? '完成' : '下一步';
+                    : finish ? '完成' : '下一步';
+                next.title = loading ? '正在生成路口' : finish ? '完成' : '下一步';
                 next.setAttribute('aria-busy', String(loading));
                 next.setAttribute('aria-label', next.title);
                 next.setAttribute('aria-disabled', String(!canAdvance));
@@ -18091,6 +18107,14 @@
                 const step = this.state.parkingStep;
                 if (step === 2 && this.parkingIntersectionsGenerating(parent)) {
                     this.showTopToast('正在生成路口，请稍候', 1800);
+                    return;
+                }
+                if (document.documentElement.classList.contains('web-embed')) {
+                    this.clearParkingWorkflowUi('parking-lot');
+                    this.setMode('edit');
+                    this.clearPostCreateSelection();
+                    this.updateShapeSelector();
+                    this.saveState();
                     return;
                 }
                 if (step < 4) {
