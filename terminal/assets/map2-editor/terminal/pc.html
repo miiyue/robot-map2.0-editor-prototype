@@ -20708,7 +20708,7 @@
                             const twoWay = this.getMapSwitchBindingType(el) === 'two-way';
                             detailHtml = bindings.map(binding => {
                                 const arrow = twoWay ? '↔' : binding.direction === 'inbound' ? '←' : '→';
-                                return arrow + ' ' + this.escapeHtml(binding.map || '关联地图');
+                                return arrow + ' ' + this.escapeHtml(binding.name || '切换点');
                             }).join('<br>');
                             if (el.properties?.bindingSources?.length) {
                                 detailHtml += (detailHtml ? '<br>' : '') + `已被 ${el.properties.bindingSources.length} 个切换点绑定`;

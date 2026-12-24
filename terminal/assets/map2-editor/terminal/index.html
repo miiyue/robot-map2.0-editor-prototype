@@ -1493,6 +1493,12 @@
             background: #E53935;
             box-shadow: 0 0 0 2px rgba(229,57,53,0.2);
         }
+        .canvas.noise-drawing .obstacle-layer { display:block; }
+        #noiseMapUpdate { margin:auto; padding:18px 24px; border:0; border-radius:12px; background:#fff; color:var(--text); box-shadow:var(--shadow-md); }
+        #noiseMapUpdate::backdrop { background:rgba(24,32,44,.20); }
+        #noiseMapUpdate [role="status"] { display:flex; align-items:center; gap:12px; font-size:16px; font-weight:600; }
+        #noiseMapUpdate [role="status"]::before { content:""; width:18px; height:18px; border:2px solid #dce7f6; border-top-color:var(--primary); border-radius:50%; animation:spin .8s linear infinite; }
+        @media (prefers-reduced-motion:reduce) { #noiseMapUpdate [role="status"]::before { animation:none; } }
         .noise-brush-preview {
             position: absolute;
             z-index: 7900;
@@ -2606,6 +2612,9 @@
             justify-content:space-between; text-align:left; border:1.5px solid var(--border);
             border-radius:10px; background:#fff; color:var(--text);
         }
+        .map-switch-choose > span { flex:1; min-width:0; }
+        .map-switch-bound-row { display:block; }
+        .map-switch-bound-row + .map-switch-bound-row { border-top:1px solid var(--border); margin-top:8px; padding-top:8px; }
         .map-switch-choose small, .map-switch-sources li > span > small { display:block; color:var(--text-sub); }
         .map-switch-choose svg { flex:none; width:16px; height:16px; stroke:currentColor; fill:none; }
         #mapSwitchPicker { position:fixed; inset:auto; margin:0; max-width:none; max-height:none; padding:0; border:1px solid var(--border); border-radius:20px; color:var(--text); overflow:hidden; box-sizing:border-box; }
@@ -5456,6 +5465,10 @@
         </div>
     </div>
 
+    <dialog id="noiseMapUpdate" aria-labelledby="noiseMapUpdateText" oncancel="event.preventDefault()">
+        <span role="status" id="noiseMapUpdateText">地图更新中，请稍候…</span>
+    </dialog>
+
     <dialog id="mapSwitchPicker" aria-labelledby="mapSwitchPickerTitle">
         <form class="map-switch-picker-form" onsubmit="event.preventDefault(); app.confirmMapSwitchPicker()">
             <h2 class="map-switch-picker-title" id="mapSwitchPickerTitle">选择多地图切换点</h2>
@@ -6320,6 +6333,7 @@
                 this._oversizedCleanAreaNoticeId = null;
                 this._cleanAreaOverlapReturnLayerOpen = null;
                 this._cleanPathGenerationTimers = {};
+                this._appliedNoiseIndices = new Set();
                 this.canvas = document.getElementById('canvas');
                 this.mapLayer = document.getElementById('mapRotationLayer');
                 this.canvas.appendChild = node => this.mapLayer.appendChild(node);
@@ -6475,9 +6489,11 @@
                 this.canvas.addEventListener('mousemove', e => this.onMove(e));
                 this.canvas.addEventListener('mouseup', e => this.onEnd(e));
                 this.canvas.addEventListener('touchcancel', () => {
+                    this.finishNoiseBrush();
                     if (this._mapMeasurePoints) this.cancelMapMeasureGesture();
                 });
                 this.canvas.addEventListener('mouseleave', () => {
+                    this.finishNoiseBrush();
                     if (this._mapMeasurePoints) this.cancelMapMeasureGesture();
                     if (!this.state.aiReferenceBrushing) this.updateAiReferenceEraserCursor(null, false);
                 });
@@ -6521,6 +6537,7 @@
                 }, { passive: false });
                 this.bindReachabilityPreviewEvents();
                 document.addEventListener('keydown', e => {
+                    if (this.blockNoiseMapUpdate()) { e.preventDefault(); return; }
                     if (this._mapMeasurePoints) {
                         if (e.key === 'Escape') this.closeMapMeasure();
                         return;
@@ -7397,9 +7414,7 @@
                     return;
                 }
                 if (this.state.isNoiseBrushing) {
-                    this.state.isNoiseBrushing = false;
-                    this.updateNoiseBrushPreview(null, false);
-                    this.saveState();
+                    this.finishNoiseBrush();
                     return;
                 }
                 if (this.state.pathTapCandidate) {
@@ -8034,6 +8049,7 @@
             }
 
             selectTool(el, type = el.dataset.type) {
+                if (type !== this.state.currentTool && this.deferForNoiseMapUpdate(() => this.selectTool(el, type))) return;
                 if (this.blockParkingStepExit()) return;
                 if (this.isAiCarpetEmptyResult()) this.cancelAiGeneration();
                 if (this.blockUnconfirmedEditExit()) return;
@@ -8612,6 +8628,10 @@
             }
 
             requestMode(mode) {
+                if (this.state.currentTool === 'noise-erase' && this.state.mode === 'draw' && mode !== 'draw') {
+                    if (this.state.noiseReviewActive) this.confirmNoiseAutoReview();
+                    if (this.deferForNoiseMapUpdate(() => this.requestMode(mode))) return;
+                }
                 if (this.state.currentTool === 'parking-lot' && this.state.parkingStep > 1) return;
                 if (mode === 'pan' && this.state.currentTool === 'parking-lot' && this.state.parkingWorkflowActive) return;
                 if (mode === 'pan' && this.getActiveElevatorDraft()?.properties?.editorStep) return;
@@ -8636,6 +8656,7 @@
 
             updateCanvasCursor() {
                 this.canvas.className = 'canvas';
+                this.canvas.classList.toggle('noise-drawing', this.state.currentTool === 'noise-erase' && this.state.mode === 'draw');
                 if (this.state.elevatorPointMode) this.canvas.classList.add('elevator-point-mode');
                 if (this.state.mode === 'pan') this.canvas.classList.add('pan-mode');
                 else if (this.state.mode === 'edit') this.canvas.classList.add('edit-mode');
@@ -9799,6 +9820,7 @@
             }
 
             startAiGeneration({ emptyResult = false } = {}) {
+                if (this.deferForNoiseMapUpdate(() => this.startAiGeneration({ emptyResult }))) return;
                 if (!['elements', 'reference'].includes(this.state.aiGenerationMode)) return;
                 if (this.blockUnconfirmedEditExit()) return;
                 if (this.state.aiGenerationActive) {
@@ -12361,6 +12383,38 @@
                 });
             }
 
+            finishNoiseBrush() {
+                if (!this.state.isNoiseBrushing) return;
+                this.state.isNoiseBrushing = false;
+                this.updateNoiseBrushPreview(null, false);
+                this.saveState();
+            }
+
+            deferForNoiseMapUpdate(resume) {
+                if (this.blockNoiseMapUpdate()) return true;
+                if (document.documentElement.classList.contains('web-embed')) return false;
+                // An unconfirmed automatic erase is a preview, not a committed change.
+                const indices = this.state.noiseReviewActive ? this.state.noiseReviewPreviousIndices : this.state.noiseErasedIndices;
+                const applied = this._appliedNoiseIndices;
+                if (indices.length === applied.size && indices.every(index => applied.has(index))) return false;
+                const updated = new Set(indices);
+                const dialog = document.getElementById('noiseMapUpdate');
+                dialog.showModal();
+                // The prototype simulates the robot algorithm completing its map update.
+                setTimeout(() => {
+                    dialog.close();
+                    if (this._appliedNoiseIndices !== applied) return;
+                    this._appliedNoiseIndices = updated;
+                    this.syncNoiseDots();
+                    resume();
+                }, 2500);
+                return true;
+            }
+
+            blockNoiseMapUpdate() {
+                return document.getElementById('noiseMapUpdate').open;
+            }
+
             setNoiseDotErased(index, erased) {
                 const values = new Set(this.state.noiseErasedIndices || []);
                 if (erased) values.add(index);
@@ -12544,6 +12598,7 @@
             }
 
             confirmNoiseAutoReview() {
+                if (!this.state.noiseReviewActive) return;
                 this.state.noiseRecoveryMode = false;
                 this.state.noiseReviewActive = false;
                 this.state.noiseReviewPreviousIndices = [];
@@ -20468,7 +20523,7 @@
                             const twoWay = this.getMapSwitchBindingType(el) === 'two-way';
                             detailHtml = bindings.map(binding => {
                                 const arrow = twoWay ? '↔' : binding.direction === 'inbound' ? '←' : '→';
-                                return arrow + ' ' + this.escapeHtml(binding.map || '关联地图');
+                                return arrow + ' ' + this.escapeHtml(binding.name || '切换点');
                             }).join('<br>');
                             if (el.properties?.bindingSources?.length) {
                                 detailHtml += (detailHtml ? '<br>' : '') + `已被 ${el.properties.bindingSources.length} 个切换点绑定`;
@@ -20650,6 +20705,7 @@
             }
 
             openLayerEditor(id, startAtFirstStep = false, entryContext = null) {
+                if (this.deferForNoiseMapUpdate(() => this.openLayerEditor(id, startAtFirstStep, entryContext))) return;
                 const parkingPreviewEditor = ['parking-finish', 'parking-rule'].includes(entryContext?.kind)
                     && this.state.parkingStep === 4 && this.state.parkingSpacePreviewId === id;
                 if (!parkingPreviewEditor && this.blockParkingStepExit()) return;
@@ -20809,6 +20865,7 @@
             }
 
             selectLayerElement(id, fromCreatedList = false) {
+                if (this.deferForNoiseMapUpdate(() => this.selectLayerElement(id, fromCreatedList))) return false;
                 const el = this.state.elements.find(item => item.id === id);
                 if (!el) return false;
                 if ((el.type !== 'parking-lot' || this.state.parkingStep > 1) && this.blockParkingStepExit()) return false;
@@ -22448,7 +22505,7 @@
                     const selectedPoints = bindings.map(binding => {
                         const boundTag = savedBindings.some(saved => saved.id === binding.id)
                             ? '<span class="map-switch-picker-bound-tag">当前绑定</span>' : '';
-                        return `<span class="map-switch-picker-point-title"><strong>${this.escapeHtml(binding.name)}</strong>${boundTag}</span><small>${this.escapeHtml(binding.map)}</small>`;
+                        return `<span class="map-switch-bound-row"><span class="map-switch-picker-point-title"><strong>${this.escapeHtml(binding.name)}</strong>${boundTag}</span><small>${this.escapeHtml(binding.map)}</small></span>`;
                     }).join('');
                     html += '<div class="lp-editor-label">绑定切换点</div>'
                         + '<div class="map-switch-offset-tip">绑定的切换点之间需满足：距离偏差不超过 0.4 m，朝向偏差不超过 20°</div>'
@@ -22494,8 +22551,7 @@
                 picker.style.top = bounds.top + 'px';
                 picker.style.width = bounds.width + 'px';
                 picker.style.height = bounds.height + 'px';
-                const bindings = this.getMapSwitchBindings(el);
-                this._mapSwitchPickerDraft = { elementId: el.id, selectedId: bindings.length === 1 ? bindings[0].id : null };
+                this._mapSwitchPickerDraft = { elementId: el.id, selectedId: null };
                 document.getElementById('mapSwitchPickerSearch').value = '';
                 this.renderMapSwitchPicker();
                 picker.showModal();
@@ -22505,12 +22561,12 @@
                 const draft = this._mapSwitchPickerDraft;
                 if (!draft) return;
                 const el = this.state.elements.find(item => item.id === draft.elementId);
-                const saved = this._layerEditElementsSnapshot?.find(item => item.id === draft.elementId);
-                const boundIds = new Set(this.getMapSwitchBindings(saved).map(binding => binding.id));
+                const bindings = this.getMapSwitchBindings(el);
+                const boundIds = new Set(bindings.map(binding => binding.id));
                 const sources = (el?.properties?.bindingSources || []).filter(source => source.id);
                 const sourceIds = new Set(sources.map(source => source.id));
                 const candidates = [...this.getMapSwitchCandidates().filter(point => !sourceIds.has(point.id)), ...sources];
-                const legacy = this.getMapSwitchBindings(el).filter(binding => !candidates.some(candidate => candidate.id === binding.id));
+                const legacy = bindings.filter(binding => !candidates.some(candidate => candidate.id === binding.id));
                 const search = document.getElementById('mapSwitchPickerSearch').value.trim().toLowerCase();
                 const matches = [...candidates, ...legacy].filter(candidate =>
                     [candidate.name, candidate.map].some(value => value.toLowerCase().includes(search)));
@@ -22518,8 +22574,8 @@
                     ? matches.map(candidate => {
                         const selected = draft.selectedId === candidate.id;
                         const boundTag = boundIds.has(candidate.id) ? '<span class="map-switch-picker-bound-tag">当前绑定</span>' : '';
-                        const locked = sourceIds.has(candidate.id);
-                        const hint = locked ? `<small class="map-switch-source-hint">已被此点绑定，如需修改，请前往${this.escapeHtml(candidate.map)}。</small>` : '';
+                        const locked = boundIds.has(candidate.id) || sourceIds.has(candidate.id);
+                        const hint = sourceIds.has(candidate.id) ? `<small class="map-switch-source-hint">已被此点绑定，如需修改，请前往${this.escapeHtml(candidate.map)}。</small>` : '';
                         return `<label class="map-switch-candidate ${selected ? 'active' : ''}"><input type="radio" name="mapSwitchPickerCandidate" ${locked ? 'disabled' : ''} value="${this.escapeHtml(candidate.id)}" ${selected ? 'checked' : ''} onchange="app.selectMapSwitchPickerCandidate(this)"><span class="map-switch-picker-point-title"><strong>${this.escapeHtml(candidate.name)}</strong>${boundTag}</span><small>${this.escapeHtml(candidate.map)}</small>${hint}</label>`;
                     }).join('')
                     : '<p class="map-switch-picker-empty" role="status">未找到匹配的切换点</p>';
@@ -22545,10 +22601,11 @@
 
             selectMapSwitchBinding(id) {
                 this.updateMapSwitchBindingDraft(el => {
-                    const existing = this.getMapSwitchBindings(el).find(binding => binding.id === id);
+                    const bindings = this.getMapSwitchBindings(el);
+                    if (bindings.some(binding => binding.id === id)) return;
                     const candidate = this.getMapSwitchCandidates().find(item => item.id === id);
-                    if (existing || candidate) {
-                        el.properties.mapSwitchBindings = [existing || { ...candidate, direction: 'outbound' }];
+                    if (candidate) {
+                        el.properties.mapSwitchBindings = [...bindings, { ...candidate, direction: 'outbound' }];
                     }
                 });
             }
@@ -23257,10 +23314,6 @@
                         const type = this.getMapSwitchBindingType(el);
                         if (!type || !bindings.length) {
                             this.showLayerEditorToast(type ? '请选择要绑定的切换点' : '请选择绑定方式');
-                            return false;
-                        }
-                        if (bindings.length > 1) {
-                            this.showLayerEditorToast('请选择一个切换点');
                             return false;
                         }
                         if (!mapSwitchChangeConfirmed && (previous?.properties?.bindingSources?.length || (previousBindings.length && this.getMapSwitchBindingType(previous) !== type))) {
@@ -23992,6 +24045,7 @@
                 const { name, ...fields } = JSON.parse(snapshot);
                 this.resetReviewState();
                 Object.assign(this.state, fields);
+                this._appliedNoiseIndices = new Set(this.state.noiseErasedIndices);
                 this.state.parkingIntersectionJobs = {};
                 this.state.selectedId = null;
                 this.state.layerEditId = null;
@@ -24151,6 +24205,7 @@
                 this.state.isDrawing = false;
                 const { name, ...saved } = JSON.parse(this._savedMap);
                 Object.assign(this.state, saved);
+                this._appliedNoiseIndices = new Set(this.state.noiseErasedIndices);
                 this.state.parkingIntersectionJobs = {};
                 this.updateMapInfoDisplay(name);
                 this.state.history = [];
@@ -24173,6 +24228,7 @@
                 ));
             }
             save() {
+                if (this.blockNoiseMapUpdate()) return;
                 if (this.blockParkingStepExit()) return;
                 if (this.state.edgePathEditActive) {
                     this.showTopToast('请先点击“✓”确认或点击“×”取消当前操作', 2400);

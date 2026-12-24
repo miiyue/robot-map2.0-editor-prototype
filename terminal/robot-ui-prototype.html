@@ -1684,7 +1684,7 @@
         <header class="map-list-header"><button class="map-list-back" type="button" data-map-sync-back><span aria-hidden="true">‹</span><span>返回</span></button><h2 class="map-sync-title">云端地图列表</h2></header>
         <div class="map-sync-body"><p class="map-sync-notice">上传地图后，名称和楼层将无法修改。</p><div class="map-sync-grid" data-map-sync-rows></div></div>
       </section>
-      <div id="map2-editor" class="view map2-editor-screen"><iframe src="assets/map2-editor/terminal/index.html?v=20261223map2" title="建图2.0 地图元素编辑"></iframe></div>
+      <div id="map2-editor" class="view map2-editor-screen"><iframe src="assets/map2-editor/terminal/index.html?v=20261224switch" title="建图2.0 地图元素编辑"></iframe></div>
       <div id="map-create" class="view map-create-screen">
         <section class="floor-entry" hidden>
           <div class="floor-entry-card" role="dialog" aria-modal="true" aria-label="自定义楼层">
@@ -5900,8 +5900,8 @@
       ['操作结果','「确定」：关闭提示并返回地图元素编辑，可调整清洁区域后重试。']
     ],
     'map2-map-switch-bound-by-others':[
-      ['绑定关系','地图 B 的切换点被地图 A 的两个点和地图 C 的一个点绑定。「已创建」列表显示「已被 3 个切换点绑定」。每个切换点最多主动绑定一个点，也可以被多个点绑定，两种状态互斥。'],
-      ['绑定其他切换点','选择一个目标切换点并点击「确认」，弹窗列出将解除的全部绑定和将建立的新绑定。点击「建立新绑定」后，本切换点只保留新绑定；取消操作则保留原关系。依赖原绑定的多地图任务将无法执行。']
+      ['绑定关系','地图 B 的切换点被地图 A 的两个点和地图 C 的一个点绑定。「已创建」列表显示「已被 3 个切换点绑定」。切换点可主动绑定多个点，也可被多个点绑定，两种状态互斥。'],
+      ['绑定其他切换点','从被绑定改为主动绑定时，需确认解除原有的被绑定关系。已有主动绑定时，每次选择一个新点即可追加，原有绑定及其方向保留。']
     ],
     'map2-map-switch-binding-failed':[
       ['触发条件','创建多地图切换点并绑定其他地图的切换点时，未满足绑定条件。'],
