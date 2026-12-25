@@ -1741,8 +1741,8 @@
     if(!guideScreen || guideScreen !== curScreen || guideStep > 1 || !taskOnline()) return;
     const screen = document.getElementById(curScreen);
     const clean = curScreen === 'sTplList';
-    const card = screen.querySelector('.sw-wrap');
-    const target = guideStep ? card : $(clean ? '#tplPageAdd' : '#schPageAdd');
+    const more = screen.querySelector('.tpl-more summary');
+    const target = guideStep ? more : $(clean ? '#tplPageAdd' : '#schPageAdd');
     if(!target || target.hidden) return;
     const overlay = document.createElement('div');
     overlay.className = 'task-coach';
@@ -1750,10 +1750,10 @@
     overlay.innerHTML = '<div class="coach-shade"></div><div class="coach-tip" role="group" aria-label="任务功能引导"><button type="button" class="coach-close" aria-label="关闭引导">×</button><p role="status"></p><div class="coach-footer"><span class="coach-progress"></span><button type="button" class="coach-prev" hidden>上一步</button><button type="button" class="coach-next"></button></div></div>';
     screen.append(overlay);
     const tip = overlay.querySelector('.coach-tip');
-    const total = card ? 2 : 1;
+    const total = more ? 2 : 1;
     const hasNext = guideStep + 1 < total;
     const message = guideStep
-      ? (clean ? '长按任务卡片，可编辑、复制或删除任务' : '长按定时任务卡片，可编辑或删除任务')
+      ? (clean ? '点击「…」，可编辑、复制或删除任务' : '点击「…」，可编辑或删除任务')
       : (clean ? '在这里，新建清洁任务' : '在这里，新建定时任务');
     tip.querySelector('p').textContent = message;
     tip.querySelector('.coach-progress').textContent = (guideStep + 1) + ' / ' + total;
@@ -1779,8 +1779,8 @@
       const left = (box.left-base.left)*scale, top = (box.top-base.top)*scale;
       const width = box.width*scale, height = box.height*scale;
       for(const [key,value] of Object.entries({left,top,width,height})) overlay.style.setProperty('--'+key,value+'px');
-      const anchor = guideStep ? left + Math.min(38, width / 2) : left + width / 2;
-      const align = guideStep ? left : left + width - tip.offsetWidth;
+      const anchor = left + width / 2;
+      const align = left + width - tip.offsetWidth;
       const tipLeft = Math.max(14,Math.min(overlay.clientWidth-tip.offsetWidth-14,align));
       const above = top+height+14+tip.offsetHeight > overlay.clientHeight-14;
       tip.classList.toggle('above',above);
@@ -1788,7 +1788,7 @@
       tip.style.top = (above ? Math.max(12,top-tip.offsetHeight-14) : top+height+14)+'px';
       tip.style.setProperty('--arrow',Math.max(14,Math.min(tip.offsetWidth-22,anchor-tipLeft))+'px');
     }
-    if(guideStep) card.scrollIntoView({block:'nearest'});
+    if(guideStep) target.scrollIntoView({block:'nearest'});
     position();
     requestAnimationFrame(position);
     screen.addEventListener('transitionend',position,{once:true});
@@ -2039,7 +2039,7 @@
         + '" aria-label="' + (fav ? '取消收藏' : '收藏任务') + '" title="' + (fav ? '取消收藏' : '收藏任务') + '">' + ICO_TPL_STAR + '</button>';
       h += '<div class="sw-wrap tpl-wrap' + (picked ? ' sel' : '') + '" data-kind="tpl" data-id="' + t.id + '">'
         + '<div class="sw-body"><span class="sw-check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>'
-        + tplCardHTML(t, {primary:primary, status:statusAction, cloudTag:tkFlt.own === 'fav' && isCloudTask(t), favorite:favorite, cardEdit:!cloudLock && !tkSel.mode}) + '</div></div>';
+        + tplCardHTML(t, {primary:primary, status:statusAction, cloudTag:tkFlt.own === 'fav' && isCloudTask(t), favorite:favorite, more:taskMoreHTML(t,'tpl'), cardEdit:!cloudLock && !tkSel.mode}) + '</div></div>';
     });
     return h;
   }
@@ -2078,7 +2078,7 @@
         + '<div class="sw-body"><span class="sw-check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>'
         + '<div class="tk-card sched-task-card" data-sid="' + task.id + '"'
         + (tkSel.mode ? '' : ' data-card-edit="sch" tabindex="0"') + '>'
-        + '<div class="tpl-schedule">' + schedule + '<div class="sched-card-controls">' + primary + '</div></div>'
+        + '<div class="tpl-schedule">' + schedule + '<div class="sched-card-controls">' + primary + taskMoreHTML(task,'sch') + '</div></div>'
         + '<ol class="sched-clean-list">' + binds.map(function(bind){
           return '<li>' + tplCardHTML(bind, {classes:' sched-clean-card', mapLabel:bind.mapLabel}) + '</li>';
         }).join('') + '</ol></div></div></div>';
@@ -3247,123 +3247,26 @@
       toast('已从队列移除');
     });
   });
-  /* 长按任务卡片松手时不触发编辑。 */
+  function taskMoreHTML(task, kind){
+    if(tkSel.mode) return '';
+    const cloud = kind === 'tpl' && isCloudTask(task);
+    const blocked = taskEditDisabledAttr(task.id, kind);
+    const options = cloud
+      ? '<button type="button" data-ta="cloud-delete" class="danger"' + (pendingDownloads.has(task.id) ? ' disabled' : '') + '>删除任务</button>'
+      : '<button type="button" data-ta="edit"' + blocked + '>编辑任务</button>'
+        + (kind === 'tpl' ? '<button type="button" data-ta="copy">复制任务</button>' : '')
+        + '<button type="button" data-ta="delete" class="danger"' + blocked + '>删除任务</button>';
+    return '<details class="tpl-more"><summary aria-label="更多任务操作"><span aria-hidden="true">···</span></summary>'
+      + '<div class="tpl-menu">' + options + '</div></details>';
+  }
   function closeTaskActions(){
-    const mask = $('#cleanActionMask');
-    mask.classList.remove('on');
-    mask.inert = true;
-    delete mask.dataset.task;
-    delete mask.dataset.kind;
+    $$('.tpl-more[open]').forEach(menu => { menu.open = false; });
   }
-  function openTaskActions(card){
-    if(!card) return;
-    const schedule = card.matches('.sched-task-card');
-    const t = schedule ? SCH.find(task => task.id === card.dataset.sid) : TPL.find(task => task.id === card.dataset.tid);
-    if(!t) return;
-    if(guideScreen === curScreen && guideStep === 1) endTaskGuide();
-    const mask = $('#cleanActionMask');
-    mask.dataset.task = t.id;
-    mask.dataset.kind = schedule ? 'sch' : 'tpl';
-    mask.querySelectorAll('[data-ta]').forEach(button => {
-      const action = button.dataset.ta;
-      button.hidden = schedule ? action !== 'edit' && action !== 'delete' : (action === 'cloud-delete') !== isCloudTask(t);
-      button.setAttribute('aria-disabled', String((action === 'edit' || action === 'delete') && taskEditBlocked(t.id,mask.dataset.kind)));
-      if(action === 'cloud-delete') button.disabled = pendingDownloads.has(t.id);
-    });
-    syncTaskAvailability();
-    const dismiss = mask.querySelector('[data-dismiss]');
-    mask.inert = false;
-    mask.classList.add('on');
-    dismiss.focus({preventScroll:true});
+  function previewTaskAction(card, action){
+    const menu = card.querySelector('.tpl-more');
+    menu.open = true;
+    menu.querySelector('[data-ta="' + action + '"]').click();
   }
-  $('#cleanActionMask').addEventListener('click', function(e){
-    if(e.target === this || e.target.closest('[data-dismiss]')){ closeTaskActions(); return; }
-    const button = e.target.closest('[data-ta]');
-    const tid = this.dataset.task;
-    if(button && this.dataset.kind === 'sch'){
-      if(!requireRobotOnline()) return;
-      if(button.dataset.ta === 'edit'){
-        if(taskEditBlocked(tid, 'sch')){ notifyTaskEditBlocked(); return; }
-        closeTaskActions();
-        editSched(tid);
-      } else if(button.dataset.ta === 'delete'){
-        if(blockRunningDelete([tid], 'sch')) return;
-        closeTaskActions();
-        askConfirm('删除定时任务？', '删除后将无法恢复', '删除', function(){
-          if(!requireRobotOnline() || blockRunningDelete([tid], 'sch')) return;
-          SCH = SCH.filter(task => task.id !== tid);
-          refreshCurrentList(); renderHub(); renderSchedPanel(); toast('定时任务已删除');
-        });
-      }
-      return;
-    }
-    const t = TPL.find(task => task.id === tid);
-    if(!button || !t) return;
-    const a2 = button.dataset.ta;
-      if(a2 === 'cloud-delete'){
-        if(!isCloudTask(t) || pendingDownloads.has(tid)) return;
-        closeTaskActions();
-        askConfirm('删除云端任务？', '将从云端删除“' + t.name + '”，不影响已下载到本机的任务。', '删除', function(){
-          if(tkTab === 'tpl' && isCloudTask(t) && !pendingDownloads.has(tid)) doDeleteIds([tid]);
-        });
-        return;
-      }
-      if(a2 === 'edit' || a2 === 'copy' || a2 === 'delete'){
-        if(a2 === 'delete' && blockRunningDelete([tid], 'tpl')) return;
-        if(a2 === 'edit' && taskEditBlocked(tid, 'tpl')){ notifyTaskEditBlocked(); return; }
-        closeTaskActions();
-        if(a2 === 'edit') editTpl(tid);
-        else if(a2 === 'copy') copyTpl(t);
-        else tkDeleteIds([tid], t.name);
-      }
-  });
-  document.addEventListener('keydown', function(e){
-    if(e.key === 'Escape' && $('#cleanActionMask').classList.contains('on')) closeTaskActions();
-  });
-  var heldTaskCard = null;
-  var tkPress = null;
-  function tkClosableWrap(node){ return node && node.closest ? node.closest('.sw-wrap') : null; }
-  document.addEventListener('pointerdown', function(e){
-    heldTaskCard = null;
-    if(!e.target.closest('.tk-list-host')) return;
-    var wrap = tkClosableWrap(e.target); if(!wrap) return;
-    if(tkSel.mode) return; /* 选择态下不再长按 */
-    /* 日历视图不支持长按选择；只支持列表视图 */
-    if(tkTab === 'sch' && schView === 'cal') return;
-    /* 忽略交互控件 */
-    if(e.target.closest('button, input, summary')) return;
-    tkPress = {wrap:wrap, x:e.clientX, y:e.clientY, t:Date.now(), timer:null, moved:false};
-    tkPress.timer = setTimeout(function(){
-      if(!tkPress || tkPress.moved) return;
-      var card = tkPress.wrap;
-      tkPress = null;
-      heldTaskCard = card;
-      openTaskActions(card.querySelector(card.dataset.kind === 'sch' ? '.sched-task-card' : '[data-tid]'));
-    }, 450);
-  });
-  document.addEventListener('pointermove', function(e){
-    if(!tkPress) return;
-    var dx = e.clientX - tkPress.x, dy = e.clientY - tkPress.y;
-    if(Math.abs(dx) > 10 || Math.abs(dy) > 10){
-      tkPress.moved = true;
-      clearTimeout(tkPress.timer);
-
-    }
-  });
-  document.addEventListener('click', function(e){
-    if(heldTaskCard && e.detail && heldTaskCard.contains(e.target)){
-      e.preventDefault();
-      e.stopImmediatePropagation();
-    }
-    heldTaskCard = null;
-  }, true);
-  function tkEndPress(){
-    if(!tkPress) return;
-    clearTimeout(tkPress.timer);
-    tkPress = null;
-  }
-  document.addEventListener('pointerup', tkEndPress);
-  document.addEventListener('pointercancel', tkEndPress);
 
   $('#tkSearchPop').addEventListener('click', function(e){
     if(e.target.closest('#tkSClear')){
@@ -3512,6 +3415,37 @@
       return;
     }
     var more = e.target.closest('.tpl-more');
+    if(more && e.target.closest('summary')){
+      if(curScreen === guideScreen && guideStep === 1) endTaskGuide();
+      return;
+    }
+    if(more && e.target.closest('[data-ta]')){
+      const action = e.target.closest('[data-ta]').dataset.ta;
+      const wrap = more.closest('.sw-wrap');
+      const schedule = wrap.dataset.kind === 'sch';
+      const id = schedule ? wrap.dataset.ids : wrap.dataset.id;
+      const task = (schedule ? SCH : TPL).find(item => item.id === id);
+      if(!task || !requireRobotOnline()) return;
+      if(action === 'edit' && taskEditBlocked(id, wrap.dataset.kind)){ notifyTaskEditBlocked(); return; }
+      if(action === 'delete' && blockRunningDelete([id], wrap.dataset.kind)) return;
+      more.open = false;
+      more.querySelector('summary').focus({preventScroll:true});
+      if(action === 'edit'){ if(schedule) editSched(id); else editTpl(id); }
+      else if(action === 'copy') copyTpl(task);
+      else if(action === 'cloud-delete'){
+        if(pendingDownloads.has(id)) return;
+        askConfirm('删除云端任务？', '将从云端删除“' + task.name + '”，不影响已下载到本机的任务。', '删除', function(){
+          if(tkTab === 'tpl' && isCloudTask(task) && !pendingDownloads.has(id)) doDeleteIds([id]);
+        });
+      } else if(schedule){
+        askConfirm('删除定时任务？', '删除后将无法恢复', '删除', function(){
+          if(!requireRobotOnline() || blockRunningDelete([id], 'sch')) return;
+          SCH = SCH.filter(item => item.id !== id);
+          refreshCurrentList(); renderHub(); renderSchedPanel(); toast('定时任务已删除');
+        });
+      } else tkDeleteIds([id], task.name);
+      return;
+    }
     var favBtn = e.target.closest('[data-fav]');
     if(favBtn){
       var favRow = e.target.closest('[data-tid]'); if(!favRow) return;
@@ -3591,10 +3525,6 @@
       var sid = srow.getAttribute('data-sid');
       var s = SCH.filter(function(x){ return x.id === sid; })[0]; if(!s) return;
       if(a3 === 'edit' && taskEditBlocked(sid, 'sch')){ notifyTaskEditBlocked(); return; }
-      if(more){
-        more.open = false;
-        more.querySelector('summary').focus();
-      }
       if(a3 === 'sw'){ s.on = !s.on; refreshCurrentList(); renderHub(); renderSchedPanel(); }
       else if(a3 === 'run'){ runTask({...s, src:'sch'}); }
       else if(a3 === 'edit'){ editSched(sid); }
@@ -3608,8 +3538,7 @@
     host.addEventListener('keydown', function(e){
       if(!e.target.matches('[data-card-edit]') || (e.key !== 'Enter' && e.key !== ' ')) return;
       e.preventDefault();
-      if(e.target.dataset.cardEdit === 'sch' && e.key === ' ') openTaskActions(e.target);
-      else e.target.click();
+      e.target.click();
     });
   });
 
@@ -4255,7 +4184,7 @@
         setTplPageFilter('local');
         const rows = $$('#tplList [data-tid]').filter(row => !taskEditBlocked(row.dataset.tid, 'tpl'));
         const row = rows.find(row => row.dataset.tid === 'n1') || rows[0];
-        if(row){ openTaskActions(row); $('#cleanActionMask [data-ta="delete"]').click(); }
+        if(row){ previewTaskAction(row, 'delete'); }
       },
       'clean-edit-running': function(){
         openTplPage(); setTplPageFilter('local');
@@ -4266,8 +4195,7 @@
         var card = $$('#tplList [data-tid]').find(function(row){ return row.dataset.tid === task.id; });
         if(card){
           card.scrollIntoView({block:'nearest'});
-          openTaskActions(card);
-          $('#cleanActionMask [data-ta="edit"]').click();
+          previewTaskAction(card, 'edit');
         }
       },
       'schedule-edit-running': function(){
@@ -4279,8 +4207,7 @@
         var card = $$('#schList [data-sid]').find(function(row){ return row.dataset.sid === task.id; });
         if(card){
           card.scrollIntoView({block:'nearest'});
-          openTaskActions(card);
-          $('#cleanActionMask [data-ta="edit"]').click();
+          previewTaskAction(card, 'edit');
         }
       },
       'clean-delete-running': function(){
@@ -4292,8 +4219,7 @@
         var card = $$('#tplList [data-tid]').find(function(row){ return row.dataset.tid === task.id; });
         if(card){
           card.scrollIntoView({block:'nearest'});
-          openTaskActions(card);
-          $('#cleanActionMask [data-ta="delete"]').click();
+          previewTaskAction(card, 'delete');
         }
       },
       'schedule-delete-running': function(){
@@ -4307,8 +4233,7 @@
         var row = $$('#schList [data-sid]').find(function(row){ return row.dataset.sid === task.id; });
         if(row){
           row.scrollIntoView({block:'nearest'});
-          openTaskActions(row);
-          $('#cleanActionMask [data-ta="delete"]').click();
+          previewTaskAction(row, 'delete');
         }
       },
       'clean-create': function(){ openTplPage(); newTask('normal'); },
