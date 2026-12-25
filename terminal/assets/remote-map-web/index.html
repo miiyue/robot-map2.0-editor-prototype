@@ -60,7 +60,7 @@
     .push-dialog::backdrop{background:#20242d66}
     .push-dialog:is(.push-result-success,.push-result-single-failure){width:min(520px,calc(100% - 32px));height:fit-content}
     :is(.push-result-success,.push-result-single-failure) #pushForm{height:auto;max-height:calc(100dvh - 34px)}
-    .push-dialog [hidden]{display:none!important}
+    #crossClusterContinue[hidden],.push-dialog [hidden]{display:none!important}
     #pushForm{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100%}
     .push-header,.push-footer{display:flex;align-items:center;gap:10px;padding:14px 20px;background:#fff}
     .push-header{justify-content:space-between;border-bottom:1px solid var(--line)}
@@ -173,6 +173,14 @@
     </div>
   </form>
 </dialog>
+<dialog class="session-expired-dialog" id="crossClusterDialog" aria-labelledby="crossClusterTitle" aria-describedby="crossClusterMessage">
+  <h2 id="crossClusterTitle" style="margin:0 0 12px;font-size:18px"></h2>
+  <p id="crossClusterMessage"></p>
+  <div class="session-expired-actions">
+    <button class="btn" id="crossClusterBack" type="button" autofocus>取消</button>
+    <button class="btn primary" id="crossClusterContinue" type="button">继续推送</button>
+  </div>
+</dialog>
 <dialog class="push-dialog" id="pushDialog" aria-labelledby="pushTitle">
   <div class="toast" id="pushToast" role="status"></div>
   <form id="pushForm">
@@ -284,6 +292,15 @@ const pushDeviceCatalog=[
     ['mt1','地下停车场','MT1MAX260909','00:11:22:33:44:89']
   ]}
 ].flatMap(({store,devices})=>devices.map(([model,location,sn,mac])=>({store,location,sn,mac,...deviceModels[model]})));
+// Prototype device registry: the store picker only exposes the current cluster.
+const currentCluster='xx';
+const crossClusterExampleMac='00:11:22:33:44:90';
+const deviceClusters=new Map([
+  ...pushDeviceCatalog.map(device=>[device.mac,currentCluster]),
+  [crossClusterExampleMac,'德国'],
+  ['00:11:22:33:44:91','日本']
+]);
+const crossClusterDialog=document.querySelector('#crossClusterDialog');
 const pushDeviceLimit=10;
 const pushMacClear=document.querySelector('#pushMacClear');
 const pushMacCount=document.querySelector('#pushMacCount');
@@ -503,8 +520,36 @@ document.querySelector('#pushForm').addEventListener('submit',event=>{
     }
     return;
   }
+  if(pushMethod==='mac'){
+    if(targets.some(mac=>!deviceClusters.has(mac))){
+      pushError.textContent='无法确认部分设备的所属集群，请检查 MAC 地址。';
+      pushError.hidden=false;
+      pushMac.focus();
+      return;
+    }
+    const eligible=targets.filter(mac=>deviceClusters.get(mac)===currentCluster);
+    const excluded=targets.length-eligible.length;
+    if(excluded){
+      const proceed=document.querySelector('#crossClusterContinue');
+      document.querySelector('#crossClusterTitle').textContent=eligible.length?'部分设备无法推送':'无法推送地图';
+      document.querySelector('#crossClusterMessage').textContent=
+        `有 ${excluded} 台设备不属于当前集群（${currentCluster}），无法推送。`+
+        (eligible.length?'继续推送将仅推送当前集群内的其他设备。':'');
+      proceed.hidden=!eligible.length;
+      proceed.onclick=eligible.length?()=>{
+        crossClusterDialog.close();
+        startPush(eligible);
+      }:null;
+      crossClusterDialog.showModal();
+      return;
+    }
+  }
   startPush(targets);
 });
+document.querySelector('#crossClusterBack').onclick=()=>{
+  crossClusterDialog.close();
+  pushMac.focus();
+};
 const pushStatus=document.querySelector('#pushStatus');
 const pushProgressHeading=document.querySelector('#pushProgressHeading');
 const pushMapCaption=document.querySelector('#pushMapCaption');
@@ -699,7 +744,7 @@ const pushPreviews={
   'push-failed':{page:'maps',statuses:['failed','failed','failed']},
   'push-offline':{page:'maps',statuses:['success','sending','waiting'],offline:true}
 };
-const scenePages={'login-error':'login','session-expired':'maps','pull-error':'select','import-error':'import','push-map':'maps','map-update':'maps','map-update-error':'maps','map-properties':'editor'};
+const scenePages={'push-cross-cluster':'maps','login-error':'login','session-expired':'maps','pull-error':'select','import-error':'import','push-map':'maps','map-update':'maps','map-update-error':'maps','map-properties':'editor'};
 function go(scene){
   const preview=Object.hasOwn(pushPreviews,scene)?pushPreviews[scene]:undefined;
   const page=preview?.page||scenePages[scene]||scene;
@@ -709,6 +754,7 @@ function go(scene){
     mapUpdateDialog.close();
   }
   const sessionExpired=scene==='session-expired';
+  if(crossClusterDialog.open)crossClusterDialog.close();
   if(pushDialog.open){
     stopPush();
     pushDialog.close();
@@ -720,8 +766,13 @@ function go(scene){
   if(scene==='pull-error')showToast('地图拉取失败，请稍后重试');
   if(scene==='import-error')showToast('地图文件解析失败，请检查文件后重试');
   if(location.hash!=='#/'+scene)location.replace('#/'+scene);
-  if(scene==='push-map'||preview){
+  if(scene==='push-map'||scene==='push-cross-cluster'||preview){
     openPushDialog(page==='editor'?editorMapName.textContent:document.querySelector('#mapRows tr').cells[0].textContent);
+    if(scene==='push-cross-cluster'){
+      pushMac.value=[pushDeviceCatalog[0].mac,crossClusterExampleMac].join('\n');
+      updateDeviceCount();
+      document.querySelector('#pushForm').requestSubmit();
+    }
     if(preview)startPush(pushDeviceCatalog.slice(0,preview.statuses.length).map(device=>device.mac),preview);
   }
   if((scene==='map-update'||scene==='map-update-error')&&!openMapUpdate(mapRows[0],scene==='map-update-error'))return go('maps');
@@ -732,7 +783,7 @@ pushDialog.addEventListener('close',()=>{
   if(pushDialog.open)return;
   stopPush();
   const scene=location.hash.slice(2);
-  if(scene==='push-map')go('maps');
+  if(scene==='push-map'||scene==='push-cross-cluster')go('maps');
   else if(Object.hasOwn(pushPreviews,scene))go(pushPreviews[scene].page);
 });
 document.querySelector('.prototype-nav-link').hidden=parent!==window;
