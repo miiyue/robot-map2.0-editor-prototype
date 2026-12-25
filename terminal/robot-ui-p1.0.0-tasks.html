@@ -940,6 +940,7 @@
     .interaction-note-path{display:flex;align-items:stretch;gap:5px;overflow:hidden}.interaction-note-path-step{display:flex;min-width:0;flex:1;align-items:center;justify-content:center;padding:8px 4px;border:1px solid #e1e7ee;border-radius:8px;background:#fff;color:#344050;font-size:10px;line-height:1.3;font-weight:650;text-align:center}.interaction-note-path.new{gap:3px}.interaction-note-path.new .interaction-note-path-step{flex-direction:column;gap:3px;padding:7px 2px;white-space:nowrap;font-size:9px}.interaction-note-path.new .interaction-note-path-step:nth-of-type(3){flex-grow:1.25}.interaction-note-path.new .interaction-note-path-step:nth-of-type(4){flex-grow:.8}.interaction-note-path.new .interaction-note-path-step b,.interaction-note-path.new .interaction-note-path-step span{display:block;white-space:nowrap}.interaction-note-path.new .interaction-note-path-step b{color:#0879f9;font-size:10px}.interaction-note-path-arrow{display:grid;place-items:center;flex:0 0 10px;color:#9aa6b4;font-size:14px;font-style:normal}.interaction-note-path.new .interaction-note-path-arrow{flex-basis:6px;font-size:12px}.interaction-note-zones{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.interaction-note-zone{display:flex;min-width:0;flex-direction:column;gap:2px;padding:7px 6px;border:1px solid #e1e7ee;border-radius:7px;background:#fff;text-align:center}.interaction-note-zone b{color:#344050;font-size:12px}.interaction-note-zone small{color:#8a95a3;font-size:11px;line-height:1.3}.interaction-note-chips{display:flex;flex-wrap:wrap;gap:6px}.interaction-note-chip{display:inline-flex;align-items:center;gap:4px;padding:5px 7px;border-radius:7px;background:#fff;border:1px solid #e1e7ee;color:#5f6a78;font-size:12px;line-height:1.3}.interaction-note-chip b{color:#0879f9}.interaction-note-stack{display:grid;gap:6px}.interaction-note-row{display:grid;grid-template-columns:54px minmax(0,1fr);gap:8px;align-items:start}.interaction-note-row b{color:#344050;font-size:12px}.interaction-note-row span{color:#6f7987;font-size:12px;line-height:1.45}
   </style>
 <link rel="stylesheet" href="assets/p1-machine/timer.css?v=20261218p1"><script src="assets/p1-machine/timer.js?v=20261218p3"></script>
+<link rel="stylesheet" href="assets/p1-machine/model-update.css"><script src="assets/p1-machine/model-update.js"></script>
 </head>
 <body>
 <section class="prototype-library" data-prototype-library>
@@ -956,7 +957,7 @@
                 <div class="requirement-list-copy"><h3>远程创建和编辑任务</h3></div>
                 <nav class="requirement-endpoints" aria-label="远程创建和编辑任务涉及端">
                   <a class="requirement-endpoint-link" target="_blank" rel="noopener noreferrer" href="assets/pudulink-remote-tasks/index.html?v=20261223schedule1"><strong>PuduLink 端</strong><span class="requirement-endpoint-summary">（清洁任务、定时任务）</span><span class="requirement-endpoint-arrow">›</span></a>
-                  <a class="requirement-endpoint-link" target="_blank" rel="noopener noreferrer" href="robot-ui-p1.0.0-tasks.html?v=20261218p1#/machine/task-list?view=requirement&amp;requirement=task-create"><strong>机器端</strong><span class="requirement-endpoint-summary">（任务管理、定时任务、用户权限管理）</span><span class="requirement-endpoint-arrow">›</span></a>
+                  <a class="requirement-endpoint-link" target="_blank" rel="noopener noreferrer" href="robot-ui-p1.0.0-tasks.html?v=20261225version#/machine/task-list?view=requirement&amp;requirement=task-create"><strong>机器端</strong><span class="requirement-endpoint-summary">（任务管理、定时任务、用户权限管理、版本升级）</span><span class="requirement-endpoint-arrow">›</span></a>
                 </nav>
               </article>
             </div></div>
@@ -1230,7 +1231,8 @@
       </footer>
     </section>
   </div>
-  <header class="topbar"><button class="back" aria-label="返回">‹</button><span class="back-label">返回</span></header>
+  <div id="p1-model-dialog" hidden></div>
+  <header class="topbar"><button class="back" aria-label="返回">‹</button><span class="back-label">返回</span><button type="button" class="model-status" data-model-action="details" hidden></button></header>
   <div class="body">
     <aside class="sidebar">
       <button class="nav" data-page="tasks"><span class="ico">▣</span><span>任务管理</span></button>
@@ -2000,7 +2002,29 @@
         <section class="account-subpage" data-account-subpage="user-password"><div class="account-subhead"><button data-account-back>‹</button><span>修改用户密码</span></div><article class="card password-form"><label class="field">新密码<input class="password-input" type="password" placeholder="请输入新密码"></label><label class="field" style="display:block;margin-top:18px">确认新密码<input class="password-input" type="password" placeholder="请再次输入新密码"></label><button class="account-save">确定</button></article></section>
       </div>
       <div id="time" class="view"><div class="section-label">时间设置</div><article class="card"><div class="field">日期和时间</div><div class="field-desc">2026/10/13 10:46:33</div><div class="rule"></div><div class="field">时区</div><div class="field-desc">(UTC+08:00) 重庆-中国</div></article><div class="section-label">勿扰时间段</div><article class="card"><div class="field-desc">勿扰时间段内，机器人不会主动执行任何移动行为，包括清洁任务、返航和充电。</div><button class="pill" style="margin-top:18px">添加勿扰时间段</button></article></div>
-      <div id="version" class="view"><div class="section-label">软件更新</div><article class="card"><div class="field">当前软件版本</div><div class="field-desc">SC5.32.39.2609161909-cc1</div><div class="rule"></div><div class="field">当前算法版本</div><div class="field-desc">SC0.0.0.0@master</div><div class="rule"></div><div class="field">当前固件版本</div><div class="field-desc">pd.core.cduct.rk3588s.20250506.145 userdebug-release-keys</div><div class="rule"></div><div class="row"><div class="field">检查更新</div><span class="more">›</span></div></article><div class="section-label">工作站固件更新</div><article class="card"><div class="row"><div><div class="field">检查固件</div><div class="field-desc">最近连接过：MAC: E8:31:CD:9F:74:CA　版本号: 3.1.9</div></div><span class="more">›</span></div></article></div>
+      <div id="version" class="view"><div class="section-label">软件更新</div><article class="card"><div class="field">当前软件版本</div><div class="field-desc">SC5.32.39.2609161909-cc1</div><div class="rule"></div><div class="field">当前算法版本</div><div class="field-desc">SC0.0.0.0@master</div><div class="rule"></div><div class="field">当前固件版本</div><div class="field-desc">pd.core.cduct.rk3588s.20250506.145 userdebug-release-keys</div><div class="rule"></div><div class="row"><div class="field">检查更新</div><span class="more">›</span></div></article><button class="model-entry" data-model-action="models">AI模型<span class="model-count">2</span><span class="more">›</span></button><div class="section-label">工作站固件更新</div><article class="card"><div class="field">检查固件</div></article>
+        <div class="section-label app-download-heading">App 下载与绑定</div>
+        <article class="card app-download">
+          <h3 class="app-step"><span>1.</span> 下载 PUDU Link App 或打开微信小程序</h3>
+          <div class="app-download-codes">
+            <figure><img src="assets/p1-machine/app-ios.png" width="156" height="156" alt="iOS 下载二维码"><figcaption>iOS</figcaption></figure>
+            <figure><img src="assets/p1-machine/app-android.png" width="156" height="156" alt="Android 下载二维码"><figcaption>Android</figcaption></figure>
+            <figure><img src="assets/p1-machine/app-wechat.png" width="156" height="156" alt="微信小程序码"><figcaption>微信小程序</figcaption></figure>
+          </div>
+          <div class="rule"></div>
+          <h3 class="app-step"><span>2.</span> 注册账号</h3>
+          <div class="app-registration">
+            <img src="assets/p1-machine/app-registration.png" width="156" height="156" alt="账号注册二维码">
+            <div>
+              <div class="field-desc">扫描左侧二维码或输入下方授权码，注册账号。</div>
+              <div class="registration-code"><span>授权码</span><strong>PXEC-BQ2W-95LP</strong></div>
+            </div>
+          </div>
+          <div class="rule"></div>
+          <div class="field">APP特有功能</div>
+          <div class="field-desc">支持机器人状态实时监控、清洁任务远程操控、异常情况实时推送以及机器人问题快速反馈，实现门店与机器人一体化管理，还有更多功能等你探索。</div>
+        </article></div>
+      <div id="p1-models" class="view"></div>
       <div id="debug" class="view"><div class="section-label">机器人高级设置</div><article class="card"><div class="field-desc">非专业人员指导下请勿操作</div><div class="rule"></div><div class="field">调试　›</div></article></div>
       <div id="home" class="view home-view"><img class="home-reference" src="figma-home-frame-clean.png" alt="Figma 首页画板"><div class="home-bottom-fill" aria-hidden="true"></div><div class="home-hide-ai" aria-hidden="true"></div><button class="home-hotspot home-settings-hotspot" data-home-open-settings aria-label="打开设置"></button><button class="home-hotspot home-tile-cruise" aria-label="自动巡检清洁"></button><button class="home-hotspot home-tile-schedule" aria-label="定时清洁"></button><button class="home-hotspot home-tile-auto" aria-label="自动清洁"></button><button class="home-hotspot home-tile-manual" aria-label="手动清洁"></button><button class="home-hotspot home-footer-maintain" aria-label="日常保养"></button><button class="home-hotspot home-footer-charge" aria-label="充电"></button><button class="home-hotspot home-footer-return" aria-label="返航"></button><button class="home-hotspot home-footer-more" aria-label="更多"></button></div>
     </section>
@@ -2035,6 +2059,7 @@
   machineStandalonePages.push({page:'home',scene:'settings-home',label:'首页'});
   const machineStandaloneByScene=new Map(machineStandalonePages.map(page=>[page.scene,page]));
   function openMachineModule(page){
+    if(page==='version')return goToTaskScene('settings-version');
     const module=machineModuleRoutes[page];
     const scene=sceneFromHash();
     if(page==='voice'&&scene==='voice-peripherals-settings'){
@@ -2672,7 +2697,9 @@
   document.querySelector('[data-lock-time]').addEventListener('click',()=>document.querySelector('[data-lock-menu]').classList.toggle('open'));
   document.querySelectorAll('[data-lock-menu] button').forEach(option=>option.addEventListener('click',()=>{document.querySelector('[data-lock-time]').textContent=option.textContent;document.querySelector('[data-lock-menu]').classList.remove('open');}));
   document.querySelector('.back').addEventListener('click',()=>{
-    if(['voice-music-library','voice-audio-delete-in-use'].includes(sceneFromHash()))location.hash='#/machine/voice-playback-settings?view=requirement&requirement=voice-display';
+    if(sceneFromHash()==='ai-network')goToTaskScene('ai-models');
+    else if(sceneFromHash()?.startsWith('ai-'))goToTaskScene('settings-version');
+    else if(['voice-music-library','voice-audio-delete-in-use'].includes(sceneFromHash()))location.hash='#/machine/voice-playback-settings?view=requirement&requirement=voice-display';
     else if(sceneFromHash()==='voice-peripherals-settings')returnFromVoicePeripherals();
     else if(['voice-playback-settings','voice-screen-settings','voice-animation-settings'].includes(sceneFromHash()))openMachineModule('voice');
     else openMachineModule('home');
@@ -6114,6 +6141,7 @@
       ['操作结果','「继续保存」：再次尝试保存；失败则返回保存失败弹窗，成功则进入正常流程：保存地图 → 初始化地图 → 建图完成。<br>「放弃保存」：丢弃本次建图结果并返回地图列表，无法恢复。']
     ]
   };
+  const modelReviewItems=exception=>machineModels.pages.filter(page=>Boolean(page[3])===exception).map(([scene,label])=>({group:'版本升级',scene,label,requirement:['task-create','settings-version']}));
   const reviewSceneGroups={
     normal:[
       {group:'设置',scene:'clean-settings',label:'清洁设置',requirement:'clean-settings'},
@@ -6128,9 +6156,10 @@
       {group:'设置',scene:'voice-animation-settings',label:'动画',requirement:'voice-display'},
       {group:'设置',scene:'voice-peripherals-settings',label:'灯光与外设设备',requirement:'voice-display'},
       {group:'设置',scene:'voice-music-import',label:'扫码导入音乐',requirement:'voice-display'},
-      ...machineStandalonePages.map(({scene,label})=>({group:'机身',scene,label,requirement:scene})),
+      ...machineStandalonePages.filter(item=>item.page!=='version').map(({scene,label})=>({group:'机身',scene,label,requirement:scene})),
       {group:'任务管理',scene:'task-list',label:'任务列表',requirement:'task-create'},
       ...Object.entries(machineTimer.pages).map(([key,[label]])=>({group:'定时清洁',scene:'task-timer-'+key,label,requirement:'task-create'})),
+      ...modelReviewItems(false),
       {group:'外部导航',scene:'map-settings',label:'设置 · 地图',requirement:['auto-mapping','map2']},
       {group:'功能设置',scene:'advanced-settings',label:'高级设置',requirement:'auto-mapping'},
       {group:'入口',scene:'map2-upgrade',label:'更新提示',requirement:'map2'},{group:'入口',scene:'map-list',label:'地图列表',requirement:['auto-mapping','map2']},{group:'入口',scene:'map-editor-version',label:'元素编辑方式',requirement:'map2',hideInNav:true},{group:'入口',scene:'map-list-custom',label:'地图自定义排序',requirement:'map2'},{group:'入口',scene:'map-card-more',label:'地图更多操作',requirement:'map2'},{group:'入口',scene:'map-copy-confirm',label:'复制地图 · 有切换点',requirement:'map2'},{group:'入口',scene:'map-copy-info',label:'复制地图 · 无切换点',requirement:'map2'},{group:'参数配置',scene:'basic-info',label:'基本信息',requirement:['auto-mapping','map2']},{group:'参数配置',scene:'mode',label:'选择建图模式',requirement:'auto-mapping'},
@@ -6158,6 +6187,7 @@
       {group:'地图编辑',scene:'map-run-guide',label:'快速贴边跑测引导',requirement:'map2',hideInNav:true}
     ],
     exception:[
+      ...modelReviewItems(true),
       {group:'建图前',scene:'precheck-min-battery',label:'不满足建图最低电量',requirement:'auto-mapping'},{group:'建图前',scene:'precheck-battery',label:'不满足自动建图电量',requirement:'auto-mapping'},{group:'建图前',scene:'precheck-storage',label:'存储空间不足',requirement:'auto-mapping'},{group:'建图前',scene:'dnd-confirm',label:'勿扰时间段（本期不做）',requirement:'auto-mapping'},
       {group:'建图中',scene:'paused-moved',label:'暂停时位置移动',requirement:'auto-mapping'},{group:'建图中',scene:'running-emergency-stop',label:'急停',requirement:'auto-mapping'},{group:'建图中',scene:'running-location-error',label:'定位异常',requirement:'auto-mapping'},{group:'建图中',scene:'completed-duration',label:'达到限定建图时长',requirement:'auto-mapping'},{group:'建图中',scene:'completed-low-battery',label:'电量不足结束',requirement:'auto-mapping'},{group:'建图中',scene:'completed-storage',label:'存储空间不足结束',requirement:'auto-mapping'},{group:'建图中',scene:'completed-dnd',label:'进入勿扰时间段',requirement:'auto-mapping'},
       {group:'返回途中',scene:'return-blocked',label:'返航路径受阻',requirement:'auto-mapping'},{group:'返回途中',scene:'return-location-error',label:'返回初始点途中定位异常',requirement:'auto-mapping'},{group:'返回途中',scene:'return-low-battery',label:'返回初始点途中电量过低',requirement:'auto-mapping'},
@@ -6234,11 +6264,14 @@
   };
   const moveReviewScene=offset=>{
     const items=getReviewSceneItems(activeReviewFlow),index=items.findIndex(item=>item.scene===currentReviewScene),target=items[index+offset];
-    if(target)goToScene(target.scene);
+    if(target){
+      if(target.group==='版本升级')navigateReviewScene(target.scene);
+      else goToScene(target.scene);
+    }
   };
   const isAccountPermissionScene=scene=>scene==='account-permissions'||scene==='account-permissions-empty';
   const voiceScenes=new Set(['voice-display','voice-warning-audio-uploaded','voice-warning-audio-delete-in-use','voice-display-plan-two','voice-playback-settings','voice-music-library','voice-audio-delete-in-use','voice-screen-settings','voice-animation-settings','voice-peripherals-settings','voice-music-import']);
-  const isMachineScene=scene=>isAccountPermissionScene(scene)||machineStandaloneByScene.has(scene)||['map-settings','clean-settings'].includes(scene)||voiceScenes.has(scene)||scene.startsWith('task-');
+  const isMachineScene=scene=>scene.startsWith('ai-')||isAccountPermissionScene(scene)||machineStandaloneByScene.has(scene)||['map-settings','clean-settings'].includes(scene)||voiceScenes.has(scene)||scene.startsWith('task-');
   const navigateReviewScene=scene=>{if(isMachineScene(scene))location.hash=`#/machine/${scene}${reviewRouteQuery()}`;else goToScene(scene);};
   reviewPrev.addEventListener('click',()=>moveReviewScene(-1));reviewNext.addEventListener('click',()=>moveReviewScene(1));
   reviewFlowTabs.forEach(button=>button.addEventListener('click',()=>{const targetFlow=button.dataset.reviewFlowTab,targetItems=getReviewSceneItems(targetFlow);if(targetFlow===activeReviewFlow)return;reviewSearch.value='';if(isAccountPermissionScene(currentReviewScene)){navigateReviewScene(targetFlow==='normal'?'account-permissions':'account-permissions-empty');return;}if(targetItems.length){navigateReviewScene(targetItems[0].scene);return;}activeReviewFlow=targetFlow;reviewBreadcrumb.innerHTML='<span>建图 2.0</span><span>异常与中断</span><span>暂未添加页面</span>';reviewPrev.disabled=true;reviewNext.disabled=true;renderReviewTree();}));
@@ -6249,6 +6282,12 @@
     const items=configuredItems.length?configuredItems:[['','已有信息足够，不赘述']];
     reviewStage?.classList.remove('no-interaction-notes');
     document.querySelector('[data-interaction-note-list]').innerHTML=items.map(([title,copy])=>`<article class="interaction-note-item">${title?`<h3>${title}</h3>`:''}<p>${copy}</p></article>`).join('');
+    if(scene==='ai-network'){
+      const recover=document.createElement('button');
+      recover.className='pill';recover.textContent='模拟网络恢复';
+      recover.onclick=()=>{machineModels.connection(true);goToTaskScene('ai-models')};
+      document.querySelector('[data-interaction-note-list] article').append(recover);
+    }
     renderReviewSceneSelect(scene);
     if(location.hash.startsWith('#/auto-mapping/'))lastMapToolHash=location.hash;
     if(scene==='map-list'&&mapBackgroundNoticePending){
@@ -6368,6 +6407,8 @@
   }
   document.querySelector('.home-tile-schedule').addEventListener('click',()=>goToTaskScene('task-timer-week'));
   for(const [key,[label,copy]] of Object.entries(machineTimer.pages)) interactionNoteData['task-timer-'+key]=Array.isArray(copy)?copy:[[label,copy]];
+  machineModels.init(goToTaskScene,showToast);
+  for(const [scene,title,note] of machineModels.pages)interactionNoteData[scene]=[[title,note]];
   const openPrototypeScene=scene=>{
     if(scene==='manual-completed'){
       scene='map2-elements';
@@ -6389,7 +6430,9 @@
     if(taskMapConnection.classList.contains('open'))toggleTaskMapConnection(false,false);
     document.body.classList.remove('pudulink-open');document.body.classList.add('prototype-open');clearPrototypeScene();returnInProgress=false;
     document.getElementById('p1timer')?.remove();
-    if(scene.startsWith('task-timer-')){
+    machineModels.closeDialog();
+    if(scene==='settings-version'||scene.startsWith('ai-'))machineModels.open(scene);
+    else if(scene.startsWith('task-timer-')){
       const app=document.querySelector('.app');
       app.classList.remove('map-mode');app.classList.add('home-mode');
       if(scene==='task-timer-home') document.getElementById('home').classList.add('active');

@@ -1,0 +1,51 @@
+.model-entry,.model-banner,.model-card {background:#fff;border:0;border-radius:10px}
+.model-entry {display:flex;align-items:center;gap:14px;width:100%;min-height:74px;padding:16px 24px;margin:12px 0 30px;text-align:left;font:inherit;font-size:24px;color:#555e69;cursor:pointer}
+.model-entry .more {margin-left:0}
+.model-count {margin-left:auto;min-width:36px;height:36px;line-height:36px;text-align:center;background:#ee2846;color:white;border-radius:18px;font-size:22px}
+.model-count[hidden]+.more {margin-left:auto}
+#p1-models {font-size:24px}
+#p1-models button,.model-status,#p1-model-dialog button {font:inherit;cursor:pointer}
+#p1-models h3 {font-size:22px;font-weight:400;color:#727b85;margin:30px 20px 14px}
+#p1-models .model-back {padding:0 0 16px;border:0;background:none;font-size:24px;color:inherit}
+.model-banner {display:flex;align-items:center;gap:12px;padding:15px 18px;min-height:68px}
+.model-banner span {font-size:18px;color:#565e68;background:#eff1f4;padding:4px 10px;border-radius:5px}
+.model-banner small {font-size:17px;color:#a74914}
+.model-banner button,.model-status {border:0;background:none;color:#006bff}
+.model-banner button {margin-left:auto;padding:6px 12px;font-weight:600!important}
+.model-card {margin-bottom:12px;padding:20px 24px}
+.model-version {font-size:21px;line-height:1.45;color:#79818a;margin-top:4px;overflow-wrap:anywhere}
+.model-version span {color:#0673ff}
+.model-card details {border-top:1px solid #e2e6ea;margin-top:18px;padding-top:13px;font-size:20px;color:#626e79}
+.model-card summary {cursor:pointer;list-style:none}
+.model-card summary::-webkit-details-marker {display:none}
+.model-card summary::after {content:'⌄';margin-left:10px}
+.model-card details[open] summary::after {content:'⌃'}
+.model-card details p {margin:10px 0 0;color:#404953}
+#p1-models .model-check {display:block;margin:20px auto 0;padding:10px 37px;border:2px solid #0877ff;border-radius:8px;color:#0877ff;background:transparent}
+.topbar .model-status {margin-left:auto;font-size:22px;font-weight:600}
+#p1-model-dialog {position:absolute;inset:0;z-index:210;display:grid;place-items:center;background:#0007}
+#p1-model-dialog[hidden],.model-status[hidden],.model-count[hidden] {display:none}
+#p1-model-dialog section {width:620px;max-width:90%;background:#f4f5f7;color:#192134;border-radius:8px;text-align:center;overflow:hidden}
+#p1-model-dialog h2 {margin:0;border-bottom:1px solid #d3d7dd;padding:18px;font-size:24px}
+.model-dialog-body {min-height:190px;display:grid;align-content:center;justify-items:center}
+.model-dialog-body strong {font-size:30px}
+.model-dialog-body output {font-size:86px;line-height:1.2}
+.model-dialog-body p {font-size:22px;margin:10px 0;color:#606b78}
+#p1-model-dialog footer {display:flex;gap:30px;padding:22px 40px}
+#p1-model-dialog button {flex:1;min-height:58px;border:0;border-radius:6px;background:#34445e;color:white;font-size:23px;font-weight:600}
+#p1-model-dialog button.model-danger {background:#e92141}
+#p1-model-dialog section:has([data-model-action="network"]) button {background:#006cff}
+#version .app-download-heading {margin-top:24px}
+.app-download {--step-indent:30px;--qr-size:156px;--qr-gap:24px}
+.app-download-codes,.app-registration {margin-inline-start:var(--step-indent)}
+.app-download-codes {display:grid;grid-template-columns:repeat(3,minmax(0,var(--qr-size)));justify-content:start;gap:var(--qr-gap);text-align:center}
+.app-download-codes figure {margin:0}
+.app-download-codes img,.app-registration img {display:block;width:var(--qr-size);max-width:100%;height:auto}
+.app-download-codes figcaption {margin-top:4px;font-size:20px}
+.app-download .app-step {display:grid;grid-template-columns:var(--step-indent) 1fr;margin:0 0 8px;font-size:24px;font-weight:600}
+.app-download > .rule {margin:12px 0}
+.app-registration {display:grid;grid-template-columns:var(--qr-size) minmax(0,1fr);align-items:center;gap:var(--qr-gap)}
+.app-registration .field-desc {margin:0;color:#555e69;font-size:20px;line-height:1.4}
+.registration-code {display:flex;align-items:baseline;flex-wrap:wrap;gap:10px;margin:8px 0 0}
+.registration-code span {font-size:20px;color:#606b78}
+.registration-code strong {font:600 30px/1.25 ui-monospace,Menlo,monospace;letter-spacing:1px;color:#202b3d}
