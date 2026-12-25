@@ -1730,6 +1730,70 @@
     body.innerHTML = '<div id="tkList"></div>';
     renderTkList('tkList');
   }
+  let guideScreen = '';
+  let guideStep = 0;
+  function endTaskGuide(){
+    guideStep = 2;
+    $('.task-coach')?.remove();
+  }
+  function renderTaskHint(){
+    $('.task-coach')?.remove();
+    if(!guideScreen || guideScreen !== curScreen || guideStep > 1 || !taskOnline()) return;
+    const screen = document.getElementById(curScreen);
+    const clean = curScreen === 'sTplList';
+    const card = screen.querySelector('.sw-wrap');
+    const target = guideStep ? card : $(clean ? '#tplPageAdd' : '#schPageAdd');
+    if(!target || target.hidden) return;
+    const overlay = document.createElement('div');
+    overlay.className = 'task-coach';
+    overlay.dataset.step = guideStep;
+    overlay.innerHTML = '<div class="coach-shade"></div><div class="coach-tip" role="group" aria-label="任务功能引导"><button type="button" class="coach-close" aria-label="关闭引导">×</button><p role="status"></p><div class="coach-footer"><span class="coach-progress"></span><button type="button" class="coach-prev" hidden>上一步</button><button type="button" class="coach-next"></button></div></div>';
+    screen.append(overlay);
+    const tip = overlay.querySelector('.coach-tip');
+    const total = card ? 2 : 1;
+    const hasNext = guideStep + 1 < total;
+    const message = guideStep
+      ? (clean ? '长按任务卡片，可编辑、复制或删除任务' : '长按定时任务卡片，可编辑或删除任务')
+      : (clean ? '在这里，新建清洁任务' : '在这里，新建定时任务');
+    tip.querySelector('p').textContent = message;
+    tip.querySelector('.coach-progress').textContent = (guideStep + 1) + ' / ' + total;
+    tip.querySelector('.coach-close').onclick = endTaskGuide;
+    const prev = tip.querySelector('.coach-prev');
+    prev.hidden = guideStep === 0;
+    prev.onclick = () => {
+      guideStep = 0;
+      renderTaskHint();
+    };
+    const next = tip.querySelector('.coach-next');
+    next.textContent = hasNext ? '下一步' : '知道了';
+    next.onclick = () => {
+      if (!hasNext) return endTaskGuide();
+      guideStep = 1;
+      renderTaskHint();
+    };
+    function position(){
+      if(!overlay.isConnected) return;
+      const base = overlay.getBoundingClientRect(), box = target.getBoundingClientRect();
+      if(!base.width) return;
+      const scale = overlay.offsetWidth / base.width;
+      const left = (box.left-base.left)*scale, top = (box.top-base.top)*scale;
+      const width = box.width*scale, height = box.height*scale;
+      for(const [key,value] of Object.entries({left,top,width,height})) overlay.style.setProperty('--'+key,value+'px');
+      const anchor = guideStep ? left + Math.min(38, width / 2) : left + width / 2;
+      const align = guideStep ? left : left + width - tip.offsetWidth;
+      const tipLeft = Math.max(14,Math.min(overlay.clientWidth-tip.offsetWidth-14,align));
+      const above = top+height+14+tip.offsetHeight > overlay.clientHeight-14;
+      tip.classList.toggle('above',above);
+      tip.style.left = tipLeft+'px';
+      tip.style.top = (above ? Math.max(12,top-tip.offsetHeight-14) : top+height+14)+'px';
+      tip.style.setProperty('--arrow',Math.max(14,Math.min(tip.offsetWidth-22,anchor-tipLeft))+'px');
+    }
+    if(guideStep) card.scrollIntoView({block:'nearest'});
+    position();
+    requestAnimationFrame(position);
+    screen.addEventListener('transitionend',position,{once:true});
+  }
+  window.addEventListener('resize',()=>{ if($('.task-coach')) renderTaskHint(); });
   function renderTkList(host){
     var el = document.getElementById(host || tkHost); if(!el) return;
     if(tkTab === 'sch'){
@@ -1752,6 +1816,7 @@
     syncTaskAvailability();
     el.classList.toggle('sel-mode', tkSel.mode && (tkTab === 'tpl' || tkTab === 'sch'));
     tkRefreshSelBar();
+    renderTaskHint();
   }
   /* 在独立列表页里操作后，只刷新当前页，不跳回任务中心 */
   function refreshCurrentList(){
@@ -1948,12 +2013,9 @@
         + '<button data-own="fav" class="' + (tkFlt.own === 'fav' ? 'on' : '') + '">收藏任务<span class="n">' + nFav + '</span></button>'
         + '</div>';
     }
-    var ownNote = tkFlt.own === 'shared'
-      ? '同门店创建的清洁任务自动上传至云端，下载后可在本机任务中使用。'
-      : (tkFlt.own === 'local'
-        ? '若机器人端删除了任务，该列表也会同步删除'
-        : '');
-    if(ownNote) h += '<div class="tk-flt-note">' + ownNote + '</div>';
+    if(tkFlt.own === 'shared'){
+      h += '<div class="tk-flt-note">同门店创建的清洁任务自动上传至云端，下载后可在本机任务中使用。</div>';
+    }
     var counts = {local:nLocal, shared:nShared, fav:nFav};
     if(!list.length){
       var emptyLabel = counts[tkFlt.own] ? '未找到匹配的任务' : (tkFlt.own === 'shared' ? '暂无可下载的任务' : '暂无任务');
@@ -3198,11 +3260,10 @@
     const schedule = card.matches('.sched-task-card');
     const t = schedule ? SCH.find(task => task.id === card.dataset.sid) : TPL.find(task => task.id === card.dataset.tid);
     if(!t) return;
+    if(guideScreen === curScreen && guideStep === 1) endTaskGuide();
     const mask = $('#cleanActionMask');
     mask.dataset.task = t.id;
     mask.dataset.kind = schedule ? 'sch' : 'tpl';
-    $('#cleanActionIcon').replaceChildren(card.querySelector('.tpl-ico svg').cloneNode(true));
-    $('#cleanActionTitle').textContent = schedule ? t.time + ' · ' + schedTaskNames(t) : t.name;
     mask.querySelectorAll('[data-ta]').forEach(button => {
       const action = button.dataset.ta;
       button.hidden = schedule ? action !== 'edit' && action !== 'delete' : (action === 'cloud-delete') !== isCloudTask(t);
@@ -3210,9 +3271,10 @@
       if(action === 'cloud-delete') button.disabled = pendingDownloads.has(t.id);
     });
     syncTaskAvailability();
+    const dismiss = mask.querySelector('[data-dismiss]');
     mask.inert = false;
     mask.classList.add('on');
-    mask.querySelector('[data-dismiss]').focus({preventScroll:true});
+    dismiss.focus({preventScroll:true});
   }
   $('#cleanActionMask').addEventListener('click', function(e){
     if(e.target === this || e.target.closest('[data-dismiss]')){ closeTaskActions(); return; }
@@ -3813,11 +3875,13 @@
   function only(id){
     closeTaskActions();
     if(curScreen === 'sPinVideo' && id !== 'sPinVideo') clearInterval(pinVideoTimer);
+    if(curScreen === guideScreen && id !== guideScreen) guideScreen = '';
     curScreen = id;
     SCREENS.forEach(function(x){
       var el = document.getElementById(x);
       if(el) el.classList.toggle('on', x === id);
     });
+    renderTaskHint();
     notifyReviewScreen();
   }
   function notifyReviewScreen(){
@@ -4151,6 +4215,8 @@
     startTask(taskLabelOf(task), estimate.sqm, estimate.min, estimate.water, task.id, source === 'sch' ? task : null);
   }
   document.addEventListener('pudulink-preview', function(e){
+    guideScreen = e.detail === 'clean-guide' ? 'sTplList' : e.detail === 'schedule-guide' ? 'sSchList' : '';
+    guideStep = 0;
     cancelPendingCopy();
     if(runningPreview){
       const {id, source, before} = runningPreview;
@@ -4173,6 +4239,7 @@
       'devices': function(){ only('sList'); },
       'device-detail': showDetail,
       'pin-task': function(){ $('#dd2NewPin').click(); },
+      'clean-guide': function(){ tkFlt.own = 'local'; openTplPage(); },
       'clean-list': openTplPage,
       'clean-partner-map-missing': function(){
         openTplPage(); setTplPageFilter('shared');
@@ -4250,6 +4317,7 @@
       'clean-area-pick': function(){ openTplPage(); newTask('normal'); openAreaPick('2F'); },
       'clean-map-empty': function(){ openTplPage(); newTask('normal'); openMapList(); },
       'clean-map-unselected': function(){ openTplPage(); newTask('normal'); openMapList(); $('#mlNext').click(); },
+      'schedule-guide': function(){ schView = 'list'; schOnFlt = 'all'; openSchPage(); },
       'schedule-list': function(){ schView = 'list'; openSchPage(); },
       'schedule-calendar': function(){ schView = 'cal'; openSchPage(); },
       'schedule-calendar-option-2': function(){ schView = 'cal'; openSchPage(); },

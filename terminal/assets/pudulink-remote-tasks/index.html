@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PuduLink · 设备详情 · 任务</title><link rel="stylesheet" href="prototype.css?v=20261222tasks1">
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PuduLink · 设备详情 · 任务</title><link rel="stylesheet" href="prototype.css?v=20261225tasks1">
 <link rel="stylesheet" href="review.css?v=20261218p1">
 </head><body>
   <svg width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -33,9 +33,6 @@
       <stop offset="1" stop-color="#0a72ff" stop-opacity="0" data-inspector-id="html:ea32429c:14"></stop>
     </radialGradient>
   
-    <symbol id="clean-score-power" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3a5 5 0 0 1 5 5c0 1.1-.4 2.1-1 3h5a5 5 0 0 1-5 5c-1.1 0-2.1-.4-3-1v6a5 5 0 0 1-5-5c0-1.1.4-2.1 1-3H3a5 5 0 0 1 5-5c1.1 0 2.1.4 3 1V3z"/></symbol>
-    <symbol id="clean-score-speed" viewBox="0 0 24 24"><path fill="currentColor" d="M10 2h9l-4.5 7H21L8 23l2-9H4z"/></symbol>
-    <symbol id="clean-score-quiet" viewBox="0 0 24 24"><path fill="currentColor" d="M3 9h4l7-6v6L5 18H3zm11 5v7l-4-3z"/><path d="M4 21 20 5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></symbol>
   </defs>
 </svg>
 <div class="shell" data-inspector-id="html:ea32429c:15">
@@ -520,14 +517,9 @@
                       <button type="button" class="task-setting-row" data-task-setting="dustbrush" aria-haspopup="dialog"><span class="task-setting-label">滚刷速度</span><span class="task-setting-value"></span><span class="task-setting-arrow" aria-hidden="true">›</span></button>
                     </div>
                     <div class="sp" data-p="spec" style="display:none" data-inspector-id="html:ea32429c:510">
-                      <div class="machine-mode-note">
-                        <div class="machine-score-legend"><svg class="machine-score-icon is-power" aria-hidden="true"><use href="#clean-score-power"/></svg><span>清洁力度：指机器人剥离脏污能力，数值越高剥离能力越强</span></div>
-                        <div class="machine-score-legend"><svg class="machine-score-icon is-speed" aria-hidden="true"><use href="#clean-score-speed"/></svg><span>清洁效率：指单位时间清洁覆盖面积，数值越高覆盖面积越大</span></div>
-                        <div class="machine-score-legend"><svg class="machine-score-icon is-quiet" aria-hidden="true"><use href="#clean-score-quiet"/></svg><span>降噪效果：指机器人清洁时的噪声大小，数值越高噪音越小</span></div>
-                      </div>
                       <div class="spec-cards" id="specCards">
-                      <button type="button" class="scard" data-v="jump"><span class="radio" aria-hidden="true"></span><b>降噪扫吸</b><p>更安静的扫吸模式，适用于硬质地面的轻污渍场景</p><div class="machine-mode-scores"><span class="machine-score"><svg class="machine-score-icon is-power" role="img" aria-label="清洁力度"><use href="#clean-score-power"/></svg>2</span><span class="machine-score"><svg class="machine-score-icon is-speed" role="img" aria-label="清洁效率"><use href="#clean-score-speed"/></svg>3</span><span class="machine-score"><svg class="machine-score-icon is-quiet" role="img" aria-label="降噪效果"><use href="#clean-score-quiet"/></svg>5</span></div></button>
-                      <button type="button" class="scard" data-v="edge"><span class="radio" aria-hidden="true"></span><b>降噪吸尘</b><p>更安静的吸尘模式，适用轻脏污的吸尘场地</p><div class="machine-mode-scores"><span class="machine-score"><svg class="machine-score-icon is-power" role="img" aria-label="清洁力度"><use href="#clean-score-power"/></svg>1</span><span class="machine-score"><svg class="machine-score-icon is-speed" role="img" aria-label="清洁效率"><use href="#clean-score-speed"/></svg>3</span><span class="machine-score"><svg class="machine-score-icon is-quiet" role="img" aria-label="降噪效果"><use href="#clean-score-quiet"/></svg>5</span></div></button>
+                      <button type="button" class="scard" data-v="jump"><span class="radio" aria-hidden="true"></span><b>降噪扫吸</b><p>更安静的扫吸模式，适用于硬质地面的轻污渍场景</p></button>
+                      <button type="button" class="scard" data-v="edge"><span class="radio" aria-hidden="true"></span><b>降噪吸尘</b><p>更安静的吸尘模式，适用于轻脏污的吸尘场地</p></button>
                       </div>
                     </div>
                   </div>
@@ -540,17 +532,12 @@
                       <button type="button" class="task-setting-row" data-task-setting="water" aria-haspopup="dialog"><span class="task-setting-label">下水速度</span><span class="task-setting-value"></span><span class="task-setting-arrow" aria-hidden="true">›</span></button>
                     </div>
                     <div class="sp" data-p="wspec" style="display:none">
-                      <div class="machine-mode-note">
-                        <div class="machine-score-legend"><svg class="machine-score-icon is-power" aria-hidden="true"><use href="#clean-score-power"/></svg><span>清洁力度：指机器人剥离脏污能力，数值越高剥离能力越强</span></div>
-                        <div class="machine-score-legend"><svg class="machine-score-icon is-speed" aria-hidden="true"><use href="#clean-score-speed"/></svg><span>清洁效率：指单位时间清洁覆盖面积，数值越高覆盖面积越大</span></div>
-                        <div class="machine-score-legend"><svg class="machine-score-icon is-quiet" aria-hidden="true"><use href="#clean-score-quiet"/></svg><span>降噪效果：指机器人清洁时的噪声大小，数值越高噪音越小</span></div>
-                      </div>
                       <div class="spec-cards" id="washSpecCards">
-                      <button type="button" class="scard" data-v="strong"><span class="radio" aria-hidden="true"></span><b>强效洗地</b><p>通过加强清洁力度，达到对重脏污强效清洁的效果</p><div class="machine-mode-scores"><span class="machine-score"><svg class="machine-score-icon is-power" role="img" aria-label="清洁力度"><use href="#clean-score-power"/></svg>5</span><span class="machine-score"><svg class="machine-score-icon is-speed" role="img" aria-label="清洁效率"><use href="#clean-score-speed"/></svg>2</span><span class="machine-score"><svg class="machine-score-icon is-quiet" role="img" aria-label="降噪效果"><use href="#clean-score-quiet"/></svg>2</span></div></button>
-                      <button type="button" class="scard" data-v="water"><span class="radio" aria-hidden="true"></span><b>大水量洗地</b><p>适用于易吸水地面进行洗地清洁</p><div class="machine-mode-scores"><span class="machine-score"><svg class="machine-score-icon is-power" role="img" aria-label="清洁力度"><use href="#clean-score-power"/></svg>3</span><span class="machine-score"><svg class="machine-score-icon is-speed" role="img" aria-label="清洁效率"><use href="#clean-score-speed"/></svg>3</span><span class="machine-score"><svg class="machine-score-icon is-quiet" role="img" aria-label="降噪效果"><use href="#clean-score-quiet"/></svg>3</span></div></button>
-                      <button type="button" class="scard" data-v="fast"><span class="radio" aria-hidden="true"></span><b>快速洗地</b><p>适用于需短时间完成洗地任务场景该模式会影响续航时间</p><div class="machine-mode-scores"><span class="machine-score"><svg class="machine-score-icon is-power" role="img" aria-label="清洁力度"><use href="#clean-score-power"/></svg>2</span><span class="machine-score"><svg class="machine-score-icon is-speed" role="img" aria-label="清洁效率"><use href="#clean-score-speed"/></svg>5</span><span class="machine-score"><svg class="machine-score-icon is-quiet" role="img" aria-label="降噪效果"><use href="#clean-score-quiet"/></svg>2</span></div></button>
-                      <button type="button" class="scard" data-v="splash"><span class="radio" aria-hidden="true"></span><b>防弹水洗地</b><p>适用于地面缝隙较大，机器人清洁后，会出现弹水的情况</p><div class="machine-mode-scores"><span class="machine-score"><svg class="machine-score-icon is-power" role="img" aria-label="清洁力度"><use href="#clean-score-power"/></svg>3</span><span class="machine-score"><svg class="machine-score-icon is-speed" role="img" aria-label="清洁效率"><use href="#clean-score-speed"/></svg>3</span><span class="machine-score"><svg class="machine-score-icon is-quiet" role="img" aria-label="降噪效果"><use href="#clean-score-quiet"/></svg>1</span></div></button>
-                      <button type="button" class="scard" data-v="endurance"><span class="radio" aria-hidden="true"></span><b>长续航洗地</b><p>针对瓷砖等地面轻脏污，单次充电时间后，覆盖更大清洁面积</p><div class="machine-mode-scores"><span class="machine-score"><svg class="machine-score-icon is-power" role="img" aria-label="清洁力度"><use href="#clean-score-power"/></svg>2</span><span class="machine-score"><svg class="machine-score-icon is-speed" role="img" aria-label="清洁效率"><use href="#clean-score-speed"/></svg>3</span><span class="machine-score"><svg class="machine-score-icon is-quiet" role="img" aria-label="降噪效果"><use href="#clean-score-quiet"/></svg>4</span></div></button>
+                      <button type="button" class="scard" data-v="strong"><span class="radio" aria-hidden="true"></span><b>强效洗地</b><p>清洁力度更强，适用于脏污较重的地面。</p></button>
+                      <button type="button" class="scard" data-v="water"><span class="radio" aria-hidden="true"></span><b>大水量洗地</b><p>洗地时出水量更大，适用于易吸水的地面，如水泥地板、橡胶地砖。</p></button>
+                      <button type="button" class="scard" data-v="fast"><span class="radio" aria-hidden="true"></span><b>快速洗地</b><p>清洁速度更快，适用于清洁时间有限的场景。续航时间可能缩短。</p></button>
+                      <button type="button" class="scard" data-v="splash"><span class="radio" aria-hidden="true"></span><b>防弹水洗地</b><p>适用于有缝隙的瓷砖地面，清洁时减少出水，防止地面残水。</p></button>
+                      <button type="button" class="scard" data-v="endurance"><span class="radio" aria-hidden="true"></span><b>长续航洗地</b><p>单次充电续航时间更长，适用于轻度脏污的地面。</p></button>
                       </div>
                     </div>
                   </div>
@@ -837,11 +824,7 @@
 
 
           <div class="sheet-mask" id="cleanActionMask" inert>
-            <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="cleanActionTitle">
-              <header class="clean-action-header">
-                <span id="cleanActionIcon" aria-hidden="true"></span>
-                <h2 id="cleanActionTitle"></h2>
-              </header>
+            <section class="sheet" role="dialog" aria-modal="true" aria-label="任务操作">
               <div class="clean-action-options">
                 <button data-ta="edit">编辑任务</button>
                 <button data-ta="copy">复制任务</button>
@@ -1219,6 +1202,6 @@
     <div id="reviewNotes" class="review-note-list"></div>
   </aside>
   </div><!-- /layout -->
-</div><script src="review.js?v=20261223schedule1"></script>
-<script src="prototype.js?v=20261223schedule1"></script>
+</div><script src="review.js?v=20261225tasks1"></script>
+<script src="prototype.js?v=20261225tasks1"></script>
 </body></html>

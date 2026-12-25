@@ -29,6 +29,7 @@
       ]]]],
     ]],
     ['normal', '任务管理', [
+      ['clean-guide', '清洁任务功能引导', [['新建入口', '点击右上角「＋」创建清洁任务。'], ['体验长按', '点击「下一步」后可长按高亮卡片，查看底部操作菜单。点击「知道了」或关闭图标可结束引导。']]],
       ['clean-list', '清洁任务列表', [
         ['分类与搜索', [
           ['切换分类', '点击「本机任务」或「收藏任务」切换列表。分类为空时显示「暂无任务」。'],
@@ -190,6 +191,7 @@
       ]],
     ]],
     ['normal', '定时任务', [
+      ['schedule-guide', '定时任务功能引导', [['新建入口', '点击右上角「＋」创建定时任务。'], ['体验长按', '点击「下一步」后可长按高亮卡片，查看底部操作菜单。点击「知道了」或关闭图标可结束引导。']]],
       ['schedule-list', '定时任务列表', [
         ['列表展示与搜索', [
           ['展示顺序', '按执行时间从早到晚排列。'],
@@ -445,7 +447,7 @@
     ]],
   ];
   const schedulePageOrder = [
-    'schedule-list', 'schedule-calendar', 'schedule-calendar-option-2',
+    'schedule-guide', 'schedule-list', 'schedule-calendar', 'schedule-calendar-option-2',
     'schedule-create', 'schedule-bind', 'schedule-edit',
   ];
   const exceptionPages = [
