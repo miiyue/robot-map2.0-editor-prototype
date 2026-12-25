@@ -533,7 +533,7 @@ document.querySelector('#pushForm').addEventListener('submit',event=>{
       const proceed=document.querySelector('#crossClusterContinue');
       document.querySelector('#crossClusterTitle').textContent=eligible.length?'部分设备无法推送':'无法推送地图';
       document.querySelector('#crossClusterMessage').textContent=
-        `有 ${excluded} 台设备不属于当前集群（${currentCluster}），无法推送。`+
+        `有 x 台设备不属于当前集群（${currentCluster}），无法推送。`+
         (eligible.length?'继续推送将仅推送当前集群内的设备。':'');
       proceed.hidden=!eligible.length;
       proceed.onclick=eligible.length?()=>{
