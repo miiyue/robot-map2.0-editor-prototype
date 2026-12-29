@@ -37,8 +37,8 @@ const callerClean = (() => {
     ['normal', 'caller-offline', '呼叫器列表（LoRa 未注网）', [
       ['本机未注网', [
         '本机暂时无法接收呼叫，列表显示「暂无呼叫器」。',
-        '右上角「连接详情」旁显示红色圆圈感叹号。',
-        '点击「连接详情」或「检查网关状态」，查看未注网的排查步骤。'
+        '右上角「网关详情」旁显示红色圆圈感叹号。',
+        '点击「网关详情」或「检查网关状态」，查看未注网的排查步骤。'
       ]]
     ]],
     ['normal', 'caller-pick', '选择清洁任务', [
@@ -66,17 +66,17 @@ const callerClean = (() => {
         '页面居中提示「解绑成功」。'
       ]]
     ]],
-    ['normal', 'caller-details', '连接详情', [
+    ['normal', 'caller-details', '网关详情', [
       ['连接信息', [
         '查看本机 LoRa 注网状态和主网关连接状态。',
         '按主网关列出绑定的呼叫器，设备编号统一显示为 SN。'
       ]],
       ['返回', ['标题左侧箭头返回呼叫器列表。', '顶部「返回」回到机器人首页。']]
     ]],
-    ['normal', 'caller-details-empty', '连接详情（呼叫器未绑定）', [
+    ['normal', 'caller-details-empty', '网关详情（呼叫器未绑定）', [
       ['呼叫器未绑定', ['本机 LoRa 显示「已注网」。', '主网关照常显示，「绑定呼叫器」一栏显示「未绑定」。']]
     ]],
-    ['normal', 'caller-details-offline', '连接详情（LoRa 未注网）', [
+    ['normal', 'caller-details-offline', '网关详情（LoRa 未注网）', [
       ['未注网', ['本机 LoRa 显示「未注网」。', '隐藏网关与呼叫器列表，显示排查步骤。']],
       ['排查步骤', ['确认本机已安装 2.4G LoRa 模块。', '在 PUDU Link 或 PUDU Assist 中检查网关通信是否正常。']]
     ]],
@@ -259,7 +259,7 @@ const callerClean = (() => {
         return `<tr><th scope="row"><div class="gateway-name">${gateway.name}<span class="gateway-status${gateway.connected ? ' connected' : ''}">${gateway.connected ? '已连接' : '未连接'}</span></div><span class="device-id">SN：${gateway.id}</span></th>
           <td>${entries ? `<ul class="gateway-callers">${entries}</ul>` : '<span class="device-id">未绑定</span>'}</td></tr>`;
       }).join('');
-      body = subheading('连接详情') + `
+      body = subheading('网关详情') + `
         <p class="caller-source">自动获取本机所在门店已绑定的网关及呼叫器。</p>
         <section class="card">
           <div class="caller-registration"><h3>本机 LoRa 注网状态</h3><span${offline ? ' class="offline"' : ''}>${offline ? '未注网' : '已注网'}</span></div>
@@ -326,8 +326,8 @@ const callerClean = (() => {
         </article>`;
       }).join('');
       const detailLink = offline
-        ? '<button type="button" class="account-action caller-connection-error" data-caller-action="details" aria-label="连接详情，LoRa 未注网">连接详情<span class="caller-warning-icon" aria-hidden="true">!</span></button>'
-        : button('details','连接详情');
+        ? '<button type="button" class="account-action caller-connection-error" data-caller-action="details" aria-label="网关详情，LoRa 未注网">网关详情<span class="caller-warning-icon" aria-hidden="true">!</span></button>'
+        : button('details','网关详情');
       const refreshButton = '<button type="button" class="account-action caller-refresh" data-caller-refresh aria-label="刷新呼叫器列表" title="刷新呼叫器列表"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4v6h-6"/><path d="M20 10a8 8 0 1 0-.6 6"/></svg></button>';
       body = subheading('呼叫器清洁', refreshButton + detailLink, '返回人机协作') +
         (cards ? cards + '<p class="caller-add-hint">如需绑定新的呼叫器，请前往 PUDU Link 或 PUDU Assist。</p>' : emptyState(offline ? 'caller-offline' : 'caller-list-empty'));
