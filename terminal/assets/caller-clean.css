@@ -88,7 +88,6 @@
 .guided-records { display:flex; align-items:center; justify-content:space-between; width:100%; min-height:80px; padding:0 24px; margin-top:10px; border:0; border-radius:8px; background:#f2f3f4; color:var(--text); font-size:28px; cursor:pointer; }
 .guided-records span { color:#aaa; font-size:32px; }
 
-.caller-entry[hidden] { display:none; }
 .caller-settings-tabs,.caller-settings-list { width:calc(100% - 112px); margin:18px auto; }
 .caller-settings-tabs { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
 .caller-settings-tabs > * { padding:14px 24px; border-radius:8px; background:white; color:#505c6a; font-size:20px; }

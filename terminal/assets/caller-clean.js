@@ -103,12 +103,13 @@ const callerClean = (() => {
   ];
   const scenes = { normal: [], exception: [] };
   const notes = { 'settings-collab': [['呼叫器清洁', [
-    '在高级设置开启入口后，此页显示「呼叫器清洁」。',
+    '评审时，此页始终显示「呼叫器清洁」。',
     '点击「呼叫器清洁」，进入呼叫器列表。',
     '每个呼叫器可绑定一项本机清洁任务。'
   ]]] };
   notes['caller-entry-settings'] = [
-    ['入口开关', [
+    ['原型评审', ['可直接从「人机协作」进入「呼叫器清洁」，无需先打开开关。']],
+    ['设备上的入口开关', [
       '默认关闭，「设置 → 人机协作」中隐藏「呼叫器清洁」入口。',
       '点击开关时，系统检查本机是否已安装 2.4 GHz LoRA 模块。'
     ]],
@@ -172,15 +173,12 @@ const callerClean = (() => {
   }
   const entrySettings = document.querySelector('#caller-entry-settings');
   const entrySwitch = entrySettings.querySelector('#caller-entry-switch');
-  const entryCard = document.querySelector('.caller-entry');
   const entryKey = 'cr-caller-clean-entry-visible';
   let entryEnabled = false;
   try { entryEnabled = localStorage.getItem(entryKey) === 'true'; } catch {}
-  entryCard.hidden = !entryEnabled;
 
   function setEntryEnabled(enabled) {
     entryEnabled = enabled;
-    entryCard.hidden = !enabled;
     entrySwitch.classList.toggle('on', enabled);
     entrySwitch.setAttribute('aria-checked', String(enabled));
     try { localStorage.setItem(entryKey, String(enabled)); } catch {}
