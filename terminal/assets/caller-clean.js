@@ -235,7 +235,7 @@ const callerClean = (() => {
     <div class="caller-empty-art" aria-hidden="true"><i class="caller-empty-signal"></i><i class="caller-empty-button"></i></div>
     <h3>暂无呼叫器</h3>
     <p>请前往 PUDU Link 或 PUDU Assist 绑定呼叫器</p>
-    <p>或<a href="${escapeText(route(detailForList.get(list), null, list))}">检查网关状态</a></p>
+    <p>或 <a href="${escapeText(route(detailForList.get(list), null, list))}">检查网关状态</a></p>
   </div>`;
   function render(scene, showToast, enteringScene = false) {
     const caller = selectedCaller();
