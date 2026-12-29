@@ -61,7 +61,7 @@
 #caller-clean .caller-choice input { width:28px; height:28px; margin:0; flex:none; accent-color:var(--blue); }
 #caller-clean .scenario-dialog h2 { margin-bottom:16px; }
 #caller-clean .pill[aria-disabled="true"] { color:#7c8590; border-color:#b4bcc5; background:#edf0f3; cursor:default; }
-.app:has(#caller-clean.active) > .prototype-toast:not(.top) { min-width:0; padding:16px 32px; font-size:26px; font-weight:500; }
+.app:has(#caller-clean.active, #caller-entry-settings.active) > [data-prototype-toast]:not(.top) { min-width:0; padding:16px 32px; font-size:26px; font-weight:500; }
 #caller-clean .scenario-actions .danger { background:#d32f2f; border-color:#d32f2f; color:#fff; }
 
 .interaction-note-points { margin:0; padding-inline-start:1.3em; font-size:14px; line-height:1.6; color:#68717e; list-style:disc; }
@@ -87,3 +87,16 @@
 .guided-start small { color:#6db78f; font-size:18px; }
 .guided-records { display:flex; align-items:center; justify-content:space-between; width:100%; min-height:80px; padding:0 24px; margin-top:10px; border:0; border-radius:8px; background:#f2f3f4; color:var(--text); font-size:28px; cursor:pointer; }
 .guided-records span { color:#aaa; font-size:32px; }
+
+.caller-entry[hidden] { display:none; }
+.caller-settings-tabs,.caller-settings-list { width:calc(100% - 112px); margin:18px auto; }
+.caller-settings-tabs { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+.caller-settings-tabs > * { padding:14px 24px; border-radius:8px; background:white; color:#505c6a; font-size:20px; }
+.caller-settings-tabs strong { background:var(--blue); color:white; }
+.caller-settings-list { display:grid; gap:10px; }
+.caller-setting { display:grid; grid-template-columns:1fr auto; align-items:center; gap:10px 24px; padding:18px 28px; background:white; border-radius:8px; font-size:21px; }
+.caller-setting p { grid-column:1/-1; margin:0; padding-top:10px; border-top:1px solid #e2e5e8; font-size:17px; color:#687584; }
+.caller-setting small { color:#687584; }
+.caller-setting span.toggle { cursor:default; }
+#caller-entry-checks { margin:22px 0 28px; padding-left:1.5em; text-align:left; font-size:21px; line-height:1.65; }
+#caller-entry-checks li + li { margin-top:8px; }
