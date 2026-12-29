@@ -48,12 +48,6 @@ const callerClean = (() => {
         '页面居中提示「绑定成功」。'
       ]]
     ]],
-    ['normal', 'caller-pick-empty', '选择清洁任务（暂无任务）', [
-      ['暂无清洁任务', [
-        '本机没有清洁任务时，隐藏楼层筛选，「保存」置灰且不可用。',
-        '可前往「任务管理」创建清洁任务，再返回绑定。'
-      ]]
-    ]],
     ['normal', 'caller-unbind', '解除绑定', [
       ['解除绑定', [
         '点击「取消」，保留当前绑定。',
@@ -196,8 +190,8 @@ const callerClean = (() => {
           <thead><tr><th scope="col">网关（${gateways.length}）</th><th scope="col">绑定呼叫器</th></tr></thead>
           <tbody>${gatewayRows}</tbody>
         </table></div>`}`;
-    } else if (['caller-pick', 'caller-pick-unselected', 'caller-pick-empty'].includes(scene)) {
-      const cards = scene === 'caller-pick-empty' ? [] : [...document.querySelectorAll('#tasks .task-card')];
+    } else if (scene === 'caller-pick' || scene === 'caller-pick-unselected') {
+      const cards = [...document.querySelectorAll('#tasks .task-card')];
       const floors = [...new Set(cards.flatMap(card => card.dataset.taskFloors.split(',')))];
       const filters = ['全部', ...floors].map((floor, index) => {
         const label = index === 0 ? floor : floor.replace(/F$/, '') + ' 楼';
@@ -214,12 +208,10 @@ const callerClean = (() => {
         const details = `<small>${escapeText(method)}　${escapeText(area)}</small><small>${escapeText(place)}</small>`;
         return `<label class="card caller-choice" data-floors="${escapeText(card.dataset.taskFloors)}"><input type="radio" name="caller-task" value="${escapeText(name)}" ${checked ? 'checked' : ''}><span>${escapeText(name)}${details}</span></label>`;
       }).join('');
-      const title = cards.length && tasks.includes(boundTask) ? '更换清洁任务' : '绑定清洁任务';
-      body = subheading(title, button('save','保存','','pill'), '返回呼叫器列表', caller);
-      body += cards.length
-        ? `<div class="task-filter" aria-label="按楼层筛选">${filters}</div>
-           <div role="radiogroup" aria-label="本机清洁任务">${options}</div>`
-        : '<div class="caller-empty caller-empty-list"><h3>暂无清洁任务</h3><p>请先前往「任务管理」创建清洁任务，再回来绑定。</p></div>';
+      const title = tasks.includes(bindingFor(caller)) ? '更换清洁任务' : '绑定清洁任务';
+      body = subheading(title, button('save','保存','','pill'), '返回呼叫器列表', caller) +
+        `<div class="task-filter" aria-label="按楼层筛选">${filters}</div>
+        <div role="radiogroup" aria-label="本机清洁任务">${options || '<p>本机暂无清洁任务</p>'}</div>`;
     } else {
       const cards = visibleCallers.map(item => {
         const name = bindingFor(item);
@@ -264,7 +256,6 @@ const callerClean = (() => {
     root.querySelector('.scenario-actions button')?.focus({preventScroll:true});
     const submit = root.querySelector('[data-caller-action="save"]');
     if (submit) {
-      submit.disabled = !root.querySelector('.caller-choice');
       submit.setAttribute('aria-disabled', String(!root.querySelector('input:checked')));
       submit.onclick = () => {
         const selected = root.querySelector('input:checked');
