@@ -4,6 +4,17 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>CR 交互原型</title>
+  <script>
+    function redirectCallerPrototype() {
+      const route = location.hash.split('?')[0];
+      const query = new URLSearchParams(location.hash.split('?')[1]);
+      if (route.startsWith('#/machine/caller-') || (route === '#/machine/settings-collab' && query.get('requirement') === 'caller-clean')) {
+        location.replace('robot-ui-p1.0.0-tasks.html' + location.hash);
+      }
+    }
+    redirectCallerPrototype();
+    window.addEventListener('hashchange', redirectCallerPrototype);
+  </script>
   <style>
     :root{--bg:#d9dee4;--blue:#0879f9;--text:#222;--muted:#969696;--line:#d7d7d7;--green:#2dc47a;--card:#fff}
     *{box-sizing:border-box}html,body{margin:0;min-width:1280px;min-height:800px;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Arial,sans-serif;color:var(--text);background:#c7ccd4}body{display:flex;align-items:center;justify-content:center;padding:32px}.app{position:relative;width:1280px;height:800px;margin:0;background:var(--bg);overflow:hidden;border-radius:34px;outline:16px solid #20252d;box-shadow:0 20px 60px rgba(30,35,45,.35)}button,.card,.nav,.tabs{outline:0}.nav,.card,.tabs button{border:0;box-shadow:none}.topbar{position:relative;z-index:30;width:1280px;height:88px;flex:none;background:#fff;display:flex;align-items:center;padding:0 52px;gap:18px;font-size:30px;box-shadow:0 5px 14px rgba(45,52,63,.16)}.back{appearance:none;-webkit-appearance:none;border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;padding:0;width:38px;height:52px;font-size:40px;line-height:52px;text-align:center}.back-label{font-size:30px}.body{display:grid;grid-template-columns:412px 868px;width:1280px;height:712px}.sidebar{width:412px;height:712px;padding:24px;background:var(--bg);border-right:1px solid #aab0b7;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#aeb5bd transparent}.nav{display:flex;width:364px;height:90px;min-height:90px;flex:0 0 90px;margin:0 0 16px;border-radius:9px;background:#fff;align-items:center;padding:0 22px;gap:22px;font-size:29px}.nav.active{background:var(--blue);color:#fff}.nav .ico{font-size:33px;width:30px;text-align:center;color:#aaa}.nav.active .ico{color:#fff}.content{width:868px;height:712px;padding:24px 32px 60px;background:var(--bg);overflow-y:auto;overflow-x:hidden}.card{background:var(--card);border-radius:9px;padding:18px 24px;margin-bottom:16px}.page-title{font-size:28px;margin:0 0 16px}.muted{color:var(--muted)}.small{font-size:22px}.row{display:flex;align-items:center;justify-content:space-between}.rule{height:1px;background:var(--line);margin:14px 0}.pill{border:1px solid var(--blue);color:var(--blue);border-radius:9px;padding:8px 24px;font-size:23px;background:#fff}.primary{background:var(--blue);color:#fff}.tabs{height:64px;background:#edf0f3;border-radius:9px;display:flex;align-items:center;justify-content:space-around;font-size:25px;color:#666;margin-bottom:22px}.tabs button{padding:11px 62px;border-radius:9px}.tabs button.active{background:#fff;color:#111}.toggle{appearance:none;-webkit-appearance:none;border:0!important;padding:0;margin:0;width:80px;height:36px;border-radius:20px;background:#aaa;position:relative;display:inline-block;vertical-align:middle;flex:0 0 80px;cursor:pointer}.toggle:after{content:"";position:absolute;width:34px;height:34px;background:#fff;border-radius:50%;top:1px;left:1px;transition:left .16s ease}.toggle.on{background:var(--green)}.toggle.on:after{left:45px}.field{font-size:25px}.field + .field{margin-top:18px}.field-desc{font-size:22px;color:#999;line-height:1.45;margin-top:6px}.input{width:112px;height:40px;border:0;border-radius:8px;background:#e7ebf0;color:var(--blue);font-size:22px;padding:0 14px}.selects{display:flex;gap:12px}.select{flex:1;text-align:center;background:#d7dce4;border-radius:8px;padding:13px;font-size:23px;color:#56627c}.select.selected{border:1px solid var(--blue);color:var(--blue);background:#c9dcfa}.task-actions{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}.task-card{padding:18px 24px;margin-bottom:16px}.task-name{font-size:27px}.task-line{font-size:22px;color:#777;margin-top:13px}.task-line .sym{display:inline-block;width:24px;color:#aaa}.status{font-size:23px;color:var(--green)}.status.cancel{color:#ff2947}.report-filter{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}.month{font-size:28px;color:var(--blue)}.report-date{font-size:25px;color:#777;margin:12px 0}.report-row{min-height:114px;display:flex;align-items:center;justify-content:space-between}.report-row .job{font-size:25px}.report-row .type{font-size:21px;color:#aaa;margin-top:7px}.empty-chart{height:405px;background:#eef0f2;display:flex;align-items:center;justify-content:center;text-align:center;color:#888;font-size:26px;font-weight:600;line-height:1.5}.hero{display:flex;align-items:center;gap:18px}.hero-art{width:225px;height:150px;background:linear-gradient(120deg,#fff 0,#f1f7ff 65%,#d8edff);border-radius:8px;position:relative;overflow:hidden}.hero-art:before{content:"🤖";font-size:70px;position:absolute;left:18px;bottom:16px;filter:grayscale(.2)}.hero-art:after{content:"🧑‍🔧";font-size:58px;position:absolute;right:18px;top:15px}.hero-copy{font-size:24px;line-height:1.5;color:#999;flex:1}.video{color:var(--green);font-size:22px;white-space:nowrap}.datebar{height:60px;border:1px solid #cfd3d8;border-radius:8px;margin-top:16px;display:flex;justify-content:center;align-items:center;font-size:26px;background:#fff;gap:70px}.section-label{font-size:25px;margin-bottom:12px}.network-item{min-height:80px;display:flex;align-items:center;justify-content:space-between;font-size:25px}.network-item .right{color:var(--blue)}.more{font-size:24px;color:var(--blue)}
@@ -911,7 +922,7 @@
   <header class="library-header"><div class="library-brand">CR 交互原型库</div><div class="library-mode-switch" aria-label="目录方式"><button class="active" type="button" data-library-mode="requirements">按版本查看</button><button type="button" data-library-mode="products">按产品功能查看</button></div><label class="library-search"><span>⌕</span><input type="search" data-library-search placeholder="搜索版本、需求或页面" aria-label="搜索原型"></label><div class="library-version">V0.1</div></header>
   <section class="requirement-index" data-requirement-index>
     <div class="requirement-index-layout">
-      <aside class="requirement-index-nav"><h2>交互需求目录（按产品线划分）</h2><button class="active" type="button" data-requirement-category="common">CR 通用</button><button type="button" data-requirement-category="cc1">CC1 系列</button><button type="button" data-requirement-category="mt1">MT1 系列</button><button type="button" data-requirement-category="bg1">BG1 系列</button></aside>
+      <aside class="requirement-index-nav"><h2>交互需求目录（按产品线划分）</h2><button class="active" type="button" data-requirement-category="common">CR 通用</button><button type="button" data-requirement-category="cc1">CC1 系列</button><button type="button" data-requirement-category="mt1">MT1 系列</button><button type="button" data-requirement-category="bg1">BG1 系列</button><button type="button" data-requirement-category="custom">定制需求</button></aside>
       <main class="requirement-index-main"><div class="requirement-category-header" data-requirement-category-header="common"><h1>CR 通用</h1><p class="requirement-index-lead">按版本和需求名称查找对应的机器端或 PuduLink 交互原型。</p></div>
         <section data-requirement-category-panel="common">
           <details class="requirement-version-section" data-requirement-version open>
@@ -936,6 +947,20 @@
         <section data-requirement-category-panel="cc1" hidden><div class="requirement-index-empty">暂无交互原型</div></section>
         <section data-requirement-category-panel="mt1" hidden><div class="requirement-index-empty">暂无交互原型</div></section>
         <section data-requirement-category-panel="bg1" hidden><div class="requirement-index-empty">暂无交互原型</div></section>
+        <div class="requirement-category-header" data-requirement-category-header="custom" hidden><h1>定制需求</h1></div>
+        <section data-requirement-category-panel="custom" hidden>
+          <details class="requirement-version-section" data-requirement-version open>
+            <summary class="requirement-version-summary"><h2 class="requirement-version-title">需求列表</h2></summary>
+            <div class="requirement-version-body"><div class="requirement-list">
+              <article class="requirement-list-item" data-requirement-item data-search-text="定制需求 呼叫器清洁 机器端 人机协作 呼叫器绑定清洁任务 更换任务 解除绑定 网关">
+                <div class="requirement-list-copy"><h3>呼叫器清洁</h3></div>
+                <nav class="requirement-endpoints" aria-label="呼叫器清洁涉及端">
+                  <a class="requirement-endpoint-link" target="_blank" rel="noopener" href="robot-ui-p1.0.0-tasks.html#/machine/settings-collab?view=requirement&amp;requirement=caller-clean"><strong>机器端</strong><span class="requirement-endpoint-summary">（人机协作、呼叫器绑定清洁任务）</span><span class="requirement-endpoint-arrow">›</span></a>
+                </nav>
+              </article>
+            </div></div>
+          </details>
+        </section>
       </main>
     </div>
   </section>

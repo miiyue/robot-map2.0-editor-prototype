@@ -6,7 +6,7 @@
   <title>P1.0.0 · 机器端任务管理</title>
   <style>
     :root{--bg:#d9dee4;--blue:#0879f9;--text:#222;--muted:#969696;--line:#d7d7d7;--green:#2dc47a;--card:#fff}
-    *{box-sizing:border-box}html,body{margin:0;min-width:1280px;min-height:800px;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Arial,sans-serif;color:var(--text);background:#c7ccd4}body{display:flex;align-items:center;justify-content:center;padding:32px}.app{position:relative;width:1280px;height:800px;margin:0;background:var(--bg);overflow:hidden;border-radius:34px;outline:16px solid #20252d;box-shadow:0 20px 60px rgba(30,35,45,.35)}button,.card,.nav,.tabs{outline:0}.nav,.card,.tabs button{border:0;box-shadow:none}.topbar{position:relative;z-index:30;width:1280px;height:88px;flex:none;background:#fff;display:flex;align-items:center;padding:0 52px;gap:18px;font-size:30px;box-shadow:0 5px 14px rgba(45,52,63,.16)}.back{appearance:none;-webkit-appearance:none;border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;padding:0;width:38px;height:52px;font-size:40px;line-height:52px;text-align:center}.back-label{font-size:30px}.body{display:grid;grid-template-columns:412px 868px;width:1280px;height:712px}.sidebar{width:412px;height:712px;padding:24px;background:var(--bg);border-right:1px solid #aab0b7;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#aeb5bd transparent}.nav{display:flex;width:364px;height:90px;min-height:90px;flex:0 0 90px;margin:0 0 16px;border-radius:9px;background:#fff;align-items:center;padding:0 22px;gap:22px;font-size:29px}.nav.active{background:var(--blue);color:#fff}.nav .ico{font-size:33px;width:30px;text-align:center;color:#aaa}.nav.active .ico{color:#fff}.content{width:868px;height:712px;padding:24px 32px 60px;background:var(--bg);overflow-y:auto;overflow-x:hidden}.card{background:var(--card);border-radius:9px;padding:18px 24px;margin-bottom:16px}.page-title{font-size:28px;margin:0 0 16px}.muted{color:var(--muted)}.small{font-size:22px}.row{display:flex;align-items:center;justify-content:space-between}.rule{height:1px;background:var(--line);margin:14px 0}.pill{border:1px solid var(--blue);color:var(--blue);border-radius:9px;padding:8px 24px;font-size:23px;background:#fff}.primary{background:var(--blue);color:#fff}.tabs{height:64px;background:#edf0f3;border-radius:9px;display:flex;align-items:center;justify-content:space-around;font-size:25px;color:#666;margin-bottom:22px}.tabs button{padding:11px 62px;border-radius:9px}.tabs button.active{background:#fff;color:#111}.toggle{appearance:none;-webkit-appearance:none;border:0!important;padding:0;margin:0;width:80px;height:36px;border-radius:20px;background:#aaa;position:relative;display:inline-block;vertical-align:middle;flex:0 0 80px;cursor:pointer}.toggle:after{content:"";position:absolute;width:34px;height:34px;background:#fff;border-radius:50%;top:1px;left:1px;transition:left .16s ease}.toggle.on{background:var(--green)}.toggle.on:after{left:45px}.field{font-size:25px}.field + .field{margin-top:18px}.field-desc{font-size:22px;color:#999;line-height:1.45;margin-top:6px}.input{width:112px;height:40px;border:0;border-radius:8px;background:#e7ebf0;color:var(--blue);font-size:22px;padding:0 14px}.selects{display:flex;gap:12px}.select{flex:1;text-align:center;background:#d7dce4;border-radius:8px;padding:13px;font-size:23px;color:#56627c}.select.selected{border:1px solid var(--blue);color:var(--blue);background:#c9dcfa}.task-actions{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}.task-card{padding:18px 24px;margin-bottom:16px}.task-name{font-size:27px}.task-line{font-size:22px;color:#777;margin-top:13px}.task-line .sym{display:inline-block;width:24px;color:#aaa}.status{font-size:23px;color:var(--green)}.status.cancel{color:#ff2947}.report-filter{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}.month{font-size:28px;color:var(--blue)}.report-date{font-size:25px;color:#777;margin:12px 0}.report-row{min-height:114px;display:flex;align-items:center;justify-content:space-between}.report-row .job{font-size:25px}.report-row .type{font-size:21px;color:#aaa;margin-top:7px}.empty-chart{height:405px;background:#eef0f2;display:flex;align-items:center;justify-content:center;text-align:center;color:#888;font-size:26px;font-weight:600;line-height:1.5}.hero{display:flex;align-items:center;gap:18px}.hero-art{width:225px;height:150px;background:linear-gradient(120deg,#fff 0,#f1f7ff 65%,#d8edff);border-radius:8px;position:relative;overflow:hidden}.hero-art:before{content:"🤖";font-size:70px;position:absolute;left:18px;bottom:16px;filter:grayscale(.2)}.hero-art:after{content:"🧑‍🔧";font-size:58px;position:absolute;right:18px;top:15px}.hero-copy{font-size:24px;line-height:1.5;color:#999;flex:1}.video{color:var(--green);font-size:22px;white-space:nowrap}.datebar{height:60px;border:1px solid #cfd3d8;border-radius:8px;margin-top:16px;display:flex;justify-content:center;align-items:center;font-size:26px;background:#fff;gap:70px}.section-label{font-size:25px;margin-bottom:12px}.network-item{min-height:80px;display:flex;align-items:center;justify-content:space-between;font-size:25px}.network-item .right{color:var(--blue)}.more{font-size:24px;color:var(--blue)}
+    *{box-sizing:border-box}html,body{margin:0;min-width:1280px;min-height:800px;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Arial,sans-serif;color:var(--text);background:#c7ccd4}body{display:flex;align-items:center;justify-content:center;padding:32px}.app{position:relative;width:1280px;height:800px;margin:0;background:var(--bg);overflow:hidden;border-radius:34px;outline:16px solid #20252d;box-shadow:0 20px 60px rgba(30,35,45,.35)}button,.card,.nav,.tabs{outline:0}.nav,.card,.tabs button{border:0;box-shadow:none}.topbar{position:relative;z-index:30;width:1280px;height:88px;flex:none;background:#fff;display:flex;align-items:center;padding:0 52px;gap:18px;font-size:30px;box-shadow:0 5px 14px rgba(45,52,63,.16)}.back{appearance:none;-webkit-appearance:none;border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;padding:0;width:38px;height:52px;font-size:40px;line-height:52px;text-align:center}.topbar .back{display:inline-flex;align-items:center;gap:14px;width:auto;height:100%;cursor:pointer;color:inherit;font-family:inherit}.back-label{font-size:30px}.body{display:grid;grid-template-columns:412px 868px;width:1280px;height:712px}.sidebar{width:412px;height:712px;padding:24px;background:var(--bg);border-right:1px solid #aab0b7;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#aeb5bd transparent}.nav{display:flex;width:364px;height:90px;min-height:90px;flex:0 0 90px;margin:0 0 16px;border-radius:9px;background:#fff;align-items:center;padding:0 22px;gap:22px;font-size:29px}.nav.active{background:var(--blue);color:#fff}.nav .ico{font-size:33px;width:30px;text-align:center;color:#aaa}.nav.active .ico{color:#fff}.content{width:868px;height:712px;padding:24px 32px 60px;background:var(--bg);overflow-y:auto;overflow-x:hidden}.card{background:var(--card);border-radius:9px;padding:18px 24px;margin-bottom:16px}.page-title{font-size:28px;margin:0 0 16px}.muted{color:var(--muted)}.small{font-size:22px}.row{display:flex;align-items:center;justify-content:space-between}.rule{height:1px;background:var(--line);margin:14px 0}.pill{border:1px solid var(--blue);color:var(--blue);border-radius:9px;padding:8px 24px;font-size:23px;background:#fff}.primary{background:var(--blue);color:#fff}.tabs{height:64px;background:#edf0f3;border-radius:9px;display:flex;align-items:center;justify-content:space-around;font-size:25px;color:#666;margin-bottom:22px}.tabs button{padding:11px 62px;border-radius:9px}.tabs button.active{background:#fff;color:#111}.toggle{appearance:none;-webkit-appearance:none;border:0!important;padding:0;margin:0;width:80px;height:36px;border-radius:20px;background:#aaa;position:relative;display:inline-block;vertical-align:middle;flex:0 0 80px;cursor:pointer}.toggle:after{content:"";position:absolute;width:34px;height:34px;background:#fff;border-radius:50%;top:1px;left:1px;transition:left .16s ease}.toggle.on{background:var(--green)}.toggle.on:after{left:45px}.field{font-size:25px}.field + .field{margin-top:18px}.field-desc{font-size:22px;color:#999;line-height:1.45;margin-top:6px}.input{width:112px;height:40px;border:0;border-radius:8px;background:#e7ebf0;color:var(--blue);font-size:22px;padding:0 14px}.selects{display:flex;gap:12px}.select{flex:1;text-align:center;background:#d7dce4;border-radius:8px;padding:13px;font-size:23px;color:#56627c}.select.selected{border:1px solid var(--blue);color:var(--blue);background:#c9dcfa}.task-actions{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}.task-card{padding:18px 24px;margin-bottom:16px}.task-name{font-size:27px}.task-line{font-size:22px;color:#777;margin-top:13px}.task-line .sym{display:inline-block;width:24px;color:#aaa}.status{font-size:23px;color:var(--green)}.status.cancel{color:#ff2947}.report-filter{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}.month{font-size:28px;color:var(--blue)}.report-date{font-size:25px;color:#777;margin:12px 0}.report-row{min-height:114px;display:flex;align-items:center;justify-content:space-between}.report-row .job{font-size:25px}.report-row .type{font-size:21px;color:#aaa;margin-top:7px}.empty-chart{height:405px;background:#eef0f2;display:flex;align-items:center;justify-content:center;text-align:center;color:#888;font-size:26px;font-weight:600;line-height:1.5}.hero{display:flex;align-items:center;gap:18px}.hero-art{width:225px;height:150px;background:linear-gradient(120deg,#fff 0,#f1f7ff 65%,#d8edff);border-radius:8px;position:relative;overflow:hidden}.hero-art:before{content:"🤖";font-size:70px;position:absolute;left:18px;bottom:16px;filter:grayscale(.2)}.hero-art:after{content:"🧑‍🔧";font-size:58px;position:absolute;right:18px;top:15px}.hero-copy{font-size:24px;line-height:1.5;color:#999;flex:1}.video{color:var(--green);font-size:22px;white-space:nowrap}.datebar{height:60px;border:1px solid #cfd3d8;border-radius:8px;margin-top:16px;display:flex;justify-content:center;align-items:center;font-size:26px;background:#fff;gap:70px}.section-label{font-size:25px;margin-bottom:12px}.network-item{min-height:80px;display:flex;align-items:center;justify-content:space-between;font-size:25px}.network-item .right{color:var(--blue)}.more{font-size:24px;color:var(--blue)}
     .view{display:none}.view.active{display:block}.clickable{cursor:pointer}.subhead{font-size:25px;margin:2px 0 14px}.blue{color:var(--blue)}
     [data-page],[data-toggle],[data-map],[data-open-map-editor],[data-back-map],.pill,.select,.map-card-html,.map-card-footer button,.home-hotspot,.more{cursor:pointer}
     .badge{margin-left:auto;background:var(--blue);color:#fff;border-radius:6px;padding:3px 7px;font-style:normal;font-size:16px}.dot{margin-left:auto;width:10px;height:10px;border-radius:50%;background:#f22}.auth-view{text-align:center;padding-top:18px}.auth-title{font-size:36px;margin:0 0 20px}.dots{font-size:32px;letter-spacing:2px;margin-bottom:28px}.keypad{width:544px;height:458px;margin:0 auto;background:#fff;border-radius:9px;display:grid;grid-template-columns:repeat(3,1fr);overflow:hidden}.keypad button{font-size:38px;border-right:1px solid #e2e2e2;border-bottom:1px solid #e2e2e2}.keypad button:nth-child(3n){border-right:0}.keypad .erase{grid-column:2 / span 2;font-size:42px}.auth-note{font-size:21px;color:#999;margin-top:25px}
@@ -140,6 +140,9 @@
     #voice.voice-playback-page [data-voice-playback-category]{display:none}
     #voice:not(.voice-plan-two) .voice-tier-label,#voice.voice-plan-two .voice-original-label{display:none}
     #voice .voice-playback-entry{width:100%;border:0;text-align:left;cursor:pointer}
+    .p1-section-back{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:48px;min-height:48px;padding:0;border:0;background:transparent;color:#222;cursor:pointer}
+    .topbar .back::before,.p1-section-back::before{content:"";display:block;flex:none;box-sizing:border-box;width:16px;height:16px;margin:0 12px 0 20px;border:solid currentColor;border-width:0 0 3px 3px;border-radius:1px;transform:rotate(45deg)}
+    .p1-section-back:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
     .voice-playback-header{display:flex;align-items:center;gap:14px;margin-bottom:18px}
     .voice-playback-header h2{margin:0;font-size:26px}
     .voice-playback-header [data-back-voice-playback],.voice-playback-header [data-back-voice-library]{display:grid;place-items:center;flex:none;width:54px;height:54px;padding:0;border:1px solid #d8e1ec;border-radius:10px;background:#fff;color:#0866cf;font-size:36px;line-height:1}
@@ -941,13 +944,14 @@
   </style>
 <link rel="stylesheet" href="assets/p1-machine/timer.css?v=20261218p1"><script src="assets/p1-machine/timer.js?v=20261218p3"></script>
 <link rel="stylesheet" href="assets/p1-machine/model-update.css"><script src="assets/p1-machine/model-update.js"></script>
+  <link rel="stylesheet" href="assets/caller-clean.css">
 </head>
 <body>
 <section class="prototype-library" data-prototype-library>
   <header class="library-header"><div class="library-brand">CR 交互原型库</div><div class="library-mode-switch" aria-label="目录方式"><button class="active" type="button" data-library-mode="requirements">按版本查看</button><button type="button" data-library-mode="products">按产品功能查看</button></div><label class="library-search"><span>⌕</span><input type="search" data-library-search placeholder="搜索版本、需求或页面" aria-label="搜索原型"></label><div class="library-version">V0.1</div></header>
   <section class="requirement-index" data-requirement-index>
     <div class="requirement-index-layout">
-      <aside class="requirement-index-nav"><h2>交互需求目录（按产品线划分）</h2><button class="active" type="button" data-requirement-category="common">CR 通用</button><button type="button" data-requirement-category="cc1">CC1 系列</button><button type="button" data-requirement-category="mt1">MT1 系列</button><button type="button" data-requirement-category="bg1">BG1 系列</button></aside>
+      <aside class="requirement-index-nav"><h2>交互需求目录（按产品线划分）</h2><button class="active" type="button" data-requirement-category="common">CR 通用</button><button type="button" data-requirement-category="cc1">CC1 系列</button><button type="button" data-requirement-category="mt1">MT1 系列</button><button type="button" data-requirement-category="bg1">BG1 系列</button><button type="button" data-requirement-category="custom">定制需求</button></aside>
       <main class="requirement-index-main"><div class="requirement-category-header" data-requirement-category-header="common"><h1>CR 通用</h1><p class="requirement-index-lead">按版本和需求名称查找对应的机器端或 PuduLink 交互原型。</p></div>
         <section data-requirement-category-panel="common">
           <details class="requirement-version-section" data-requirement-version open>
@@ -973,6 +977,20 @@
         <section data-requirement-category-panel="cc1" hidden><div class="requirement-index-empty">暂无交互原型</div></section>
         <section data-requirement-category-panel="mt1" hidden><div class="requirement-index-empty">暂无交互原型</div></section>
         <section data-requirement-category-panel="bg1" hidden><div class="requirement-index-empty">暂无交互原型</div></section>
+        <div class="requirement-category-header" data-requirement-category-header="custom" hidden><h1>定制需求</h1></div>
+        <section data-requirement-category-panel="custom" hidden>
+          <details class="requirement-version-section" data-requirement-version open>
+            <summary class="requirement-version-summary"><h2 class="requirement-version-title">需求列表</h2></summary>
+            <div class="requirement-version-body"><div class="requirement-list">
+              <article class="requirement-list-item" data-requirement-item data-search-text="定制需求 呼叫器清洁 机器端 人机协作 呼叫器绑定清洁任务 更换任务 解除绑定 网关">
+                <div class="requirement-list-copy"><h3>呼叫器清洁</h3></div>
+                <nav class="requirement-endpoints" aria-label="呼叫器清洁涉及端">
+                  <a class="requirement-endpoint-link" target="_blank" rel="noopener" href="robot-ui-p1.0.0-tasks.html#/machine/settings-collab?view=requirement&amp;requirement=caller-clean"><strong>机器端</strong><span class="requirement-endpoint-summary">（人机协作、呼叫器绑定清洁任务）</span><span class="requirement-endpoint-arrow">›</span></a>
+                </nav>
+              </article>
+            </div></div>
+          </details>
+        </section>
       </main>
     </div>
   </section>
@@ -1232,7 +1250,7 @@
     </section>
   </div>
   <div id="p1-model-dialog" hidden></div>
-  <header class="topbar"><button class="back" aria-label="返回">‹</button><span class="back-label">返回</span><button type="button" class="model-status" data-model-action="details" hidden></button></header>
+  <header class="topbar"><button class="back" type="button" aria-label="返回"><span class="back-label">返回</span></button><button type="button" class="model-status" data-model-action="details" hidden></button></header>
   <div class="body">
     <aside class="sidebar">
       <button class="nav" data-page="tasks"><span class="ico">▣</span><span>任务管理</span></button>
@@ -1329,8 +1347,31 @@
         <article class="card report-row"><div><div class="job">任务1</div><div class="type">覆盖清洁</div></div><div class="status">已完成　›</div></article>
         <article class="card report-row"><div><div class="job">任务1</div><div class="type">覆盖清洁</div></div><div class="status cancel">已取消　›</div></article>
       </div>
+      <section id="caller-clean" class="view" aria-label="呼叫器清洁"></section>
       <div id="collab" class="view active">
-        <article class="card"><div class="row"><h2 class="page-title">引导清洁模式</h2><button class="video">视频演示 ▶</button></div><div class="hero"><div class="hero-art"></div><div class="hero-copy">机器人会将每次洗地任务的清洁效果，记录在清洁效果检测热力图中。此功能可以让机器人带领清洁人员自动前往指定日期中记录的顽固污渍位置进行确认和补充清洁。</div></div><div class="datebar"><span>‹</span><strong>2026/09/23</strong><span>›</span></div><div class="empty-chart">无清洁效果检测数据<br>请在清洁设置中开启清洁效果检测</div></article>
+        <a class="card caller-entry" href="#/machine/caller-list?view=requirement&amp;requirement=caller-clean">
+          <div class="row"><h2 class="page-title">呼叫器清洁</h2><span class="caller-entry-arrow" aria-hidden="true"></span></div>
+          <div class="hero"><img class="caller-entry-art" src="assets/p1-machine/caller-clean-scene.jpg" width="225" height="150" alt=""><span class="hero-copy">将呼叫器与本机清洁任务绑定后，按下呼叫器，若机器人处于空闲状态，将立即前往任务区域清洁。</span></div>
+        </a>
+        <article class="card guided-card" aria-labelledby="guided-title">
+          <header class="row"><h2 id="guided-title">引导清洁模式</h2><button type="button" class="guided-video">视频演示 <span aria-hidden="true">▶</span></button></header>
+          <div class="guided-intro">
+            <img src="assets/p1-machine/guided-cleaning-illustration.png" width="371" height="255" alt="">
+            <p>机器人会将每次洗地任务的清洁效果，记录在清洁效果检测热力图中。此功能可以让机器人带领清洁人员自动前往指定日期中记录的顽固污渍位置进行确认和补充清洁。</p>
+          </div>
+          <section class="guided-preview" aria-label="清洁效果检测热力图">
+            <div class="guided-date">
+              <button type="button" data-guided-day="-1" aria-label="上一天">‹</button><time datetime="2025-10-30">2025/10/30</time><button type="button" data-guided-day="1" aria-label="下一天">›</button>
+            </div>
+            <figure class="guided-map">
+              <figcaption>1楼　清洁区域图</figcaption>
+              <img src="assets/p1-machine/guided-cleaning-heatmap.png" width="1210" height="375" alt="清洁区域及污渍位置热力图">
+            </figure>
+            <p class="guided-empty" hidden>无清洁效果检测数据</p>
+            <button class="guided-start" type="button" disabled><strong>开始引导清洁</strong><small><span aria-hidden="true">▦</span> (<span data-guided-date>2025/10/30</span>)</small></button>
+          </section>
+          <button type="button" class="guided-records">操作记录<span aria-hidden="true">›</span></button>
+        </article>
       </div>
       <div id="clean" class="view">
         <div class="section-label">AI清洁</div>
@@ -2044,6 +2085,7 @@
   <div class="pudu-find-overlay" data-pudu-find-overlay><section class="pudu-find-dialog" role="dialog" aria-modal="true" aria-labelledby="pudu-find-title"><h2 id="pudu-find-title">当前为勿扰时间段</h2><p>寻找机器人将使机器人发出声音，是否继续？</p><div class="pudu-find-actions"><button class="pudu-find-secondary" data-find-cancel>取消</button><button class="pudu-find-primary" data-find-confirm>继续寻找</button></div></section></div>
   <nav class="pudu-bottom"><button data-open-pudu="home"><span>♟</span>呼叫</button><button data-open-pudu="robots"><span>▣</span>机器人</button><button data-open-pudu="data"><span>▥</span>数据</button><button><span>◉</span>我的</button></nav>
 </main></div></div><section class="interaction-notes" data-interaction-notes><div class="interaction-notes-header"><h2>交互说明</h2><button class="interaction-notes-toggle" data-interaction-notes-toggle aria-expanded="true">收起说明</button></div><div class="interaction-note-list" data-interaction-note-list></div></section></div>
+<script src="assets/caller-clean.js"></script>
 <script src="assets/map2-editor/map-meta-config.js"></script>
 <script>
   const navs=[...document.querySelectorAll('.nav')], views=[...document.querySelectorAll('.view')];
@@ -2060,6 +2102,7 @@
   const machineStandaloneByScene=new Map(machineStandalonePages.map(page=>[page.scene,page]));
   function openMachineModule(page){
     if(page==='version')return goToTaskScene('settings-version');
+    if(page==='collab'&&reviewRequirementKey()==='caller-clean'){callerClean.go('settings-collab');return;}
     const module=machineModuleRoutes[page];
     const scene=sceneFromHash();
     if(page==='voice'&&scene==='voice-peripherals-settings'){
@@ -2721,6 +2764,26 @@
   let createStep=0, scanTimer,toastTimer,builtMapSettings=null,buildSequence=0;
   const hideToast=()=>{clearTimeout(toastTimer);prototypeToast.classList.remove('show','top');};
   const showToast=(copy,position='center')=>{prototypeToast.textContent=copy;prototypeToast.classList.toggle('top',position==='top');prototypeToast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>prototypeToast.classList.remove('show'),2600);};
+  const guidedCard=document.querySelector('.guided-card');
+  const guidedDate=guidedCard.querySelector('time');
+  guidedCard.addEventListener('click',event=>{
+    const step=event.target.closest('[data-guided-day]');
+    if(step){
+      const day=new Date(guidedDate.dateTime+'T00:00:00Z');
+      day.setUTCDate(day.getUTCDate()+Number(step.dataset.guidedDay));
+      const iso=day.toISOString().slice(0,10);
+      guidedDate.dateTime=iso;
+      guidedDate.textContent=iso.replaceAll('-','/');
+      guidedCard.querySelector('[data-guided-date]').textContent=guidedDate.textContent;
+      guidedCard.querySelector('.guided-map').hidden=iso!=='2025-10-30';
+      guidedCard.querySelector('.guided-empty').hidden=iso==='2025-10-30';
+    }else if(event.target.closest('.guided-records')){
+      showToast('暂无操作记录');
+    }else if(event.target.closest('.guided-video')){
+      showToast('暂无演示视频');
+    }
+  });
+
   settingsPermissions.addEventListener('click',event=>{if(!settingsEntryToggle.classList.contains('on')&&event.target.closest('[data-toggle]')){event.preventDefault();event.stopPropagation();showToast('请先开启“首页入口－设置”');}},true);
   taskManagementPermissions.addEventListener('click',event=>{if(!taskManagementToggle.classList.contains('on')&&event.target.closest('[data-toggle]')){event.preventDefault();event.stopPropagation();showToast('请先开启“任务管理”');}},true);
   mapPermissions.addEventListener('click',event=>{if(!mapPermissionToggle.classList.contains('on')&&event.target.closest('[data-toggle]')){event.preventDefault();event.stopPropagation();showToast('请先开启“地图”');}},true);
@@ -5710,7 +5773,7 @@
   const reviewHashParams=()=>new URLSearchParams((location.hash.split('?')[1]||''));
   const reviewViewMode=()=>reviewHashParams().get('view')==='requirement'?'requirement':'function';
   const reviewRequirementKey=()=>reviewHashParams().get('requirement')||'';
-  const reviewRequirementNames={'voice-display':'语音与显示','clean-settings':'清洁设置','task-create':'任务管理',map2:'建图 2.0','auto-mapping':'自动建图'};
+  const reviewRequirementNames={'caller-clean':'呼叫器清洁','voice-display':'语音与显示','clean-settings':'清洁设置','task-create':'任务管理',map2:'建图 2.0','auto-mapping':'自动建图'};
   const reviewRequirementName=()=>{
     const requirement=reviewRequirementKey();
     return reviewRequirementNames[requirement]??machineStandaloneByScene.get(requirement)?.label??'当前需求';
@@ -5855,6 +5918,7 @@
       ['地图展示','以原地图为基础继续扫描，显示机器人、初始点与建图时长。支持添加定位码、标记点位、查看已添加项、回到机器人视角和结束建图。'],
       ['完成','扩展结果保存为新地图，随后自动进入该地图的元素编辑页。']
     ],
+    ...callerClean.notes,
     'clean-settings':[['AI 清洁','显示 AI 清洁策略、清洁效果检测、AI 豁免和手动豁免。清洁效果检测默认开启，AI 豁免默认关闭。'],['滚刷和清洁剂','单刷与双刷互斥，默认双刷。手动回工作站换水时添加清洁剂的提醒默认开启。'],['协作清洁','开启「先扫后洗」后，「新建」菜单显示「新建协作任务」。配置协作任务时可选择洗地开始时机。未绑定设备时，召唤清洁卡片显示未绑定提示及「去绑定」。']],
     'task-list':[
       ['1. 新增任务复制功能','点击任务卡片右上角的「更多」，选择「复制」，生成独立副本。'],
@@ -6156,7 +6220,8 @@
       {group:'设置',scene:'voice-animation-settings',label:'动画',requirement:'voice-display'},
       {group:'设置',scene:'voice-peripherals-settings',label:'灯光与外设设备',requirement:'voice-display'},
       {group:'设置',scene:'voice-music-import',label:'扫码导入音乐',requirement:'voice-display'},
-      ...machineStandalonePages.filter(item=>item.page!=='version').map(({scene,label})=>({group:'机身',scene,label,requirement:scene})),
+      ...machineStandalonePages.filter(item=>item.page!=='version').map(({scene,label})=>({group:'机身',scene,label,requirement:scene==='settings-collab'?[scene,'caller-clean']:scene})),
+      ...callerClean.scenes.normal,
       {group:'任务管理',scene:'task-list',label:'任务列表',requirement:'task-create'},
       ...Object.entries(machineTimer.pages).map(([key,[label]])=>({group:'定时清洁',scene:'task-timer-'+key,label,requirement:'task-create'})),
       ...modelReviewItems(false),
@@ -6187,6 +6252,7 @@
       {group:'地图编辑',scene:'map-run-guide',label:'快速贴边跑测引导',requirement:'map2',hideInNav:true}
     ],
     exception:[
+      ...callerClean.scenes.exception,
       ...modelReviewItems(true),
       {group:'建图前',scene:'precheck-min-battery',label:'不满足建图最低电量',requirement:'auto-mapping'},{group:'建图前',scene:'precheck-battery',label:'不满足自动建图电量',requirement:'auto-mapping'},{group:'建图前',scene:'precheck-storage',label:'存储空间不足',requirement:'auto-mapping'},{group:'建图前',scene:'dnd-confirm',label:'勿扰时间段（本期不做）',requirement:'auto-mapping'},
       {group:'建图中',scene:'paused-moved',label:'暂停时位置移动',requirement:'auto-mapping'},{group:'建图中',scene:'running-emergency-stop',label:'急停',requirement:'auto-mapping'},{group:'建图中',scene:'running-location-error',label:'定位异常',requirement:'auto-mapping'},{group:'建图中',scene:'completed-duration',label:'达到限定建图时长',requirement:'auto-mapping'},{group:'建图中',scene:'completed-low-battery',label:'电量不足结束',requirement:'auto-mapping'},{group:'建图中',scene:'completed-storage',label:'存储空间不足结束',requirement:'auto-mapping'},{group:'建图中',scene:'completed-dnd',label:'进入勿扰时间段',requirement:'auto-mapping'},
@@ -6250,7 +6316,9 @@
       reviewSearch.value='';
       renderedReviewRequirement=requirement;
     }
-    const matchedFlow=Object.keys(reviewSceneGroups).find(flow=>getReviewSceneItems(flow).some(item=>item.scene===scene));
+    const matchedFlow=getReviewSceneItems(activeReviewFlow).some(item=>item.scene===scene)
+      ? activeReviewFlow
+      : Object.keys(reviewSceneGroups).find(flow=>getReviewSceneItems(flow).some(item=>item.scene===scene));
     if(!matchedFlow){
       const sourceFlow=Object.keys(reviewSceneGroups).find(flow=>reviewSceneGroups[flow].some(item=>item.scene===scene))||'normal',sourceItem=reviewSceneGroups[sourceFlow].find(item=>item.scene===scene);
       activeReviewFlow=sourceFlow;currentReviewScene=scene;reviewBreadcrumb.innerHTML=`<span>${reviewRequirementName()}</span><span>${reviewFlowLabels[activeReviewFlow]}</span><span>${sourceItem?.label||'流程页面'}</span>`;reviewPrev.disabled=true;reviewNext.disabled=true;renderReviewTree(reviewSearch.value);return;
@@ -6265,13 +6333,13 @@
   const moveReviewScene=offset=>{
     const items=getReviewSceneItems(activeReviewFlow),index=items.findIndex(item=>item.scene===currentReviewScene),target=items[index+offset];
     if(target){
-      if(target.group==='版本升级')navigateReviewScene(target.scene);
+      if(target.group==='版本升级'||reviewRequirementKey()==='caller-clean')navigateReviewScene(target.scene);
       else goToScene(target.scene);
     }
   };
   const isAccountPermissionScene=scene=>scene==='account-permissions'||scene==='account-permissions-empty';
   const voiceScenes=new Set(['voice-display','voice-warning-audio-uploaded','voice-warning-audio-delete-in-use','voice-display-plan-two','voice-playback-settings','voice-music-library','voice-audio-delete-in-use','voice-screen-settings','voice-animation-settings','voice-peripherals-settings','voice-music-import']);
-  const isMachineScene=scene=>scene.startsWith('ai-')||isAccountPermissionScene(scene)||machineStandaloneByScene.has(scene)||['map-settings','clean-settings'].includes(scene)||voiceScenes.has(scene)||scene.startsWith('task-');
+  const isMachineScene=scene=>callerClean.has(scene)||scene.startsWith('ai-')||isAccountPermissionScene(scene)||machineStandaloneByScene.has(scene)||['map-settings','clean-settings'].includes(scene)||voiceScenes.has(scene)||scene.startsWith('task-');
   const navigateReviewScene=scene=>{if(isMachineScene(scene))location.hash=`#/machine/${scene}${reviewRouteQuery()}`;else goToScene(scene);};
   reviewPrev.addEventListener('click',()=>moveReviewScene(-1));reviewNext.addEventListener('click',()=>moveReviewScene(1));
   reviewFlowTabs.forEach(button=>button.addEventListener('click',()=>{const targetFlow=button.dataset.reviewFlowTab,targetItems=getReviewSceneItems(targetFlow);if(targetFlow===activeReviewFlow)return;reviewSearch.value='';if(isAccountPermissionScene(currentReviewScene)){navigateReviewScene(targetFlow==='normal'?'account-permissions':'account-permissions-empty');return;}if(targetItems.length){navigateReviewScene(targetItems[0].scene);return;}activeReviewFlow=targetFlow;reviewBreadcrumb.innerHTML='<span>建图 2.0</span><span>异常与中断</span><span>暂未添加页面</span>';reviewPrev.disabled=true;reviewNext.disabled=true;renderReviewTree();}));
@@ -6281,7 +6349,12 @@
     const configuredItems=interactionNoteData[noteScene]||(manualRunningSubscenes.has(scene)?interactionNoteData['manual-running']:[]);
     const items=configuredItems.length?configuredItems:[['','已有信息足够，不赘述']];
     reviewStage?.classList.remove('no-interaction-notes');
-    document.querySelector('[data-interaction-note-list]').innerHTML=items.map(([title,copy])=>`<article class="interaction-note-item">${title?`<h3>${title}</h3>`:''}<p>${copy}</p></article>`).join('');
+    document.querySelector('[data-interaction-note-list]').innerHTML=items.map(([title,copy])=>{
+      const body=Array.isArray(copy)
+        ? `<ul class="interaction-note-points">${copy.map(point=>`<li>${point}</li>`).join('')}</ul>`
+        : `<p>${copy}</p>`;
+      return `<article class="interaction-note-item">${title?`<h3>${title}</h3>`:''}${body}</article>`;
+    }).join('');
     if(scene==='ai-network'){
       const recover=document.createElement('button');
       recover.className='pill';recover.textContent='模拟网络恢复';
@@ -6448,6 +6521,13 @@
       navs.forEach(nav=>nav.classList.toggle('active',nav.dataset.page===page));
       document.querySelector('.content').scrollTop=0;
       if(page==='account')showAccountMain();
+    }
+    else if(callerClean.has(scene)){
+      document.querySelector('.app').classList.remove('map-mode');
+      document.querySelector('#caller-clean').classList.add('active');
+      navs.forEach(nav=>nav.classList.toggle('active',nav.dataset.page==='collab'));
+      document.querySelector('.content').scrollTop=0;
+      callerClean.render(scene, showToast);
     }
     else if(scene==='clean-settings'){document.querySelector('.app').classList.remove('map-mode');document.querySelector('#clean').classList.add('active');navs.forEach(nav=>nav.classList.toggle('active',nav.dataset.page==='clean'));}
     else if(voiceScenes.has(scene)){
