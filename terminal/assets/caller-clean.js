@@ -12,7 +12,7 @@ const callerClean = (() => {
   const requirement = 'caller-clean';
   const exceptionPrompts = {
     'caller-entry-no-lora': '请先安装 2.4 GHz LoRA',
-    'caller-refresh-offline': '机器人未联网，请联网后再刷新',
+    'caller-refresh-offline': '刷新失败，请联网后重试',
     'caller-pick-unselected': '请先选择清洁任务'
   };
   const definitions = [
@@ -86,7 +86,7 @@ const callerClean = (() => {
     ['exception', 'caller-refresh-offline', '刷新列表（机器人未联网）', [
       ['刷新受阻', [
         '机器人未联网时，列表保留上次同步的呼叫器。',
-        '进入示例即提示「机器人未联网，请联网后再刷新」。再次点击刷新可重看提示。',
+        '进入示例即提示「刷新失败，请联网后重试」。再次点击刷新可重看提示。',
         '联网后再次刷新，可同步新绑定的呼叫器。'
       ]]
     ]],

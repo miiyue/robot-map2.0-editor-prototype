@@ -944,9 +944,9 @@
   </style>
 <script src="assets/p1-machine/wheel.js"></script>
 <link rel="stylesheet" href="assets/p1-machine/dnd.css?v=20261231-33"><script src="assets/p1-machine/dnd.js?v=20261231-35"></script>
-<link rel="stylesheet" href="assets/p1-machine/timer.css?v=20261218p1"><script src="assets/p1-machine/timer.js?v=20261218p3"></script>
-<link rel="stylesheet" href="assets/p1-machine/model-update.css"><script src="assets/p1-machine/model-update.js"></script>
-  <link rel="stylesheet" href="assets/caller-clean.css?v=cc1-2194-type2">
+<link rel="stylesheet" href="assets/p1-machine/timer.css?v=20261218p1"><script src="assets/p1-machine/timer.js?v=20261231.2"></script>
+<link rel="stylesheet" href="assets/p1-machine/model-update.css?v=20261231.2"><script src="assets/p1-machine/model-update.js?v=20261231.2"></script>
+  <link rel="stylesheet" href="assets/caller-clean.css?v=20261231.2">
 </head>
 <body>
 <section class="prototype-library" data-prototype-library>
@@ -2120,7 +2120,22 @@
           <div class="rule"></div>
           <h3 class="app-step"><span>2.</span> 注册账号</h3>
           <div class="app-registration">
-            <img src="assets/p1-machine/app-registration.png" width="156" height="156" alt="账号注册二维码">
+            <div class="registration-visual">
+              <img src="assets/p1-machine/app-registration.png" width="156" height="156" alt="账号注册二维码">
+            </div>
+            <template id="registration-fallbacks">
+              <button type="button" class="registration-refresh" aria-label="刷新注册二维码">
+                <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 4v6h-6M21 10a9 9 0 1 0-.6 6"/>
+                </svg>
+                <span class="field-desc">未联网<br>无法生成</span>
+              </button>
+              <span class="registration-unavailable" aria-hidden="true">
+                <svg width="68" height="68" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+                  <path d="M7 15v12h12M16 7h11v11M37 7h20v20H37zM7 37h20v20H7zM44 14h6v6h-6zM14 44h6v6h-6zM37 47v10h9M47 37h10v9M5 5l54 54"/>
+                </svg>
+              </span>
+            </template>
             <div>
               <div class="field-desc">扫描左侧二维码或输入下方授权码，注册账号。</div>
               <div class="registration-code"><span>授权码</span><strong>PXEC-BQ2W-95LP</strong></div>
@@ -2150,7 +2165,7 @@
   <div class="pudu-find-overlay" data-pudu-find-overlay><section class="pudu-find-dialog" role="dialog" aria-modal="true" aria-labelledby="pudu-find-title"><h2 id="pudu-find-title">当前为勿扰时间段</h2><p>寻找机器人将使机器人发出声音，是否继续？</p><div class="pudu-find-actions"><button class="pudu-find-secondary" data-find-cancel>取消</button><button class="pudu-find-primary" data-find-confirm>继续寻找</button></div></section></div>
   <nav class="pudu-bottom"><button data-open-pudu="home"><span>♟</span>呼叫</button><button data-open-pudu="robots"><span>▣</span>机器人</button><button data-open-pudu="data"><span>▥</span>数据</button><button><span>◉</span>我的</button></nav>
 </main></div></div><section class="interaction-notes" data-interaction-notes><div class="interaction-notes-header"><h2>交互说明</h2><button class="interaction-notes-toggle" data-interaction-notes-toggle aria-expanded="true">收起说明</button></div><div class="interaction-note-list" data-interaction-note-list></div></section></div>
-<script src="assets/caller-clean.js?v=cc1-2194"></script>
+<script src="assets/caller-clean.js?v=20261231.2"></script>
 <script src="assets/map2-editor/map-meta-config.js"></script>
 <script>
   const navs=[...document.querySelectorAll('.nav')], views=[...document.querySelectorAll('.view')];

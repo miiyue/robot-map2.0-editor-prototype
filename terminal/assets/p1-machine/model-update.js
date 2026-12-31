@@ -7,7 +7,9 @@ const machineModels = (() => {
     ['ai-latest', '已是最新版本', '全部模型均为最新版本时，隐藏更新栏与待更新数量。'],
     ['ai-paused', '下载暂停', '断网时保留下载进度，网络恢复后继续下载。', true],
     ['ai-network', '网络设置', '恢复网络后继续下载。', true],
-    ['ai-failed', '下载失败', '点击「重新下载」重新发起下载。', true]
+    ['ai-failed', '下载失败', '点击「重新下载」重新发起下载。', true],
+    ['ai-registration-no-sn', '注册账号 · 未获取到 SN', '无法获取机器人序列号（SN）时，注册二维码和授权码均不可用。即使已保存二维码，也不显示。', true],
+    ['ai-registration-offline', '注册账号 · 首次启动未联网', '已获取 SN，但首次启动未联网时，仅显示授权码。点击刷新图标提示「刷新失败，请联网后重试」。联网生成注册二维码后保存到本机，后续离线也可显示。', true],
   ];
   const models = [
     {name:'静态物识别模型', version:'1.0.0', next:'1.3.0', notes:'优化静态物体识别。'},
@@ -93,7 +95,32 @@ const machineModels = (() => {
     get('.app > .topbar').inert = true;
     overlay.querySelector('button').focus({preventScroll:true});
   }
+  const qrKey = 'p1.registration.qrReady';
+  let qrReady = false;
+  try { qrReady = localStorage.getItem(qrKey) === '1'; } catch {}
+  let registrationVisuals;
+  function registration(mode) {
+    const box = get('.app-registration');
+    const ready = mode === 'ready';
+    const hint = box.querySelector(':scope > div:last-child .field-desc');
+    if (!hint.dataset.normal) hint.dataset.normal = hint.textContent;
+    const restoring = ready && box.dataset.mode === 'offline' && get('.content').scrollTop > 0;
+    box.dataset.mode = mode;
+    const visual = box.querySelector('.registration-visual');
+    if (visual.firstElementChild !== registrationVisuals[mode]) visual.replaceChildren(registrationVisuals[mode]);
+    box.querySelector('.registration-code').hidden = mode === 'no-sn';
+    hint.textContent = mode === 'no-sn'
+      ? '暂时无法生成注册二维码和授权码，可尝试重启机器人。'
+      : hint.dataset.normal;
+    if (restoring) get('.content').scrollTop = get('.content').scrollHeight;
+    // The prototype QR image is bundled locally. Persist its availability across visits.
+    if (ready && !qrReady) {
+      qrReady = true;
+      try { localStorage.setItem(qrKey, '1'); } catch {}
+    }
+  }
   function connection(online) {
+    if (online && get('#version.active .app-registration[data-mode="offline"]')) registration('ready');
     if (online && state === 'paused') state = 'downloading';
     else if (!online && state === 'downloading') state = 'paused';
     else return;
@@ -125,6 +152,13 @@ const machineModels = (() => {
   }
   function init(go, toast) {
     navigate = go; notify = toast;
+    const fallbacks = get('#registration-fallbacks').content;
+    registrationVisuals = {
+      ready: get('.registration-visual img'),
+      offline: fallbacks.querySelector('.registration-refresh'),
+      'no-sn': fallbacks.querySelector('.registration-unavailable')
+    };
+    registrationVisuals.offline.onclick = () => notify('刷新失败，请联网后重试', 'center');
     root = get('#p1-models'); entry = get('[data-model-action="models"]');
     overlay = get('#p1-model-dialog'); status = get('.model-status');
     get('.app').addEventListener('click', event => {
@@ -144,7 +178,7 @@ const machineModels = (() => {
     renderList();
   }
   function open(scene) {
-    const network = scene === 'ai-network', home = scene === 'settings-version';
+    const network = scene === 'ai-network', home = scene === 'settings-version' || scene.startsWith('ai-registration-');
     const page = network ? 'network' : 'version';
     get('.app').classList.remove('map-mode','home-mode');
     get(network || home ? '#' + page : '#p1-models').classList.add('active');
@@ -154,6 +188,12 @@ const machineModels = (() => {
     const overflow = Math.min(0, item.top - frame.top) + Math.max(0, item.bottom - frame.bottom);
     if (frame.height) sidebar.scrollTop += overflow * sidebar.offsetHeight / frame.height;
     get('.content').scrollTop = 0;
+    if (home) {
+      // Explicit review scenarios simulate a fresh device without clearing saved state.
+      registration(scene === 'ai-registration-no-sn' ? 'no-sn' :
+        scene === 'ai-registration-offline' || (!qrReady && !navigator.onLine) ? 'offline' : 'ready');
+      if (scene.startsWith('ai-registration-')) get('.content').scrollTop = get('.content').scrollHeight;
+    }
     const previews = {'ai-downloading':'downloading','ai-background':'downloading','ai-latest':'latest','ai-paused':'paused','ai-failed':'failed','ai-network':'paused'};
     if (previews[scene] && !(network && networkFromPause)) {
       state = previews[scene];
