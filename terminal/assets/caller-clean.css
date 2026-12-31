@@ -88,14 +88,20 @@
 .guided-records { display:flex; align-items:center; justify-content:space-between; width:100%; min-height:80px; padding:0 24px; margin-top:10px; border:0; border-radius:8px; background:#f2f3f4; color:var(--text); font-size:28px; cursor:pointer; }
 .guided-records span { color:#aaa; font-size:32px; }
 
-.caller-settings-tabs,.caller-settings-list { width:calc(100% - 112px); margin:18px auto; }
+#caller-entry-settings .advanced-settings-header { font-size:30px; font-weight:400; }
+.caller-settings-tabs,.caller-settings-list { width:calc(100% - 112px); margin:14px auto; }
 .caller-settings-tabs { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
-.caller-settings-tabs > * { padding:14px 24px; border-radius:8px; background:white; color:#505c6a; font-size:20px; }
-.caller-settings-tabs strong { background:var(--blue); color:white; }
+.caller-settings-tabs > * { padding:12px 24px; border-radius:8px; background:white; color:var(--text); font-size:26px; line-height:36px; font-weight:400; }
+.caller-settings-tabs button { border:0; font-family:inherit; text-align:left; cursor:pointer; }
+.caller-settings-tabs [aria-pressed=true] { background:var(--blue); color:white; font-weight:600; }
+.caller-settings-list[hidden] { display:none; }
+.cc1-detour { grid-column:1/-1; }
+.cc1-detour label { display:flex; gap:16px; align-items:center; min-height:48px; border-top:1px solid #e2e5e8; cursor:pointer; }
+.cc1-detour input { margin:0; width:26px; height:26px; accent-color:var(--blue); }
 .caller-settings-list { display:grid; gap:10px; }
-.caller-setting { display:grid; grid-template-columns:1fr auto; align-items:center; gap:10px 24px; padding:18px 28px; background:white; border-radius:8px; font-size:21px; }
-.caller-setting p { grid-column:1/-1; margin:0; padding-top:10px; border-top:1px solid #e2e5e8; font-size:17px; color:#687584; }
-.caller-setting small { color:#687584; }
+.caller-setting { display:grid; grid-template-columns:1fr auto; align-items:center; gap:6px 24px; padding:12px 24px; background:white; border-radius:8px; font-size:25px; font-weight:400; line-height:34px; }
+.caller-setting p { grid-column:1/-1; margin:0; padding-top:6px; border-top:1px solid #e2e5e8; font-size:22px; line-height:1.45; color:#999; }
+.caller-setting small { font-size:24px; color:#999; }
 .caller-setting span.toggle { cursor:default; }
 #caller-entry-checks { margin:22px 0 28px; padding-left:1.5em; text-align:left; font-size:21px; line-height:1.65; }
 #caller-entry-checks li + li { margin-top:8px; }

@@ -184,7 +184,16 @@ const callerClean = (() => {
     try { localStorage.setItem(entryKey, String(enabled)); } catch {}
   }
   function openEntrySettings(scene, showToast) {
-    const configured = scene === 'caller-entry-settings';
+    const floor = scene === 'cc1-floor-marks';
+    const configured = floor || scene === 'caller-entry-settings';
+    const tabs = entrySettings.querySelectorAll('[data-advanced-tab]');
+    function selectTab(key) {
+      tabs.forEach(tab => tab.setAttribute('aria-pressed', String(tab.dataset.advancedTab === key)));
+      entrySettings.querySelectorAll('[data-advanced-panel]').forEach(panel => panel.hidden = panel.dataset.advancedPanel !== key);
+      entrySettings.scrollTop = 0;
+    }
+    tabs.forEach(tab => tab.onclick = () => selectTab(tab.dataset.advancedTab));
+    selectTab(floor ? 'site' : 'quick');
     const overlay = entrySettings.querySelector('[data-entry-confirm]');
     const content = entrySettings.querySelector('[data-entry-settings-body]');
     const cancel = overlay.querySelector('[data-entry-cancel]');
@@ -195,7 +204,10 @@ const callerClean = (() => {
     content.inert = false;
     entrySwitch.classList.toggle('on', configured && entryEnabled);
     entrySwitch.setAttribute('aria-checked', String(configured && entryEnabled));
-    entrySettings.querySelector('[data-entry-back]').onclick = () => go('settings-collab');
+    entrySettings.querySelector('[data-entry-back]').onclick = () => {
+      if (floor) location.href = 'robot-ui-prototype.html#/library';
+      else go('settings-collab');
+    };
     if (!configured) showToast(exceptionPrompts[scene], 'center');
     entrySwitch.onclick = () => {
       if (!configured) return showToast(exceptionPrompts[scene], 'center');

@@ -942,9 +942,11 @@
     .interaction-operation-flows{display:grid;gap:10px}.interaction-operation-flow{display:grid;gap:6px}.interaction-operation-flow+.interaction-operation-flow{padding-top:10px;border-top:1px solid #e1e7ee}.interaction-operation-title{color:#344050;font-size:12px;line-height:1.4}
     .interaction-note-path{display:flex;align-items:stretch;gap:5px;overflow:hidden}.interaction-note-path-step{display:flex;min-width:0;flex:1;align-items:center;justify-content:center;padding:8px 4px;border:1px solid #e1e7ee;border-radius:8px;background:#fff;color:#344050;font-size:10px;line-height:1.3;font-weight:650;text-align:center}.interaction-note-path.new{gap:3px}.interaction-note-path.new .interaction-note-path-step{flex-direction:column;gap:3px;padding:7px 2px;white-space:nowrap;font-size:9px}.interaction-note-path.new .interaction-note-path-step:nth-of-type(3){flex-grow:1.25}.interaction-note-path.new .interaction-note-path-step:nth-of-type(4){flex-grow:.8}.interaction-note-path.new .interaction-note-path-step b,.interaction-note-path.new .interaction-note-path-step span{display:block;white-space:nowrap}.interaction-note-path.new .interaction-note-path-step b{color:#0879f9;font-size:10px}.interaction-note-path-arrow{display:grid;place-items:center;flex:0 0 10px;color:#9aa6b4;font-size:14px;font-style:normal}.interaction-note-path.new .interaction-note-path-arrow{flex-basis:6px;font-size:12px}.interaction-note-zones{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.interaction-note-zone{display:flex;min-width:0;flex-direction:column;gap:2px;padding:7px 6px;border:1px solid #e1e7ee;border-radius:7px;background:#fff;text-align:center}.interaction-note-zone b{color:#344050;font-size:12px}.interaction-note-zone small{color:#8a95a3;font-size:11px;line-height:1.3}.interaction-note-chips{display:flex;flex-wrap:wrap;gap:6px}.interaction-note-chip{display:inline-flex;align-items:center;gap:4px;padding:5px 7px;border-radius:7px;background:#fff;border:1px solid #e1e7ee;color:#5f6a78;font-size:12px;line-height:1.3}.interaction-note-chip b{color:#0879f9}.interaction-note-stack{display:grid;gap:6px}.interaction-note-row{display:grid;grid-template-columns:54px minmax(0,1fr);gap:8px;align-items:start}.interaction-note-row b{color:#344050;font-size:12px}.interaction-note-row span{color:#6f7987;font-size:12px;line-height:1.45}
   </style>
+<script src="assets/p1-machine/wheel.js"></script>
+<link rel="stylesheet" href="assets/p1-machine/dnd.css?v=20261231-33"><script src="assets/p1-machine/dnd.js?v=20261231-35"></script>
 <link rel="stylesheet" href="assets/p1-machine/timer.css?v=20261218p1"><script src="assets/p1-machine/timer.js?v=20261218p3"></script>
 <link rel="stylesheet" href="assets/p1-machine/model-update.css"><script src="assets/p1-machine/model-update.js"></script>
-  <link rel="stylesheet" href="assets/caller-clean.css?v=20261229.6">
+  <link rel="stylesheet" href="assets/caller-clean.css?v=cc1-2194-type2">
 </head>
 <body>
 <section class="prototype-library" data-prototype-library>
@@ -974,7 +976,26 @@
           <article class="requirement-list-item" data-requirement-item data-search-text="用户权限点优化 管理用户权限 首页入口 编辑定时任务 新建定时任务 设置 任务管理 清洁报告 人机协作 机器端"><div class="requirement-list-copy"><h3>用户权限点优化</h3><div class="requirement-list-meta"><span>设计中</span><span>2026-10-13 更新</span><a href="https://pudutech.feishu.cn/wiki/E9xPwfcOwiVvt1kmE9PcwymcnGe" target="_blank" rel="noopener noreferrer">需求文档 ↗</a></div></div><nav class="requirement-endpoints" aria-label="用户权限点优化涉及端"><a class="requirement-endpoint-link" target="_blank" rel="noopener" href="versions/cr1.3.0/index.html?v=20261104-zh#/machine/account-permissions?view=requirement&amp;requirement=account-permissions" data-version-snapshot="cr1.3.0"><strong>机器端</strong><span class="requirement-endpoint-summary">（首页入口、设置及其子权限）</span><span class="requirement-endpoint-arrow">›</span></a></nav></article>
           </div></div></details>
         </section>
-        <section data-requirement-category-panel="cc1" hidden><div class="requirement-index-empty">暂无交互原型</div></section>
+        <div class="requirement-category-header" data-requirement-category-header="cc1" hidden><h1>CC1 系列</h1><p class="requirement-index-lead">按版本和需求名称查找对应的机器端交互原型。</p></div>
+        <section data-requirement-category-panel="cc1" hidden>
+          <details class="requirement-version-section" data-requirement-version open>
+            <summary class="requirement-version-summary"><h2 class="requirement-version-title">2.19.4</h2></summary>
+            <div class="requirement-version-body"><div class="requirement-list">
+              <article class="requirement-list-item" data-requirement-item data-search-text="CC1 系列 2.19.4 勿扰时间段 机器端 时间设置">
+                <div class="requirement-list-copy"><h3>勿扰时间段</h3></div>
+                <nav class="requirement-endpoints" aria-label="勿扰时间段涉及端">
+                  <a class="requirement-endpoint-link" target="_blank" rel="noopener noreferrer" href="robot-ui-p1.0.0-tasks.html#/machine/cc1-dnd?view=requirement&amp;requirement=cc1-dnd"><strong>机器端</strong><span class="requirement-endpoint-summary">（时间设置）</span><span class="requirement-endpoint-arrow">›</span></a>
+                </nav>
+              </article>
+              <article class="requirement-list-item" data-requirement-item data-search-text="CC1 系列 2.19.4 防止地面留痕 机器端 高级设置 场地和障碍物 清洁路径自动偏移">
+                <div class="requirement-list-copy"><h3>防止地面留痕</h3></div>
+                <nav class="requirement-endpoints" aria-label="防止地面留痕涉及端">
+                  <a class="requirement-endpoint-link" target="_blank" rel="noopener noreferrer" href="robot-ui-p1.0.0-tasks.html#/machine/cc1-floor-marks?view=requirement&amp;requirement=cc1-floor-marks"><strong>机器端</strong><span class="requirement-endpoint-summary">（高级设置、场地和障碍物）</span><span class="requirement-endpoint-arrow">›</span></a>
+                </nav>
+              </article>
+            </div></div>
+          </details>
+        </section>
         <section data-requirement-category-panel="mt1" hidden><div class="requirement-index-empty">暂无交互原型</div></section>
         <section data-requirement-category-panel="bg1" hidden><div class="requirement-index-empty">暂无交互原型</div></section>
         <div class="requirement-category-header" data-requirement-category-header="custom" hidden><h1>定制需求</h1></div>
@@ -1350,8 +1371,28 @@
       <section id="caller-entry-settings" class="view advanced-settings-screen" aria-label="高级设置">
         <div data-entry-settings-body>
           <header class="advanced-settings-header"><button type="button" class="back" data-entry-back aria-label="返回">‹</button><span>返回</span></header>
-          <div class="caller-settings-tabs"><strong>快捷设置</strong><span>清洁参数</span><span>场地和障碍物</span><span>算法参数</span></div>
-          <div class="caller-settings-list">
+          <div class="caller-settings-tabs"><button type="button" data-advanced-tab="quick" aria-pressed="true">快捷设置</button><span>清洁参数</span><button type="button" data-advanced-tab="site" aria-pressed="false">场地和障碍物</button><span>算法参数</span></div>
+          <div class="caller-settings-list" data-advanced-panel="site" hidden>
+            <div class="caller-setting"><span>动态障碍物绕行模式</span>
+              <div class="cc1-detour">
+                <label><input type="radio" name="cc1-detour" checked>立即绕行</label>
+                <label><input type="radio" name="cc1-detour">减速绕行</label>
+                <label><input type="radio" name="cc1-detour">停下等待障碍物离开</label>
+              </div>
+            </div>
+            <div class="caller-setting"><span>地图大小限制</span><small>55000 m²</small>
+              <p>机器人建图时支持的最大记录面积。（记录面积代表，存储实际不规则形状地图所需要的最小矩形面积）<br>通常情况下，请勿更改该参数。</p>
+            </div>
+            <div class="caller-setting"><label for="cc1-skip">清洁区域可跳过</label>
+              <button type="button" id="cc1-skip" class="toggle" data-toggle role="switch" aria-checked="false" aria-label="清洁区域可跳过"></button>
+              <p>任务中可选择跳过当前清扫区域，跳过后机器人自动前往下一个清洁区域</p>
+            </div>
+            <div class="caller-setting"><label for="cc1-floor-switch">防止地面留痕</label>
+              <button type="button" id="cc1-floor-switch" class="toggle" data-toggle role="switch" aria-checked="false" aria-label="防止地面留痕" aria-describedby="cc1-floor-help"></button>
+              <p id="cc1-floor-help">适用于易留痕的瓷砖或吸水性地面。开启后，机器人清洁时将自动错开清洁路线，减少地面留痕，但清洁效率会降低。</p>
+            </div>
+          </div>
+          <div class="caller-settings-list" data-advanced-panel="quick">
             <div class="caller-setting"><span>日志占用存储空间</span><small>18965.46 MB / 51519.08 MB</small></div>
             <div class="caller-setting"><span>版本号</span></div>
             <div class="caller-setting"><span>RGB 禁用</span><span class="toggle" aria-hidden="true"></span></div>
@@ -2066,7 +2107,7 @@
         <section class="account-subpage" data-account-subpage="admin-password"><div class="account-subhead"><button data-account-back>‹</button><span>修改管理员密码</span></div><article class="card password-form"><label class="field">当前管理员密码<input class="password-input" type="password" placeholder="请输入当前密码"></label><div class="rule"></div><label class="field">新密码<input class="password-input" type="password" placeholder="请输入新密码"></label><label class="field" style="display:block;margin-top:18px">确认新密码<input class="password-input" type="password" placeholder="请再次输入新密码"></label><button class="account-save">确定</button></article></section>
         <section class="account-subpage" data-account-subpage="user-password"><div class="account-subhead"><button data-account-back>‹</button><span>修改用户密码</span></div><article class="card password-form"><label class="field">新密码<input class="password-input" type="password" placeholder="请输入新密码"></label><label class="field" style="display:block;margin-top:18px">确认新密码<input class="password-input" type="password" placeholder="请再次输入新密码"></label><button class="account-save">确定</button></article></section>
       </div>
-      <div id="time" class="view"><div class="section-label">时间设置</div><article class="card"><div class="field">日期和时间</div><div class="field-desc">2026/10/13 10:46:33</div><div class="rule"></div><div class="field">时区</div><div class="field-desc">(UTC+08:00) 重庆-中国</div></article><div class="section-label">勿扰时间段</div><article class="card"><div class="field-desc">勿扰时间段内，机器人不会主动执行任何移动行为，包括清洁任务、返航和充电。</div><button class="pill" style="margin-top:18px">添加勿扰时间段</button></article></div>
+      <div id="time" class="view"></div>
       <div id="version" class="view"><div class="section-label">软件更新</div><article class="card"><div class="field">当前软件版本</div><div class="field-desc">SC5.32.39.2609161909-cc1</div><div class="rule"></div><div class="field">当前算法版本</div><div class="field-desc">SC0.0.0.0@master</div><div class="rule"></div><div class="field">当前固件版本</div><div class="field-desc">pd.core.cduct.rk3588s.20250506.145 userdebug-release-keys</div><div class="rule"></div><div class="row"><div class="field">检查更新</div><span class="more">›</span></div></article><button class="model-entry" data-model-action="models">AI模型<span class="model-count">2</span><span class="more">›</span></button><div class="section-label">工作站固件更新</div><article class="card"><div class="field">检查固件</div></article>
         <div class="section-label app-download-heading">App 下载</div>
         <article class="card app-download">
@@ -2109,7 +2150,7 @@
   <div class="pudu-find-overlay" data-pudu-find-overlay><section class="pudu-find-dialog" role="dialog" aria-modal="true" aria-labelledby="pudu-find-title"><h2 id="pudu-find-title">当前为勿扰时间段</h2><p>寻找机器人将使机器人发出声音，是否继续？</p><div class="pudu-find-actions"><button class="pudu-find-secondary" data-find-cancel>取消</button><button class="pudu-find-primary" data-find-confirm>继续寻找</button></div></section></div>
   <nav class="pudu-bottom"><button data-open-pudu="home"><span>♟</span>呼叫</button><button data-open-pudu="robots"><span>▣</span>机器人</button><button data-open-pudu="data"><span>▥</span>数据</button><button><span>◉</span>我的</button></nav>
 </main></div></div><section class="interaction-notes" data-interaction-notes><div class="interaction-notes-header"><h2>交互说明</h2><button class="interaction-notes-toggle" data-interaction-notes-toggle aria-expanded="true">收起说明</button></div><div class="interaction-note-list" data-interaction-note-list></div></section></div>
-<script src="assets/caller-clean.js?v=20261229.6"></script>
+<script src="assets/caller-clean.js?v=cc1-2194"></script>
 <script src="assets/map2-editor/map-meta-config.js"></script>
 <script>
   const navs=[...document.querySelectorAll('.nav')], views=[...document.querySelectorAll('.view')];
@@ -2124,7 +2165,9 @@
     .map(nav=>({page:nav.dataset.page,scene:`settings-${nav.dataset.page}`,label:nav.children[1].textContent}));
   machineStandalonePages.push({page:'home',scene:'settings-home',label:'首页'});
   const machineStandaloneByScene=new Map(machineStandalonePages.map(page=>[page.scene,page]));
+  for(const {scene} of machineDnd.pages)machineStandaloneByScene.set(scene,{page:'time',label:'勿扰时间'});
   function openMachineModule(page){
+    if(page==='time'&&reviewRequirementKey()==='cc1-dnd'){navigateReviewScene('cc1-dnd');return;}
     if(page==='version')return goToTaskScene('settings-version');
     if(page==='collab'&&reviewRequirementKey()==='caller-clean'){callerClean.go('settings-collab');return;}
     const module=machineModuleRoutes[page];
@@ -5797,7 +5840,7 @@
   const reviewHashParams=()=>new URLSearchParams((location.hash.split('?')[1]||''));
   const reviewViewMode=()=>reviewHashParams().get('view')==='requirement'?'requirement':'function';
   const reviewRequirementKey=()=>reviewHashParams().get('requirement')||'';
-  const reviewRequirementNames={'caller-clean':'呼叫器清洁','voice-display':'语音与显示','clean-settings':'清洁设置','task-create':'任务管理',map2:'建图 2.0','auto-mapping':'自动建图'};
+  const reviewRequirementNames={'cc1-floor-marks':'防止地面留痕','caller-clean':'呼叫器清洁','voice-display':'语音与显示','clean-settings':'清洁设置','task-create':'任务管理',map2:'建图 2.0','auto-mapping':'自动建图'};
   const reviewRequirementName=()=>{
     const requirement=reviewRequirementKey();
     return reviewRequirementNames[requirement]??machineStandaloneByScene.get(requirement)?.label??'当前需求';
@@ -6176,6 +6219,8 @@
       ['操作结果','「确定」：关闭提示并返回地图编辑页，当前切换点保持选中且未保存，可再次点击“✓”重新绑定。']
     ],
     'advanced-settings':[],
+    ...machineDnd.notes,
+    'cc1-floor-marks':[['防止地面留痕','适用于易留痕的瓷砖或吸水性地面。开启后，机器人清洁时将自动错开清洁路线，减少地面留痕，但清洁效率会降低。']],
     'account-permissions':[
       ['1. 任务管理权限','「任务管理」下包含「新建任务」和「编辑任务」两个子权限。'],
       ['2. 修改首页入口文案','将「新增定时任务」改为「新建定时任务」。']
@@ -6244,6 +6289,8 @@
       {group:'设置',scene:'voice-animation-settings',label:'动画',requirement:'voice-display'},
       {group:'设置',scene:'voice-peripherals-settings',label:'灯光与外设设备',requirement:'voice-display'},
       {group:'设置',scene:'voice-music-import',label:'扫码导入音乐',requirement:'voice-display'},
+      ...machineDnd.pages.filter(item=>!item.exception),
+      {group:'高级设置',scene:'cc1-floor-marks',label:'场地和障碍物',requirement:'cc1-floor-marks'},
       {group:'入口显示控制',scene:'caller-entry-settings',label:'高级设置',requirement:'caller-clean'},
       ...machineStandalonePages.filter(item=>item.page!=='version').map(({scene,label})=>({group:'机身',scene,label,requirement:scene==='settings-collab'?[scene,'caller-clean']:scene})),
       ...callerClean.scenes.normal,
@@ -6277,6 +6324,7 @@
       {group:'地图编辑',scene:'map-run-guide',label:'快速贴边跑测引导',requirement:'map2',hideInNav:true}
     ],
     exception:[
+      ...machineDnd.pages.filter(item=>item.exception),
       ...callerClean.scenes.exception,
       ...modelReviewItems(true),
       {group:'建图前',scene:'precheck-min-battery',label:'不满足建图最低电量',requirement:'auto-mapping'},{group:'建图前',scene:'precheck-battery',label:'不满足自动建图电量',requirement:'auto-mapping'},{group:'建图前',scene:'precheck-storage',label:'存储空间不足',requirement:'auto-mapping'},{group:'建图前',scene:'dnd-confirm',label:'勿扰时间段（本期不做）',requirement:'auto-mapping'},
@@ -6326,6 +6374,7 @@
   };
   const manualRunningSubscenes=new Set(['manual-running-guide','manual-location-code','manual-point-robot','manual-point-map-prompt','manual-point-map','manual-point-success']);
   const renderReviewSceneSelect=scene=>{
+    if(scene.startsWith('cc1-dnd-'))scene=machineDnd.navigationScene(scene);
     if(manualRunningSubscenes.has(scene))scene='manual-running';
     if(scene==='account-permissions'||scene==='account-permissions-empty'){
       activeReviewFlow=scene==='account-permissions'?'normal':'exception';currentReviewScene=scene;
@@ -6362,21 +6411,21 @@
   const moveReviewScene=offset=>{
     const items=getReviewSceneItems(activeReviewFlow),index=items.findIndex(item=>item.scene===currentReviewScene),target=items[index+offset];
     if(target){
-      if(target.group==='版本升级'||reviewRequirementKey()==='caller-clean')navigateReviewScene(target.scene);
+      if(target.group==='版本升级'||['cc1-dnd','caller-clean'].includes(reviewRequirementKey()))navigateReviewScene(target.scene);
       else goToScene(target.scene);
     }
   };
   const isAccountPermissionScene=scene=>scene==='account-permissions'||scene==='account-permissions-empty';
   const voiceScenes=new Set(['voice-display','voice-warning-audio-uploaded','voice-warning-audio-delete-in-use','voice-display-plan-two','voice-playback-settings','voice-music-library','voice-audio-delete-in-use','voice-screen-settings','voice-animation-settings','voice-peripherals-settings','voice-music-import']);
-  const isMachineScene=scene=>callerClean.has(scene)||scene.startsWith('ai-')||isAccountPermissionScene(scene)||machineStandaloneByScene.has(scene)||['map-settings','clean-settings'].includes(scene)||voiceScenes.has(scene)||scene.startsWith('task-');
+  const isMachineScene=scene=>scene==='cc1-floor-marks'||callerClean.has(scene)||scene.startsWith('ai-')||isAccountPermissionScene(scene)||machineStandaloneByScene.has(scene)||['map-settings','clean-settings'].includes(scene)||voiceScenes.has(scene)||scene.startsWith('task-');
   const navigateReviewScene=scene=>{
     if(!isMachineScene(scene))return goToScene(scene);
     const target=`#/machine/${scene}${reviewRouteQuery()}`;
-    if(location.hash===target&&callerClean.scenes.exception.some(item=>item.scene===scene))return openPrototypeScene(scene);
+    if(location.hash===target&&(scene.startsWith('cc1-dnd')||callerClean.scenes.exception.some(item=>item.scene===scene)))return openPrototypeScene(scene);
     location.hash=target;
   };
   reviewPrev.addEventListener('click',()=>moveReviewScene(-1));reviewNext.addEventListener('click',()=>moveReviewScene(1));
-  reviewFlowTabs.forEach(button=>button.addEventListener('click',()=>{const targetFlow=button.dataset.reviewFlowTab,targetItems=getReviewSceneItems(targetFlow);if(targetFlow===activeReviewFlow)return;reviewSearch.value='';if(isAccountPermissionScene(currentReviewScene)){navigateReviewScene(targetFlow==='normal'?'account-permissions':'account-permissions-empty');return;}if(targetItems.length){navigateReviewScene(targetItems[0].scene);return;}activeReviewFlow=targetFlow;reviewBreadcrumb.innerHTML='<span>建图 2.0</span><span>异常与中断</span><span>暂未添加页面</span>';reviewPrev.disabled=true;reviewNext.disabled=true;renderReviewTree();}));
+  reviewFlowTabs.forEach(button=>button.addEventListener('click',()=>{const targetFlow=button.dataset.reviewFlowTab,targetItems=getReviewSceneItems(targetFlow);if(targetFlow===activeReviewFlow)return;reviewSearch.value='';if(isAccountPermissionScene(currentReviewScene)){navigateReviewScene(targetFlow==='normal'?'account-permissions':'account-permissions-empty');return;}if(targetItems.length){navigateReviewScene(targetItems[0].scene);return;}activeReviewFlow=targetFlow;reviewBreadcrumb.innerHTML=`<span>${reviewRequirementName()}</span><span>异常与中断</span><span>暂未添加页面</span>`;reviewPrev.disabled=true;reviewNext.disabled=true;renderReviewTree();}));
   reviewSearch.addEventListener('input',()=>renderReviewTree(reviewSearch.value));reviewSearchClear.addEventListener('click',()=>{reviewSearch.value='';renderReviewTree();reviewSearch.focus();});
   const setInteractionNote=scene=>{
     const noteScene=scene==='task-create-multi-maps'?'task-create-maps':scene;
@@ -6449,6 +6498,7 @@
   }
   reviewStage.addEventListener('transitionend',event=>{if(event.propertyName==='grid-template-columns')fitPrototype();});
   const clearPrototypeScene=()=>{
+    machineDnd.close();
     closeRunGuide();
     clearLocationCodeScan();
     manualCalibrationSuggested=false;
@@ -6554,9 +6604,10 @@
       document.getElementById(page).classList.add('active');
       navs.forEach(nav=>nav.classList.toggle('active',nav.dataset.page===page));
       document.querySelector('.content').scrollTop=0;
+      if(page==='time')machineDnd.open(scene,showToast);
       if(page==='account')showAccountMain();
     }
-    else if(scene==='caller-entry-settings'||scene==='caller-entry-no-lora'){
+    else if(scene==='cc1-floor-marks'||scene==='caller-entry-settings'||scene==='caller-entry-no-lora'){
       callerClean.openEntrySettings(scene,showToast);
     }
     else if(callerClean.has(scene)){

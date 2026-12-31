@@ -8,7 +8,7 @@
     function redirectCallerPrototype() {
       const route = location.hash.split('?')[0];
       const query = new URLSearchParams(location.hash.split('?')[1]);
-      if (route.startsWith('#/machine/caller-') || (route === '#/machine/settings-collab' && query.get('requirement') === 'caller-clean')) {
+      if (route.startsWith('#/machine/cc1-dnd') || route === '#/machine/cc1-floor-marks' || route.startsWith('#/machine/caller-') || (route === '#/machine/settings-collab' && query.get('requirement') === 'caller-clean')) {
         location.replace('robot-ui-p1.0.0-tasks.html' + location.hash);
       }
     }
@@ -944,7 +944,26 @@
           <article class="requirement-list-item" data-requirement-item data-search-text="用户权限点优化 管理用户权限 首页入口 编辑定时任务 新增定时任务 设置 任务管理 清洁报告 人机协作 机器端"><div class="requirement-list-copy"><h3>用户权限点优化</h3><div class="requirement-list-meta"><span>设计中</span><span>2026-10-13 更新</span><a href="https://pudutech.feishu.cn/wiki/E9xPwfcOwiVvt1kmE9PcwymcnGe" target="_blank" rel="noopener noreferrer">需求文档 ↗</a></div></div><nav class="requirement-endpoints" aria-label="用户权限点优化涉及端"><a class="requirement-endpoint-link" target="_blank" rel="noopener" href="versions/cr1.3.0/index.html?v=20261104-zh#/machine/account-permissions?view=requirement&amp;requirement=account-permissions" data-version-snapshot="cr1.3.0"><strong>机器端</strong><span class="requirement-endpoint-summary">（首页入口、设置及其子权限）</span><span class="requirement-endpoint-arrow">›</span></a></nav></article>
           </div></div></details>
         </section>
-        <section data-requirement-category-panel="cc1" hidden><div class="requirement-index-empty">暂无交互原型</div></section>
+        <div class="requirement-category-header" data-requirement-category-header="cc1" hidden><h1>CC1 系列</h1><p class="requirement-index-lead">按版本和需求名称查找对应的机器端交互原型。</p></div>
+        <section data-requirement-category-panel="cc1" hidden>
+          <details class="requirement-version-section" data-requirement-version open>
+            <summary class="requirement-version-summary"><h2 class="requirement-version-title">2.19.4</h2></summary>
+            <div class="requirement-version-body"><div class="requirement-list">
+              <article class="requirement-list-item" data-requirement-item data-search-text="CC1 系列 2.19.4 勿扰时间段 机器端 时间设置">
+                <div class="requirement-list-copy"><h3>勿扰时间段</h3></div>
+                <nav class="requirement-endpoints" aria-label="勿扰时间段涉及端">
+                  <a class="requirement-endpoint-link" target="_blank" rel="noopener noreferrer" href="robot-ui-p1.0.0-tasks.html#/machine/cc1-dnd?view=requirement&amp;requirement=cc1-dnd"><strong>机器端</strong><span class="requirement-endpoint-summary">（时间设置）</span><span class="requirement-endpoint-arrow">›</span></a>
+                </nav>
+              </article>
+              <article class="requirement-list-item" data-requirement-item data-search-text="CC1 系列 2.19.4 防止地面留痕 机器端 高级设置 场地和障碍物 清洁路径自动偏移">
+                <div class="requirement-list-copy"><h3>防止地面留痕</h3></div>
+                <nav class="requirement-endpoints" aria-label="防止地面留痕涉及端">
+                  <a class="requirement-endpoint-link" target="_blank" rel="noopener noreferrer" href="robot-ui-p1.0.0-tasks.html#/machine/cc1-floor-marks?view=requirement&amp;requirement=cc1-floor-marks"><strong>机器端</strong><span class="requirement-endpoint-summary">（高级设置、场地和障碍物）</span><span class="requirement-endpoint-arrow">›</span></a>
+                </nav>
+              </article>
+            </div></div>
+          </details>
+        </section>
         <section data-requirement-category-panel="mt1" hidden><div class="requirement-index-empty">暂无交互原型</div></section>
         <section data-requirement-category-panel="bg1" hidden><div class="requirement-index-empty">暂无交互原型</div></section>
         <div class="requirement-category-header" data-requirement-category-header="custom" hidden><h1>定制需求</h1></div>
