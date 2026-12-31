@@ -44,6 +44,7 @@
 .app-download-codes figcaption {margin-top:4px;font-size:20px}
 .app-download .app-step {display:grid;grid-template-columns:var(--step-indent) 1fr;margin:0 0 8px;font-size:24px;font-weight:400}
 .app-download > .rule {margin:12px 0}
+.app-download > .link-intro + .rule {margin:20px 0}
 .app-registration {display:grid;grid-template-columns:var(--qr-size) minmax(0,1fr);align-items:center;gap:var(--qr-gap)}
 .app-registration .field-desc {margin:0}
 .app-registration[data-mode="no-sn"] .field-desc {white-space:nowrap;letter-spacing:-0.4px}
@@ -59,3 +60,7 @@
 .app-registration .registration-refresh > span {margin:0;text-align:center;white-space:nowrap}
 .app-registration .registration-refresh > svg {width:32px;height:32px;stroke-width:2.1;pointer-events:none}
 .app-registration .registration-refresh:active > svg {opacity:.6}
+
+.app-download .link-intro {display:flex;align-items:center;gap:16px}
+.link-intro .link-brand {font-size:28px;line-height:34px;font-weight:600}
+.link-intro .field-desc {margin:2px 0 0}
