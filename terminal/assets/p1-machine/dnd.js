@@ -15,6 +15,7 @@ const machineDnd=(()=>{
     ['list','已设置'],
     ['edit','编辑勿扰时间'],
     ['delete','删除勿扰时间'],
+    ['batch','批量删除勿扰时间'],
     ['conflict','声光设备勿扰时间重叠',true],
     ['missing','未设置时间段',true],
     ['last','关闭最后一项勿扰',true],
@@ -39,12 +40,18 @@ const machineDnd=(()=>{
     [base+'-manage']:[
       ['添加入口','暂无记录时，在缺省图下方显示「＋ 添加」。添加首条后，入口移至右上角。删除最后一条后恢复空态。'],
       ['数量限制',`勿扰时间上限由 5 条调整为 ${maxPeriods} 条。机器端仅显示已设置数量，不展示上限。达到上限后不可新增，仍可编辑或删除已有记录。`],
+      ['批量删除',[
+        '右上角始终显示「批量删除」，暂无记录时置灰。点击进入批量删除模式，点击「取消」或返回箭头退出。',
+        '点击整行勾选或取消勾选。「全选」包含屏幕外的记录，点击「取消全选」清空选择。',
+        '未勾选时删除图标置灰，点击提示「请先选择要删除的勿扰时间」。勾选后图标变红，右侧显示已选数量，如「（1）」。',
+        '点击删除图标弹出确认框，显示删除条数并提示「删除后不可恢复」。取消确认保留勾选，确认删除后返回列表并更新入口数量。全部删除后恢复空态。'
+      ]],
     ],
     [base+'-many']:[
       ['长列表','标题和添加入口固定，列表独立滚动。达到上限后，删除一条即可继续添加。'],
     ],
     [base+'-add']:[
-      ['任务勿扰','勿扰开始时，机器人立即结束当前任务，原地锁定轮毂，不响应任务指令，直至勿扰结束。若此时仍在返航，也会原地停止。'],
+      ['任务勿扰','勿扰开始时，机器人立即结束当前任务，原地锁定轮毂，不响应任务指令，直至勿扰结束或人为解锁。若此时仍在返航，也会原地停止。'],
       ['提前返航',[
         '取消独立开关。开启任务勿扰后必须设置提前返航时间，默认 15min，可选 15～60min。关闭任务勿扰后隐藏此项。',
         '机器人按设定时长提前结束任务并返航。点击数值展开滚轮，选中即回显，点击其他区域收起，无需单独确认。'
@@ -53,6 +60,10 @@ const machineDnd=(()=>{
     [base+'-daily']:[['日期和时间','设置前后字段名均为「日期和时间」。切换重复方式或展开滚轮时，弹窗尺寸与「确定」按钮位置保持不变。']],
     [base+'-sound']:[['静音图标','仅当声光设备勿扰已开启且音量为 0% 时，列表才显示静音图标。']],
     [base+'-edit']:[['编辑后返回','保存后保留原添加顺序。']],
+    [base+'-batch']:[
+      ['批量选择','「批量删除」始终显示，暂无记录时置灰。点击整行勾选或取消勾选。「全选」包含屏幕外的记录。'],
+      ['删除确认','未选择时删除图标置灰，点击提示「请先选择要删除的勿扰时间」。选择后删除图标右侧显示已选数量，如「（1）」，点击红色删除图标确认数量，取消确认保留选择。确认后返回列表并更新数量，全部删除后恢复空态。']
+    ],
     [base+'-delete']:[['删除确认','确认按钮改为红色「删除」。删除后更新入口数量，删除最后一条后入口显示「去设置」。']]
   };
   const pad=n=>String(n).padStart(2,'0'),week='一二三四五六日';
@@ -101,7 +112,7 @@ const machineDnd=(()=>{
     <div class="section-label">勿扰时间</div><article class="card dn-settings">
       <button data-dnd="manage"><span>勿扰时间<small>设置任务勿扰和声光设备勿扰的时间</small></span><span class="dn-count">${rows.length ? rows.length + ' 个' : '去设置'}</span></button>
       <div class="dn-power"><div>自动关机${toggle('shutdown','自动关机',device)}</div>
-      <small>开启后，机器人将在勿扰时间开始时自动关机，需手动开机后才能恢复工作。</small></div>
+      <small>开启后，机器人将在勿扰时间开始时自动关机，可节省电量。勿扰时间结束后，需手动开机恢复工作。</small></div>
     </article>`;
   }
   function emptyManager(){
@@ -125,16 +136,26 @@ const machineDnd=(()=>{
   function manager(){
     const ids=rows.map((_,i)=>i);
     const get=i=>rows[i].period;
-    const row=i=>`<div class="dnd-row">${btn('edit'+i,`<span>${times(get(i))}</span><small>${repeat(get(i))}</small>${statusIcons(rows[i])}`,'dnd-edit')}<button data-dnd="remove${i}" aria-label="删除勿扰时间段">${trash}</button></div>`;
+    const batch=scene==='batch';
+    const row=i=>{
+      const info=`<span>${times(get(i))}</span><small>${repeat(get(i))}</small>${statusIcons(rows[i])}`;
+      if(batch)return `<div class="dnd-row"><button class="dnd-edit dn-select" data-dnd="pick${i}" aria-pressed="false">${info}</button></div>`;
+      return `<div class="dnd-row">${btn('edit'+i,info,'dnd-edit')}<button data-dnd="remove${i}" aria-label="删除勿扰时间段">${trash}</button></div>`;
+    };
+    const actions=batch
+      ?btn('all','全选')+btn('askBatch',trash+'<span class="dn-selected-count" aria-live="polite"></span>')+btn('exitBatch','取消')
+      :btn('batch','批量删除')+(rows.length?btn('add','＋ 添加','pill'):'');
     root.innerHTML=`<section class="dn-manager">
       <header class="voice-playback-header">
-        <button type="button" class="p1-section-back" data-dnd="home" aria-label="返回时间设置"></button>
-        <h2>勿扰时间</h2>${rows.length?btn('add','＋ 添加','account-action'):''}
+        <button type="button" class="p1-section-back" data-dnd="${batch?'exitBatch':'home'}" aria-label="${batch?'退出批量删除':'返回时间设置'}"></button>
+        <h2>${batch?'批量删除勿扰时间':'勿扰时间'}</h2><div class="dn-actions">${actions}</div>
       </header>
       <div class="dn-scroll">${rows.length?'<div class="dn-items">'+ids.map(row).join('')+'</div>':emptyManager()}</div>
     </section>`;
     const addButton=root.querySelector('[data-dnd=add]');
-    addButton.disabled=rows.length>=maxPeriods;
+    if(batch)updateSelection();
+    else root.querySelector('[data-dnd=batch]').disabled=!rows.length;
+    if(addButton)addButton.disabled=rows.length>=maxPeriods;
     const pane=root.querySelector('.dn-scroll');
     pane.scrollTop=scroll;
     if(focusRow){
@@ -152,9 +173,9 @@ const machineDnd=(()=>{
     const check=(k,label)=>`<label class="dn-inset">${k==='light'?'<span class="dn-light" aria-hidden="true"></span>':''}${label}<input type="checkbox" data-check="${k}" ${draft[k]?'checked':''}></label>`;
     layer.innerHTML=`<section class="dn-sheet"><header><button type="button" data-dnd="back" aria-label="关闭">×</button>设置勿扰时间${btn('save','保存')}</header>
     <main><button class="dn-time" data-dnd="pick">日期和时间<span>${p?times(p)+'<small>'+repeat(p)+'</small>':'去设置'}</span></button>
-    <div class="dn-cols"><article><strong>任务勿扰${toggle('task','任务勿扰')}</strong><p>开启后，到达勿扰时间段，机器人将立即结束当前任务并停在原地，锁定轮毂，直至勿扰时间段结束。<br>关闭后，机器人在勿扰时间段内正常执行任务。</p>
+    <div class="dn-cols"><article><strong>任务勿扰${toggle('task','任务勿扰')}</strong><p>开启后，到达勿扰时间，机器人将立即结束当前任务并停在原地，锁定轮毂，直至勿扰时间结束或人为解锁。<br>关闭后，机器人在勿扰时间内正常执行任务。</p>
     ${draft.task?`<div class="dn-inset"><div class="dn-min">提前返航时间 <small>（${minReturn}～${maxReturn}min）</small><button data-dnd="minutes">${draft.minutes}min</button></div>
-    <p>设置机器人在勿扰时间开始前，提前多久结束任务并返航。建议根据返航距离设置，避免机器人在勿扰时间开始时停在返航途中，无法及时充电，影响下一次任务。</p></div>`:''}</article>
+    <p>设置机器人在勿扰时间开始前，提前多久结束任务并返航。<br>建议根据返航距离设置，避免机器人在勿扰时间开始时停在返航途中，无法及时充电，影响下一次任务。</p></div>`:''}</article>
     <article><strong>声光设备勿扰${toggle('sound','声光设备勿扰')}</strong><p>开启后，可设置勿扰时间段内音量、灯光。</p>
     ${draft.sound?`<div class="dn-inset dn-vol">${mic(false)}<input aria-label="勿扰音量" type="range" value="${draft.volume}" style="--pct:${draft.volume}%"><output>${draft.volume}%</output></div>${draft.light!==null?check('light','关闭示廓灯'):''}${check('power','关闭外接设备供电')}`:''}</article></div></main></section>`;
   }
@@ -206,6 +227,18 @@ const machineDnd=(()=>{
     else if(date){column(0,new Date().getFullYear()-60,121);column(1,1,12);column(2,1,days())}
     else{column(0,0,24);column(1,0,60)}
   }
+  const selected=new Set();
+  function updateSelection(){
+    const count=selected.size;
+    root.querySelectorAll('.dn-select').forEach((el,i)=>el.setAttribute('aria-pressed',String(selected.has(i))));
+    const all=root.querySelector('[data-dnd=all]');
+    all.setAttribute('aria-pressed',count===rows.length?'true':count?'mixed':'false');
+    all.textContent=count===rows.length?'取消全选':'全选';
+    const remove=root.querySelector('[data-dnd=askBatch]');
+    remove.setAttribute('aria-disabled',String(!count));
+    remove.setAttribute('aria-label',count?'删除选中的 '+count+' 条勿扰时间':'删除');
+    root.querySelector('.dn-selected-count').textContent=count?'（'+count+'）':'';
+  }
   function deletion(){
     const p=rows[index].period;
     const text=p.mode==='custom'?dateStr(p.from)+' '+clock(p.start)+' ～ '+dateStr(p.to)+' '+clock(p.end):repeat(p)+'<br>'+times(p);
@@ -228,6 +261,26 @@ const machineDnd=(()=>{
       control.setAttribute('aria-checked',String(device.shutdown));
     }else if(a==='manage')go(managerKey);
     else if(a==='home')go();
+    else if(a==='batch')go('batch');
+    else if(a==='exitBatch')go(managerKey);
+    else if(scene==='batch'&&a.startsWith('pick')){
+      const i=Number(a.slice(4));
+      if(selected.has(i))selected.delete(i);else selected.add(i);
+      updateSelection();
+    }else if(a==='all'){
+      if(selected.size===rows.length)selected.clear();
+      else rows.forEach((_,i)=>selected.add(i));
+      updateSelection();
+    }else if(a==='askBatch'){
+      if(!selected.size)return toast('请先选择要删除的勿扰时间');
+      modal('提示',`<div class="dn-question">删除 ${selected.size} 条勿扰时间？<small>删除后不可恢复。</small></div><footer>${btn('dismiss','取消')}${btn('delete','删除')}</footer>`,'dn-small');
+    }else if(scene==='batch'&&a==='dismiss'){
+      layer.innerHTML='';
+    }else if(scene==='batch'&&a==='delete'){
+      for(const i of [...selected].sort((a,b)=>b-a))rows.splice(i,1);
+      selected.clear();
+      go(managerKey);
+    }
     else if(a==='add'){
       if(rows.length>=maxPeriods)return;
       index=-1;draft=fresh();go('add');
@@ -277,7 +330,7 @@ const machineDnd=(()=>{
       const first=today();
       rows=Array.from({length:maxPeriods},(_,i)=>({...fresh(),period:{...defaults(),mode:i===0?'daily':i===1?'weekly':'custom',days:[5,6],from:first+i*2,to:first+i*2,start:i===0?720:480,end:i===0?840:1080}}));
     }
-    if(['list','edit','delete','conflict'].includes(key)){
+    if(['list','edit','delete','conflict','batch'].includes(key)){
       rows=Array.from({length:3},(_,i)=>({...fresh(),sound:i===0,period:{...defaults(),mode:['daily','weekly','custom'][i]||'daily',days:[0,1],start:720+i*60,end:1080+i*60}}));
       if(['edit','delete'].includes(key)){index=0;draft=structuredClone(rows[0])}
       if(key==='conflict'){draft.sound=true;draft.period={...rows[0].period}}
@@ -287,10 +340,10 @@ const machineDnd=(()=>{
     if(key==='invalid'){period.mode='custom';period.to=period.from-1}
   }
   function render(key){
-    scene=key;pending=false;layer.innerHTML='';
+    selected.clear();scene=key;pending=false;layer.innerHTML='';
     if(!key)return home();
     manager();
-    if(['manage','list','many'].includes(key))return;
+    if(['manage','list','many','batch'].includes(key))return;
     if(key==='delete')return deletion();
     form();
     if(['daily','weekly','custom','invalid'].includes(key))picker();

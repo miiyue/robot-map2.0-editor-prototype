@@ -61,7 +61,7 @@
 #caller-clean .caller-choice input { width:28px; height:28px; margin:0; flex:none; accent-color:var(--blue); }
 #caller-clean .scenario-dialog h2 { margin-bottom:16px; }
 #caller-clean .pill[aria-disabled="true"] { color:#7c8590; border-color:#b4bcc5; background:#edf0f3; cursor:default; }
-.app:has(#caller-clean.active, #caller-entry-settings.active, #version.active .app-registration[data-mode="offline"]) > [data-prototype-toast]:not(.top) { min-width:0; padding:16px 32px; font-size:26px; font-weight:500; }
+.app:has(#caller-clean.active, #caller-entry-settings.active, #version.active .app-registration[data-mode="offline"], #time.active [data-dnd=askBatch]) > [data-prototype-toast]:not(.top) { min-width:0; padding:16px 32px; font-size:26px; font-weight:500; }
 #caller-clean .scenario-actions .danger { background:#d32f2f; border-color:#d32f2f; color:#fff; }
 
 .interaction-note-points { margin:0; padding-inline-start:1.3em; font-size:14px; line-height:1.6; color:#68717e; list-style:disc; }
